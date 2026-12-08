@@ -1,0 +1,107 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import Header from '@/components/Header';
+import LatestStrip from '@/components/LatestStrip';
+import VideoCard from '@/components/VideoCard';
+import { dictionaries, isLocale } from '@/lib/i18n';
+import { careerDuration, siteConfig } from '@/lib/site-config';
+import {
+  getLatestVideos,
+  getLocalizedTitles,
+  getPlaylistCount,
+  mockCounts,
+  mockVideos,
+} from '@/lib/youtube';
+
+const list = (v?: string) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : []);
+
+export default async function MainPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const d = dictionaries[locale];
+
+  const [thisYear, total, latest] = await Promise.all([
+    getPlaylistCount(list(process.env.YOUTUBE_PLAYLIST_THIS_YEAR)),
+    getPlaylistCount(list(process.env.YOUTUBE_PLAYLIST_ALL)),
+    getLatestVideos(process.env.YOUTUBE_PLAYLIST_LATEST, 20),
+  ]);
+
+  let videos = latest ?? mockVideos;
+  const ja = await getLocalizedTitles(videos.map((v) => v.id), locale);
+  videos = videos.map((v) => ({ ...v, title: ja[v.id] ?? v.title }));
+
+  const career = careerDuration(siteConfig.careerStart);
+  const nf = new Intl.NumberFormat(locale);
+  const p = (path: string) => `/${locale}${path}`;
+  const featured = videos.slice(0, 6);
+
+  return (
+    <>
+      <Header locale={locale} dict={d} active="main" />
+
+      <section className="hero container">
+        <h1>
+          {d.hero.title1}
+          <span>{d.hero.title2}</span>
+        </h1>
+        <p>- {d.hero.desc} -</p>
+        <div className="hero-buttons">
+          <Link className="btn" href={p('/request')}>{d.buttons.request}</Link>
+          <Link className="btn" href={p('/contact')}>{d.buttons.inquiry}</Link>
+          <Link className="btn" href={p('/portfolio')}>{d.buttons.portfolio}</Link>
+        </div>
+      </section>
+
+      <section className="container stats">
+        <div className="stat">
+          <div className="stat-num">
+            {career.years}{d.stats.years} <small>{career.months}{d.stats.months}</small>
+          </div>
+          <div className="stat-label">{d.stats.career}</div>
+        </div>
+        <div className="stat">
+          <div className="stat-num">
+            {nf.format(thisYear ?? mockCounts.thisYear)}<small>{d.stats.unitCount}</small>
+          </div>
+          <div className="stat-label">{siteConfig.currentYear} {d.stats.thisYear}</div>
+        </div>
+        <div className="stat">
+          <div className="stat-num">
+            {nf.format(total ?? mockCounts.total)}<small>{d.stats.unitCount}</small>
+          </div>
+          <div className="stat-label">{d.stats.total}</div>
+        </div>
+      </section>
+
+      <section className="container featured">
+        <div className="featured-top">
+          {featured.slice(0, 2).map((v) => (
+            <VideoCard key={v.id} video={v} playLabel={d.watchOnYoutube} />
+          ))}
+        </div>
+        <div className="featured-bottom">
+          {featured.slice(2, 6).map((v) => (
+            <VideoCard key={v.id} video={v} playLabel={d.watchOnYoutube} small />
+          ))}
+        </div>
+      </section>
+
+      <div className="section-title container">
+        <h2>{d.morePortfolio}</h2>
+      </div>
+      <LatestStrip videos={videos} />
+
+      <nav className="years container" aria-label="years">
+        {siteConfig.yearButtons.map((y) => (
+          <Link
+            key={y.key}
+            href={p(y.href)}
+            className={`year-btn${y.key === String(siteConfig.currentYear) ? ' active' : ''}`}
+          >
+            {y.label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+}
