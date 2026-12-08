@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import LatestStrip from '@/components/LatestStrip';
 import VideoCard from '@/components/VideoCard';
 import { dictionaries, isLocale } from '@/lib/i18n';
+import { getSiteSettings } from '@/lib/sanity';
 import { careerDuration, siteConfig } from '@/lib/site-config';
 import {
   getLatestVideos,
@@ -20,17 +21,24 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
   const d = dictionaries[locale];
 
+  // CMS 설정 우선, 없으면 환경변수/기본값
+  const cms = await getSiteSettings();
+  const thisYearIds = cms?.thisYearPlaylistId ? [cms.thisYearPlaylistId] : list(process.env.YOUTUBE_PLAYLIST_THIS_YEAR);
+  const allIds = cms?.allPlaylistIds?.length ? cms.allPlaylistIds : list(process.env.YOUTUBE_PLAYLIST_ALL);
+  const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
+  const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
+
   const [thisYear, total, latest] = await Promise.all([
-    getPlaylistCount(list(process.env.YOUTUBE_PLAYLIST_THIS_YEAR)),
-    getPlaylistCount(list(process.env.YOUTUBE_PLAYLIST_ALL)),
-    getLatestVideos(process.env.YOUTUBE_PLAYLIST_LATEST, 20),
+    getPlaylistCount(thisYearIds),
+    getPlaylistCount(allIds),
+    getLatestVideos(latestId, 20),
   ]);
 
   let videos = latest ?? mockVideos;
   const ja = await getLocalizedTitles(videos.map((v) => v.id), locale);
   videos = videos.map((v) => ({ ...v, title: ja[v.id] ?? v.title }));
 
-  const career = careerDuration(siteConfig.careerStart);
+  const career = careerDuration(cms?.careerStart ?? siteConfig.careerStart);
   const nf = new Intl.NumberFormat(locale);
   const p = (path: string) => `/${locale}${path}`;
   const featured = videos.slice(0, 6);
@@ -92,10 +100,10 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
       <LatestStrip videos={videos} />
 
       <nav className="years container" aria-label="years">
-        {siteConfig.yearButtons.map((y) => (
+        {yearButtons.map((y) => (
           <Link
             key={y.key}
-            href={p(y.href)}
+            href={p(`/portfolio?year=${y.key}`)}
             className={`year-btn${y.key === String(siteConfig.currentYear) ? ' active' : ''}`}
           >
             {y.label}
