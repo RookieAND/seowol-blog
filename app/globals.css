@@ -160,3 +160,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 860px) { .apply-grid { grid-template-columns: 1fr; } .field { grid-template-columns: 100px 1fr; } }
 .credit-list label { white-space: nowrap; align-items: center; }
 .credit-list label input { flex: 1; min-width: 0; border-bottom: 1px solid rgba(255,255,255,0.15); padding-left: 4px; }
+
+/* ---------- Portfolio ---------- */
+.pf { padding: 60px 0 120px; }
+.pf-title { text-align: center; font-size: 2.6rem; font-weight: 800; margin-bottom: 28px; }
+.tag-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 36px; }
+.tag { background: rgba(20,20,42,0.7); border: 1px solid rgba(170,170,255,0.5); border-radius: 14px; padding: 3px 12px; font-size: 0.7rem; color: #cfcfee; }
+button.tag.on { background: var(--accent); color: #14142a; }
+.pgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 28px; }
+.card-sub { display: flex; justify-content: space-between; padding: 0 18px 12px; font-size: 0.72rem; color: var(--text-dim); }
+.ptags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pdesc { margin-top: 8px; font-size: 0.85rem; color: #cfcfe6; }
+@media (max-width: 760px) { .pgrid { grid-template-columns: 1fr; } }
+.notice-title { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; text-align: center; padding: 10px 0 40px; }
+.notice-head { padding: 50px 0 20px; }
+.post { text-align: left; padding: 22px 28px; }
+.post-head { width: 100%; display: flex; justify-content: space-between; gap: 20px; background: transparent; border: 0; font-size: 1.2rem; text-align: left; }
+.post-head time { color: var(--text-dim); font-size: 0.9rem; white-space: nowrap; }
+.post p { margin-top: 14px; color: #dcdcf0; }

@@ -103,3 +103,23 @@ export const mockVideos: Video[] = Array.from({ length: 12 }, (_, i) => ({
   publishedAt: new Date(2026, 11 - Math.floor(i / 2), 28 - i).toISOString(),
 }));
 export const mockCounts = { thisYear: 183, total: 800 };
+
+/** 영상 ID 목록의 제목(ko 원본)과 일본어 localizations를 한 번에 조회 (50개씩 나눠 호출). */
+export async function getVideosByIds(ids: string[]): Promise<Record<string, { title: string; titleJa?: string }>> {
+  const out: Record<string, { title: string; titleJa?: string }> = {};
+  if (!key() || ids.length === 0) return out;
+  for (let i = 0; i < ids.length; i += 50) {
+    try {
+      const data = await yt<{
+        items: { id: string; snippet: { title: string }; localizations?: Record<string, { title: string }> }[];
+      }>('videos', { part: 'snippet,localizations', id: ids.slice(i, i + 50).join(',') });
+      for (const v of data.items) out[v.id] = { title: v.snippet.title, titleJa: v.localizations?.ja?.title };
+    } catch {
+      /* 일부 실패해도 나머지는 표시 */
+    }
+  }
+  return out;
+}
+
+/** API 없이도 쓸 수 있는 공개 썸네일 주소 */
+export const thumbUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;

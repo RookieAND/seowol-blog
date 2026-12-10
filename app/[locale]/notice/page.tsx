@@ -1,33 +1,31 @@
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
+import NoticeBrowser from '@/components/NoticeBrowser';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
-import { getRequiredNotice, pick } from '@/lib/sanity';
+import { getNotices, getRequiredNotice, pick } from '@/lib/sanity';
 
 export default async function NoticePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const d = dictionaries[locale];
-  const sections = await getRequiredNotice();
+  const [sections, notices] = await Promise.all([getRequiredNotice(), getNotices()]);
+  const tabs = t(T.notice.tabs, locale); // [전체, 필독, 공지, 이벤트]
 
   return (
     <>
-      <Header locale={locale} dict={d} active="notice" />
+      <Header locale={locale} dict={dictionaries[locale]} active="notice" />
       <main>
-        <section className="notice-head container">
-          <h1>{t(T.notice.required, locale)}</h1>
-          <input className="search" type="search" placeholder={t(T.notice.search, locale)} aria-label="search" disabled />
-        </section>
-        <div className="container notice-cards">
-          {sections.map((s, i) => (
-            <section className="notice-card" key={i}>
-              <h2>{pick(s.title, locale)}</h2>
-              {pick(s.body, locale).split('\n').filter(Boolean).map((line, j) =>
-                line.startsWith('## ') ? <h3 key={j}>{line.slice(3)}</h3> : <p key={j}>{line}</p>,
-              )}
-            </section>
-          ))}
-        </div>
+        <NoticeBrowser
+          sections={sections.map((s) => ({ title: pick(s.title, locale), lines: pick(s.body, locale).split('\n').filter(Boolean) }))}
+          posts={notices
+            .filter((n) => n.category !== 'required')
+            .map((n) => ({ id: n._id, category: n.category as 'notice' | 'event', title: pick(n.title, locale), body: pick(n.body, locale), date: n.publishedAt }))}
+          labels={{
+            tabs: { all: tabs[0], required: tabs[1], notice: tabs[2], event: tabs[3] },
+            search: t(T.notice.search, locale),
+            empty: locale === 'ja' ? '該当する項目がありません' : '표시할 내용이 없습니다',
+          }}
+        />
       </main>
     </>
   );

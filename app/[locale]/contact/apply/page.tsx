@@ -10,7 +10,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ locale: 
     <>
       <Header locale={locale} dict={dictionaries[locale]} active="contact" />
       <main className="container apply-wrap">
-        <ApplyForm />
+        <ApplyForm locale={locale} />
       </main>
     </>
   );

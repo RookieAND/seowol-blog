@@ -88,3 +88,57 @@ export async function getRequiredNotice(): Promise<NoticeSection[]> {
     return [];
   }
 }
+
+export type VideoMeta = {
+  videoId: string;
+  titleKo?: string;
+  descriptionKo?: string;
+  clientName?: string;
+  completedAt?: string;
+  category?: 'mvpv' | 'longform' | 'etc';
+  subType?: string;
+  tags?: string[];
+};
+
+const mockMeta = (n: number): VideoMeta[] =>
+  Array.from({ length: n }, (_, i) => ({
+    videoId: `mock${String(i).padStart(7, '0')}`.slice(0, 11),
+    titleKo: `영상제목 ${i + 1}`,
+    clientName: '클라이언트 이름',
+    completedAt: `${i % 3 === 0 ? 2025 : i % 3 === 1 ? 2026 : 2027}-0${(i % 9) + 1}-15`,
+    category: (['mvpv', 'longform', 'etc'] as const)[i % 3],
+    subType: ['SSR타입', 'S타입', '방송화면', '라디오', '데뷔PV', '스팅어'][i % 6],
+    tags: ['태그 #1', '태그 #2', ...(i % 2 ? ['태그 #3'] : [])],
+  }));
+
+export async function getVideoMetas(group: string): Promise<VideoMeta[]> {
+  if (!sanityConfigured) return mockMeta(24).filter((m) => m.category === group);
+  try {
+    return await client.fetch<VideoMeta[]>(
+      `*[_type == "videoMeta" && category == $group] | order(completedAt desc){videoId, titleKo, descriptionKo, clientName, completedAt, category, subType, tags}`,
+      { group },
+      { next: { revalidate: 3600, tags: ['sanity'] } },
+    );
+  } catch {
+    return [];
+  }
+}
+
+export type NoticeItem = { _id: string; category: 'required' | 'notice' | 'event'; title: Localized; body: Localized; publishedAt: string };
+const mockNotices: NoticeItem[] = [
+  { _id: 'n1', category: 'notice', title: { ko: '이번 00년 00월 00일 개인 사이트를 오픈하게 되었습니다', ja: '個人サイトをオープンしました' }, body: { ko: '이번에 오픈하게 되면서 오픈 이벤트를 하니 많은 참고 부탁드립니다' }, publishedAt: '2026-01-01' },
+  { _id: 'n2', category: 'event', title: { ko: '사이트 오픈일에 맞춰 오픈 이벤트를 시작합니다.' }, body: { ko: '사이트내에서 의뢰 신청이 가능하며\n사이트내에서 신청시 10% 할인이 들어갑니다\n많은 관심 부탁드립니다.' }, publishedAt: '2026-01-01' },
+];
+
+export async function getNotices(): Promise<NoticeItem[]> {
+  if (!sanityConfigured) return mockNotices;
+  try {
+    return await client.fetch<NoticeItem[]>(
+      `*[_type == "notice" && category != "required"] | order(publishedAt desc){_id, category, title, body, publishedAt}`,
+      {},
+      { next: { revalidate: 3600, tags: ['sanity'] } },
+    );
+  } catch {
+    return [];
+  }
+}
