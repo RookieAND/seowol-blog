@@ -55,6 +55,19 @@ export const siteSettings = defineType({
       of: [{ type: 'reference', to: [{ type: 'videoMeta' }] }],
       validation: (r) => r.max(6),
     }),
+    defineField({
+      name: 'otherSites',
+      title: '다른 사이트에서 신청하기',
+      type: 'array',
+      description: '의뢰 페이지 하단 버튼입니다. (크몽, 아트머그, 크레페 등)',
+      of: [
+        {
+          type: 'object',
+          fields: [defineField({ name: 'name', title: '사이트 이름', type: 'string' }), defineField({ name: 'url', title: '링크', type: 'url' })],
+          preview: { select: { title: 'name' } },
+        },
+      ],
+    }),
     defineField({ name: 'kakaoUrl', title: '오픈카톡 링크', type: 'url' }),
     defineField({ name: 'discordUrl', title: '디스코드 서버 링크', type: 'url' }),
     defineField({ name: 'email', title: '문의 이메일', type: 'string', description: '연락 방식에서 이메일을 뺄지 클라이언트 확인 중입니다.' }),

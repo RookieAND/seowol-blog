@@ -1,8 +1,8 @@
 import { commissionType } from './commissionType';
 import { localizedString, localizedText } from './localized';
 import { notice } from './notice';
-import { requestPage } from './requestPage';
+import { requiredNotice } from './requiredNotice';
 import { siteSettings } from './siteSettings';
 import { videoMeta } from './videoMeta';
 
-export const schemaTypes = [localizedString, localizedText, siteSettings, requestPage, commissionType, videoMeta, notice];
+export const schemaTypes = [localizedString, localizedText, siteSettings, requiredNotice, commissionType, videoMeta, notice];
