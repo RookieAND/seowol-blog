@@ -15,3 +15,9 @@ npm run dev
 
 ## 예정
 Request / Notice / Portfolio / Contact 페이지, 신청 폼 5종(디스코드 웹훅), CMS 스키마
+
+## 배포 / 환경변수 (Vercel)
+- 사이트: https://seowol-site.vercel.app (main 푸시 시 자동 배포)
+- 관리 화면(Sanity Studio): `/studio`
+- Sanity 프로젝트 ID `cygqea4y`, 데이터셋 `production` (CORS: 배포 도메인 + localhost:3333, 웹훅: 게시 시 `/api/revalidate` 호출)
+- 아직 Vercel에 넣어야 하는 값: `DISCORD_WEBHOOK_URL`, `YOUTUBE_API_KEY` (재생목록 ID는 Sanity "사이트 설정"에 입력)
