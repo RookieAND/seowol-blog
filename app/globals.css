@@ -11,7 +11,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--bg); color-scheme: dark; }
 body {
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+  font-family: 'SUITE Variable', 'SUITE', 'Noto Sans JP', -apple-system, 'Noto Sans KR', sans-serif;
   color: var(--text);
   background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 35%, var(--bg-band) 52%, var(--bg) 70%, var(--bg-band) 100%);
   min-height: 100vh;
