@@ -419,3 +419,10 @@
   .stat-num, .stats.rush .stat-num { font-size: 82u; font-weight: 900; }
   .stat-num small { font-weight: 700; }
 }
+
+@media (min-width: 768px) {
+  /* 헤더 그림자 띠가 드롭다운·서브메뉴를 덮지 않도록 */
+  .header::after { z-index: 0; }
+  .header-inner { position: relative; z-index: 1; }
+  .lang-menu, .submenu { z-index: 2; }
+}
