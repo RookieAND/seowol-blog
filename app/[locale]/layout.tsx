@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { dictionaries, isLocale, locales } from '@/lib/i18n';
 import '../globals.css';
+import '../design.css';
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));

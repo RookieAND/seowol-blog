@@ -140,7 +140,7 @@ function Row({ f, values, set, bad, locale }: { f: Field; values: Values; set: (
 
   return (
     <div className={`${cls} field${f.kind === 'textarea' ? ' tall' : ''}`}>
-      <span className="row-label">{tr(f.label, locale)}{f.required && <b aria-hidden="true"> *</b>}</span>
+      <span className="row-label">{tr(f.label, locale)}</span>
       {f.kind === 'textarea' ? (
         <textarea rows={5} value={(v as string) ?? ''} placeholder={f.placeholder ? tr(f.placeholder, locale) : undefined} maxLength={1500} onChange={(e) => set(f.key, e.target.value)} />
       ) : (

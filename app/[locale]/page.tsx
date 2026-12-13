@@ -61,10 +61,10 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
 
       <section className="hero container">
         <h1>
-          {d.hero.title1}
-          <span>{d.hero.title2}</span>
+          <span className="h1-a" data-t={d.hero.title1}>{d.hero.title1}</span>
+          <span className="h1-b" data-t={d.hero.title2}>{d.hero.title2}</span>
         </h1>
-        <p>- {d.hero.desc} -</p>
+        <p>-{d.hero.desc}-</p>
         <div className="hero-buttons">
           <Link className="btn" href={p('/request')}>{d.buttons.request}</Link>
           <Link className="btn" href={p('/contact')}>{d.buttons.inquiry}</Link>
@@ -72,6 +72,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
+      <div className="stats-band">
       <section className="container stats">
         <div className="stat">
           <div className="stat-num">
@@ -83,7 +84,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
           <div className="stat-num">
             {nf.format(thisYear ?? mockCounts.thisYear)}<small>{d.stats.unitCount}</small>
           </div>
-          <div className="stat-label">{siteConfig.currentYear} {d.stats.thisYear}</div>
+          <div className="stat-label">{siteConfig.currentYear}{d.stats.thisYear}</div>
         </div>
         <div className="stat">
           <div className="stat-num">
@@ -92,6 +93,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
           <div className="stat-label">{d.stats.total}</div>
         </div>
       </section>
+      </div>
 
       <section className="container featured">
         <div className="featured-top">

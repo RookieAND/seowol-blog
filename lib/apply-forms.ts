@@ -36,10 +36,11 @@ const R = (key: string, label: string, options: string[], note?: string): Field 
 const name = L('name', '신청자 이름', 'text', { placeholder: '닉네임 & 입금자명', required: true });
 const contact = L('contact', '연락처', 'text', { placeholder: '이메일 또는 디스코드 또는 카톡링크', required: true });
 const headcount = L('headcount', '인원수', 'text', { placeholder: '1명 ~ N명' });
-const subLang = L('subLang', '자막언어', 'multi', { options: ['한국어', '일본어', '영어'] });
-const videoLang = L('videoLang', '영상언어', 'multi', { options: ['한국어', '일본어', '영어'] });
+const LANG_HINT = '한국어 / 일본어 / 영어';
+const subLang = L('subLang', '자막언어', 'text', { placeholder: LANG_HINT });
+const videoLang = L('videoLang', '영상언어', 'text', { placeholder: LANG_HINT });
 const deadline = L('deadline', '희망 마감일', 'text', { placeholder: '00월 00일 / 추천 : 최소 업로드 1~2일전' });
-const etc = L('etc', '기타', 'textarea', { placeholder: '기타사항 & 원하시는 영상스타일' });
+const etc = L('etc', '기타', 'text', { placeholder: '기타사항 & 원하시는 영상스타일' });
 
 const rigging = R('rigging', '리깅추가', ['선택안함', '파츠분리 필요', '파츠분리 완료'], '파츠분리가 되어있을 경우 파츠분리 완료를 선택해주세요');
 const portfolio = R('portfolio', '포폴공개', ['공개', '비공개'], '비공개시 추가금이 듭니다.');
@@ -64,39 +65,40 @@ export const FORMS: Record<FormType, { subtypes: string[]; fields: Field[] }> = 
   etcpv: {
     subtypes: SUBTYPES.etcpv,
     fields: [
-      name, contact, videoLang, deadline, etc,
+      name, contact, videoLang,
       L('content', '영상 내용', 'textarea', { placeholder: '스토리보드나 원하시는 구성을 말씀해주세요' }),
+      deadline, etc,
       rigging, portfolio, wip, thumbnail, shorts,
     ],
   },
   longform: {
     subtypes: SUBTYPES.longform,
     fields: [
-      name,
-      L('editPoints', '편집점', 'choice', { options: ['편집점 제공', '편집점 비제공'], note: '편집점 비제공시 가격이 추가 됩니다', required: true }),
-      contact, headcount, deadline,
+      name, contact, headcount,
+      L('emphasis', '특이사항', 'textarea', { placeholder: '영상에 강조점\n버추얼이 강조되었으면 좋겠어요\n이런 재밌는 부분을 강조했으면 좋겠어요\n등....' }),
       L('channel', '업로드 채널', 'text', { placeholder: '업로드될 채널 링크' }),
-      etc,
-      L('emphasis', '특이사항', 'textarea', { placeholder: '영상에 강조점 (예: 버추얼이 강조되었으면 좋겠어요)' }),
+      deadline, etc,
+      R('editPoints', '편집점', ['편집점제공', '편집점비제공'], '편집점 비제공시 가격이 추가 됩니다'),
       portfolio, shorts,
     ],
   },
   shorts: {
     subtypes: SUBTYPES.shorts,
     fields: [
-      name,
+      name, contact,
       L('reference', '레퍼런스', 'text', { placeholder: '레퍼런스 영상 링크' }),
-      contact, subLang, deadline, etc,
+      subLang, deadline, etc,
       rigging, portfolio, wip,
     ],
   },
   etc: {
     subtypes: SUBTYPES.etc,
     fields: [
-      name,
+      name, contact,
       L('song', '곡이름', 'text', { placeholder: '라이브 자막만 해당' }),
-      contact, subLang, deadline, etc,
-      L('content', '신청내용', 'textarea', { placeholder: '대기화면 & 스팅어 : 안에 들어갈 키워드 / 라이브자막 : 원하는 폰트 스타일이나 컨셉' }),
+      subLang,
+      L('content', '신청내용', 'textarea', { placeholder: '대기화면 & 스팅어 : 안에 들어갈 키워드 등..\n라이브자막 : 원하는 폰트 스타일이나 컨셉' }),
+      deadline, etc,
       portfolio, wip,
     ],
   },

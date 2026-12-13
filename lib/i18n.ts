@@ -32,7 +32,7 @@ export const dictionaries: Record<Locale, Dict> = {
     buttons: { request: '의뢰 살펴보기', inquiry: '문의하기', portfolio: '포트폴리오보기' },
     stats: {
       career: '영상제작경력',
-      thisYear: '작업한 영상',
+      thisYear: '년 작업한 영상',
       total: '지금까지 작업한 영상',
       unitCount: '개',
       years: '년',
@@ -53,7 +53,7 @@ export const dictionaries: Record<Locale, Dict> = {
     buttons: { request: '依頼を見る', inquiry: 'お問い合わせ', portfolio: 'ポートフォリオ' },
     stats: {
       career: '映像制作歴',
-      thisYear: '制作した映像',
+      thisYear: '年に制作した映像',
       total: 'これまでに制作した映像',
       unitCount: '本',
       years: '年',
