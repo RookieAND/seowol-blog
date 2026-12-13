@@ -5,10 +5,14 @@ export default function VideoCard({
   video,
   playLabel,
   small = false,
+  client,
+  kind,
 }: {
   video: Video;
   playLabel: string;
   small?: boolean;
+  client?: string;
+  kind?: string;
 }) {
   return (
     <a
@@ -26,6 +30,8 @@ export default function VideoCard({
       <div className="card-body">
         <span className="card-title">{video.title}</span>
         <span className="card-play">{playLabel}</span>
+        {client && <span className="card-client">{client}</span>}
+        {kind && <span className="card-kind">{kind}</span>}
       </div>
     </a>
   );

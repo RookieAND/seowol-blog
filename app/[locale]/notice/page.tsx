@@ -14,7 +14,7 @@ export default async function NoticePage({ params }: { params: Promise<{ locale:
   return (
     <>
       <Header locale={locale} dict={dictionaries[locale]} active="notice" />
-      <main>
+      <main className="notice-page">
         <NoticeBrowser
           sections={sections.map((s) => ({ title: pick(s.title, locale), lines: pick(s.body, locale).split('\n').filter(Boolean) }))}
           posts={notices
@@ -23,6 +23,7 @@ export default async function NoticePage({ params }: { params: Promise<{ locale:
           labels={{
             tabs: { all: tabs[0], required: tabs[1], notice: tabs[2], event: tabs[3] },
             search: t(T.notice.search, locale),
+            separate: t(T.notice.separate, locale),
             empty: locale === 'ja' ? '該当する項目がありません' : '표시할 내용이 없습니다',
           }}
         />

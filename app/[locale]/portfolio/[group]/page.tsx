@@ -1,12 +1,13 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
+import PortfolioTeaser from '@/components/PortfolioTeaser';
 import PortfolioBrowser, { type PItem } from '@/components/PortfolioBrowser';
+import Link from 'next/link';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
 import { getSiteSettings, getVideoMetas } from '@/lib/sanity';
 import { siteConfig } from '@/lib/site-config';
-import { getVideosByIds, thumbUrl } from '@/lib/youtube';
+import { getLatestVideos, getVideosByIds, mockVideos, thumbUrl } from '@/lib/youtube';
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
 const SUBTYPES: Record<(typeof GROUPS)[number], string[]> = {
@@ -34,6 +35,8 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
 
   const [metas, cms] = await Promise.all([getVideoMetas(g), getSiteSettings()]);
   const yt = await getVideosByIds(metas.map((m) => m.videoId));
+  const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
+  const latest = (await getLatestVideos(latestId, 20)) ?? mockVideos;
   const years = (cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons).map((y) => ({ key: y.key, label: y.label }));
 
   // 한국어: CMS 덮어쓰기 > 유튜브 제목 / 일본어: 유튜브 일본어 제목 > 유튜브 원제목 (CMS 한국어는 쓰지 않음)
@@ -52,22 +55,22 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
     };
   });
 
-  const [groupTitle] = t(T.request.groups[g], locale);
   return (
     <>
       <Header locale={locale} dict={d} active="portfolio" />
-      <main className="container pf">
-        <h1 className="pf-title">{groupTitle}</h1>
-        <div className="years" style={{ padding: '0 0 30px' }}>
-          <Link className="btn" href={`/${locale}/request/${g}`}>{t(T.request.apply, locale)}</Link>
-          <Link className="btn" href={`/${locale}/contact`}>{d.buttons.inquiry}</Link>
-        </div>
+      <main className="pf">
+        <PortfolioTeaser locale={locale} dict={d} videos={latest} yearButtons={years} noYears />
         <PortfolioBrowser
           items={items}
           subTypes={SUBTYPES[g]}
           years={years}
           labels={{ all: t(LABELS.all, locale), more: t(LABELS.more, locale), play: t(LABELS.play, locale), empty: t(LABELS.empty, locale), tags: t(LABELS.tags, locale) }}
         />
+        <div className="section-title container"><h2>{t(T.request.apply, locale)}</h2></div>
+        <div className="years container sites">
+          <Link className="year-btn" href={`/${locale}/contact`}>{d.buttons.inquiry}</Link>
+          <Link className="year-btn" href={`/${locale}/request/${g}`}>{t(T.portfolio.viewTypes, locale)}</Link>
+        </div>
       </main>
     </>
   );

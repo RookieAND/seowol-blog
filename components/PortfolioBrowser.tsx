@@ -24,8 +24,12 @@ export default function PortfolioBrowser({
   years: YearBtn[];
   labels: { all: string; more: string; play: string; empty: string; tags: string };
 }) {
-  const [sub, setSub] = useState<string | null>(null);
-  const [year, setYear] = useState<string | null>(null);
+  const nowYear = String(new Date().getFullYear());
+  const [sub, setSub] = useState<string | null>(subTypes[0] ?? null);
+  // 올해 작업이 하나라도 있으면 올해 버튼을 기본 선택
+  const [year, setYear] = useState<string | null>(
+    years.some((y) => y.key === nowYear) && items.some((i) => i.completedAt?.startsWith(nowYear)) ? nowYear : null,
+  );
   const [tag, setTag] = useState<string | null>(null);
   const [count, setCount] = useState(PAGE);
 
@@ -47,16 +51,15 @@ export default function PortfolioBrowser({
   const toggle = <T,>(cur: T | null, v: T, set: (x: T | null) => void) => { set(cur === v ? null : v); reset(); };
 
   return (
-    <div>
-      <div className="pill-row">
-        <button type="button" className={`pill${!sub ? ' on' : ''}`} onClick={() => { setSub(null); reset(); }}>{labels.all}</button>
-        {subTypes.map((s) => (
-          <button key={s} type="button" className={`pill${sub === s ? ' on' : ''}`} onClick={() => toggle(sub, s, setSub)}>{s}</button>
-        ))}
-      </div>
-      <div className="years" style={{ padding: '10px 0 24px' }}>
+    <div className="pf-browser">
+      <div className="years pf-years">
         {years.map((y) => (
           <button key={y.key} type="button" className={`year-btn${year === y.key ? ' active' : ''}`} onClick={() => toggle(year, y.key, setYear)}>{y.label}</button>
+        ))}
+      </div>
+      <div className="pf-subs">
+        {subTypes.map((s) => (
+          <button key={s} type="button" className={`sub-btn${sub === s ? ' on' : ''}`} onClick={() => toggle(sub, s, setSub)}>{s}</button>
         ))}
       </div>
       {tags.length > 0 && (
@@ -81,20 +84,18 @@ export default function PortfolioBrowser({
                 <div className="card-body">
                   <span className="card-title">{v.title}</span>
                   <span className="card-play">{labels.play}</span>
-                </div>
-                <div className="card-sub">
-                  {v.client && <span>{v.client}</span>}
-                  {v.subType && <span className="right">{v.subType}</span>}
+                  {v.client && <span className="card-client">{v.client}</span>}
+                  {v.subType && <span className="card-kind">{v.subType}</span>}
                 </div>
               </a>
               {v.description && <p className="pdesc">{v.description}</p>}
-              <div className="ptags">{v.tags.slice(0, 6).map((t) => <span key={t} className="tag">#{t.replace(/^#\s*/, '')}</span>)}</div>
+              <div className="tag-chips ptags">{v.tags.slice(0, 6).map((t) => <span key={t}>#{t.replace(/^#\s*/, '')}</span>)}</div>
             </div>
           ))}
         </div>
       )}
       {filtered.length > count && (
-        <div className="years"><button type="button" className="btn big" onClick={() => setCount((c) => c + PAGE)}>{labels.more}</button></div>
+        <div className="years pf-more"><button type="button" className="btn" onClick={() => setCount((c) => c + PAGE)}>{labels.more}</button></div>
       )}
     </div>
   );

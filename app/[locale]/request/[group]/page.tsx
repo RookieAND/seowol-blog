@@ -1,9 +1,12 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
+import PortfolioTeaser from '@/components/PortfolioTeaser';
+import VideoCard from '@/components/VideoCard';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
-import { getCommissionTypes, pick } from '@/lib/sanity';
+import { getCommissionTypes, getSiteSettings, getVideoMetas, pick } from '@/lib/sanity';
+import { siteConfig } from '@/lib/site-config';
+import { getLatestVideos, mockVideos, thumbUrl } from '@/lib/youtube';
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
 const nf = new Intl.NumberFormat('ko-KR');
@@ -16,39 +19,58 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
   const { locale, group } = await params;
   if (!isLocale(locale) || !(GROUPS as readonly string[]).includes(group)) notFound();
   const d = dictionaries[locale];
-  const types = await getCommissionTypes(group);
+  const [types, metas, cms] = await Promise.all([getCommissionTypes(group), getVideoMetas(group), getSiteSettings()]);
   const won = t(T.request.won, locale);
+  const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
+  const videos = (await getLatestVideos(latestId, 20)) ?? mockVideos;
+  const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
 
   return (
     <>
       <Header locale={locale} dict={d} active="request" />
-      <main className="container">
+      <main className="request-detail">
+        <PortfolioTeaser locale={locale} dict={d} videos={videos} yearButtons={yearButtons} />
         {types.length === 0 && <p className="empty">{t(T.request.empty, locale)}</p>}
-        {types.map((ty) => (
-          <section className="type" key={ty._id}>
-            <div className="section-title"><h2 className="big">{pick(ty.name, locale)}</h2></div>
-            <p className="type-meta">
-              {ty.priceText && <span>{ty.priceText}</span>}
-              {ty.perPersonFee != null && <span>{t(T.request.perPerson, locale)} {nf.format(ty.perPersonFee)}{won}</span>}
-              {ty.baseDays != null && <span>{ty.baseDays}{t(T.request.days, locale)}</span>}
-            </p>
-            <div className="stats rush">
-              <div className="stat">
-                <div className="stat-num">{t(T.request.basic, locale)}</div>
-                <div className="stat-label">+0{won}</div>
-              </div>
-              {ty.rushOptions?.map((o, i) => (
-                <div className="stat" key={i}>
-                  <div className="stat-num">{pick(o.label, locale)}</div>
-                  <div className="stat-label">+{nf.format(o.extraFee ?? 0)}{won}</div>
+        {types.map((ty) => {
+          const samples = metas.filter((m) => m.subType === ty.name?.ko).slice(0, 2);
+          return (
+            <section className="type" key={ty._id}>
+              <div className="section-title container"><h2 className="big">{pick(ty.name, locale)}</h2></div>
+              <p className="type-meta container">
+                {ty.priceText && <span>{ty.priceText}</span>}
+                {ty.perPersonFee != null && <span>{t(T.request.perPerson, locale)} {nf.format(ty.perPersonFee)}{won}</span>}
+                {ty.baseDays != null && <span>{ty.baseDays}{t(T.request.days, locale)}</span>}
+              </p>
+              <div className="container stats rush">
+                <div className="stat">
+                  <div className="stat-num">{t(T.request.basic, locale)}</div>
+                  <div className="stat-label">+0{won}</div>
                 </div>
-              ))}
-            </div>
-          </section>
-        ))}
-        <div className="years">
-          <Link className="btn big" href={`/${locale}/contact/apply`}>{t(T.request.apply, locale)}</Link>
-        </div>
+                {ty.rushOptions?.map((o, i) => (
+                  <div className="stat" key={i}>
+                    <div className="stat-num">{pick(o.label, locale)}</div>
+                    <div className="stat-label">+{nf.format(o.extraFee ?? 0)}{won}</div>
+                  </div>
+                ))}
+              </div>
+              {samples.length > 0 && (
+                <div className="container samples">
+                  {samples.map((m) => (
+                    <div className="sample" key={m.videoId}>
+                      <VideoCard
+                        video={{ id: m.videoId, title: m.titleKo ?? m.videoId, thumbnail: thumbUrl(m.videoId), publishedAt: m.completedAt ?? '' }}
+                        playLabel={d.watchOnYoutube}
+                        client={m.clientName}
+                        kind={m.subType}
+                      />
+                      {!!m.tags?.length && <div className="tag-chips">{m.tags.slice(0, 6).map((tg) => <span key={tg}>{tg}</span>)}</div>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
       </main>
     </>
   );

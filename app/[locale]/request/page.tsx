@@ -22,7 +22,7 @@ export default async function RequestPage({ params }: { params: Promise<{ locale
   return (
     <>
       <Header locale={locale} dict={d} active="request" />
-      <main>
+      <main className="page-glow">
         <section className="groups container">
           {groups.map((g) => {
             const [title, ...lines] = t(T.request.groups[g], locale);
@@ -36,7 +36,7 @@ export default async function RequestPage({ params }: { params: Promise<{ locale
         </section>
 
         <div className="section-title container"><h2>{t(T.request.otherSites, locale)}</h2></div>
-        <div className="years container">
+        <div className="years container sites">
           {sites.map((s) => (
             <a key={s.name} className="year-btn" href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>
           ))}

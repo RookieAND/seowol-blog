@@ -16,9 +16,13 @@ export const T = {
     apply: { ko: '커미션 신청하기', ja: '依頼を申し込む' },
     empty: { ko: '준비 중입니다', ja: '準備中です' },
   },
+  portfolio: {
+    viewTypes: { ko: '타입보기', ja: 'タイプを見る' },
+  },
   notice: {
     tabs: { ko: ['전체보기', '필독사항', '공지사항', '이벤트'], ja: ['すべて', '必読事項', 'お知らせ', 'イベント'] },
     required: { ko: '필독사항', ja: '必読事項' },
+    separate: { ko: '따로보기', ja: '個別表示' },
     search: { ko: '검색...', ja: '検索...' },
   },
   contact: {

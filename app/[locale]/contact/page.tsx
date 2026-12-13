@@ -17,10 +17,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   return (
     <>
       <Header locale={locale} dict={d} active="contact" />
-      <main className="groups container">
+      <main className="page-glow"><div className="groups container contact-groups">
         <div className="group">
           <a className="btn big" href={cms?.kakaoUrl ?? '#'} target="_blank" rel="noopener noreferrer">{kt}</a>
-          <p><span>{kd}</span></p>
+          <p />
         </div>
         <div className="group">
           <Link className="btn big" href={`/${locale}/contact/apply`}>{st}</Link>
@@ -30,7 +30,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           <a className="btn big" href={cms?.discordUrl ?? '#'} target="_blank" rel="noopener noreferrer">{dt}</a>
           <p><span>{dd}</span></p>
         </div>
-      </main>
+      </div></main>
     </>
   );
 }

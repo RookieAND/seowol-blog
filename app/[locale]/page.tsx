@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
-import LatestStrip from '@/components/LatestStrip';
+import PortfolioTeaser from '@/components/PortfolioTeaser';
 import VideoCard from '@/components/VideoCard';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { getSiteSettings } from '@/lib/sanity';
@@ -108,22 +108,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <div className="section-title container">
-        <h2>{d.morePortfolio}</h2>
-      </div>
-      <LatestStrip videos={videos} />
-
-      <nav className="years container" aria-label="years">
-        {yearButtons.map((y) => (
-          <Link
-            key={y.key}
-            href={p(`/portfolio?year=${y.key}`)}
-            className={`year-btn${y.key === String(siteConfig.currentYear) ? ' active' : ''}`}
-          >
-            {y.label}
-          </Link>
-        ))}
-      </nav>
+      <PortfolioTeaser locale={locale} dict={d} videos={videos} yearButtons={yearButtons} />
     </>
   );
 }
