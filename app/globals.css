@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'SUITE Variable';
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: block;
+  src: url('/fonts/SUITE-Variable.woff2') format('woff2-variations'), url('/fonts/SUITE-Variable.woff2') format('woff2');
+}
 :root {
   --bg: #14142a;
   --bg-band: #3c3c5e;
@@ -211,8 +218,8 @@ button.tag.on { background: var(--accent); color: #14142a; }
 .pitem .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pitem .tag-chips span { border: 1px solid rgba(170,170,255,0.55); border-radius: 8px; padding: 1px 8px; font-size: 0.65rem; color: #cfcfee; background: rgba(20,20,42,0.7); }
 
-/* ---------- 좁은 화면(<768px): 레이아웃은 모바일용, 색상은 시안 실측값 ---------- */
-@media (max-width: 767px) {
+/* ---------- 좁은 화면(<1024px): 레이아웃은 좁은 화면용, 색상은 시안 실측값 ---------- */
+@media (max-width: 1023px) {
   :root {
     --m-glow: 0 0 6px rgba(177,177,242,0.68);
     --m-glow-big: 0 0 1px rgba(177,177,242,0.56), 0 0 12px rgba(177,177,242,0.88);
@@ -253,4 +260,16 @@ button.tag.on { background: var(--accent); color: #14142a; }
   main.page-glow { background: linear-gradient(180deg, #404057 0, #2a2a3d 12%, #181827 30%, #171726 38%, #171726 72%, #222234 86%, #43435b 100%); }
   .stats-band { background: linear-gradient(135deg, #43435b 3%, #35354a 13%, #28283a 24%, #1e1e2f 35%, #171726 55%); }
   .notice-hero { background: linear-gradient(135deg, #43435b 3%, #323246 19%, #252537 34%, #1c1c2c 50%, #171726 69%); }
+}
+
+@media (min-width: 761px) and (max-width: 1023px) {
+  .groups .group { justify-content: flex-start; padding-top: 22vh; }
+}
+
+@media (max-width: 1023px) {
+  .card-body { display: grid; grid-template-columns: 1fr auto; row-gap: 2px; align-items: start; }
+  .card-title { grid-column: 1; }
+  .card-play { grid-column: 2; white-space: nowrap; }
+  .card-client { grid-column: 1; }
+  .card-kind { grid-column: 2; justify-self: end; white-space: nowrap; }
 }

@@ -11,7 +11,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const d = dictionaries[locale];
   const cms = await getSiteSettings();
   const [kt, kd] = t(T.contact.kakao, locale);
-  const [st, sd] = t(T.contact.site, locale);
+  const [st, ...sd] = t(T.contact.site, locale);
   const [dt, dd] = t(T.contact.discord, locale);
 
   return (
@@ -24,7 +24,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         </div>
         <div className="group">
           <Link className="btn big" href={`/${locale}/contact/apply`}>{st}</Link>
-          <p><span>{sd}</span></p>
+          <p>{sd.map((l) => <span key={l}>{l}</span>)}</p>
         </div>
         <div className="group">
           <a className="btn big" href={cms?.discordUrl ?? '#'} target="_blank" rel="noopener noreferrer">{dt}</a>
