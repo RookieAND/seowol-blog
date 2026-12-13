@@ -210,3 +210,47 @@ button.tag.on { background: var(--accent); color: #14142a; }
 .pf { padding: 0 0 120px; }
 .pitem .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pitem .tag-chips span { border: 1px solid rgba(170,170,255,0.55); border-radius: 8px; padding: 1px 8px; font-size: 0.65rem; color: #cfcfee; background: rgba(20,20,42,0.7); }
+
+/* ---------- 좁은 화면(<768px): 레이아웃은 모바일용, 색상은 시안 실측값 ---------- */
+@media (max-width: 767px) {
+  :root {
+    --m-glow: 0 0 6px rgba(177,177,242,0.68);
+    --m-glow-big: 0 0 1px rgba(177,177,242,0.56), 0 0 12px rgba(177,177,242,0.88);
+    --m-btn-white: linear-gradient(90deg, #f2f2f2 0, #f2f2f2 84%, #e0e0e0 89%, #bcbcbc 93.5%, #939393 97%, #666666 100%);
+    --m-btn-dark: linear-gradient(90deg, #171726 0, #171726 92%, #28283a 96.5%, #43435b 100%);
+    --m-btn-on: linear-gradient(90deg, #b1b1f2 0, #b1b1f2 93%, #8686b7 97.5%, #5a5a7d 100%);
+    --m-row: linear-gradient(90deg, #171726 3%, #181827 15%, #1b1b2b 30%, #222233 50%, #2d2d40 70%, #37374c 85%, #404058 97%, #43435b 100%);
+    --m-chip: linear-gradient(135deg, #43435b 15%, #343449 35%, #252537 50%, #1b1b2b 65%, #171726 79%);
+    --m-chip-on: linear-gradient(135deg, #b1b1f2 15%, #9b9bd5 33.7%, #7a7aa9 55%, #6a6a94 79%);
+  }
+  html, body { background: #171726; color: #f5f0f5; }
+  .header { background: linear-gradient(180deg, #171726 0, #171726 70%, #1b1b2b 85%, #252536 100%); box-shadow: none; }
+  .nav { color: #aaaaaa; }
+  .nav-item.active { color: #f4f4f4; }
+  .lang-btn, .year-btn, .sub-btn, .notice-toggle, .apply .pill-row:first-child .pill, .notice-hero .search { background: var(--m-btn-dark); background-origin: border-box; border-color: #b1b1f2; color: #ffffff; box-shadow: var(--m-glow); }
+  .lang-menu, .submenu { background: #171726; border-color: #b1b1f2; box-shadow: var(--m-glow); }
+  .year-btn.active, .sub-btn.on, .apply .pill-row:first-child .pill.on { background: var(--m-btn-on); background-origin: border-box; color: #171726; }
+  .btn { background: var(--m-btn-white); background-origin: border-box; color: #171726; box-shadow: var(--m-glow); }
+  .btn.big, .apply .btn.big { box-shadow: var(--m-glow-big); }
+  .apply .pill-row + .pill-row .pill { background: var(--m-chip); border-color: #b1b1f2; color: #b1b1f2; box-shadow: var(--m-glow); }
+  .apply .pill-row + .pill-row .pill.on { background: var(--m-chip-on); color: #171726; }
+  .field, .row-label.pillish, .opt, .notice-card, .apply-done { background: var(--m-row); border-color: #b1b1f2; box-shadow: none; }
+  .opt.on { background: linear-gradient(90deg, #171726 3%, #252538 30%, #3e3e59 50%, #62628a 70%, #8787ba 85%, #b1b1f2 100%); color: #f5f0f5; }
+  .row-label, .field input, .field textarea, .opt { color: #f5f0f5; }
+  .field input::placeholder, .field textarea::placeholder, .credit-list label, .choice small, .notice-card .dim-line { color: #b3b3b3; }
+  .card { background: linear-gradient(90deg, #2e2e42 0, #252537 15%, #1f1f30 30%, #1a1a29 50%, #171726 70%); border-color: #b1b1f2; }
+  .card-title { color: #f5f0f5; }
+  .card-play { color: rgba(245,240,245,0.45); }
+  .card-client { color: #b1b1f2; }
+  .card-kind { color: #474770; }
+  .stat-num { color: #f5f0f5; }
+  .stat-label { color: #797993; }
+  .tag, .pitem .tag-chips span, .sample .tag-chips span { background: var(--m-chip); border-color: #b1b1f2; color: #b1b1f2; }
+  button.tag.on { background: var(--m-chip-on); color: #171726; }
+  .hero h1 .h1-a { color: #ffffff; }
+  .hero h1 .h1-b { color: transparent; background: linear-gradient(180deg, #e6e6ea 0%, #58586d 100%); -webkit-background-clip: text; background-clip: text; }
+  .hero p { color: transparent; background: linear-gradient(90deg, #b3b3b3 0%, #f4f4f4 73%, #58586d 100%); -webkit-background-clip: text; background-clip: text; width: fit-content; margin-left: auto; margin-right: auto; }
+  main.page-glow { background: linear-gradient(180deg, #404057 0, #2a2a3d 12%, #181827 30%, #171726 38%, #171726 72%, #222234 86%, #43435b 100%); }
+  .stats-band { background: linear-gradient(135deg, #43435b 3%, #35354a 13%, #28283a 24%, #1e1e2f 35%, #171726 55%); }
+  .notice-hero { background: linear-gradient(135deg, #43435b 3%, #323246 19%, #252537 34%, #1c1c2c 50%, #171726 69%); }
+}
