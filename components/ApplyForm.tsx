@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Locale } from '@/lib/i18n';
 import { tr, ui } from '@/lib/apply-i18n';
 import { CREDIT_KEYS, FORMS, FORM_LABELS, FORM_TYPES, type Field, type FormType } from '@/lib/apply-forms';
@@ -14,6 +14,11 @@ export default function ApplyForm({ locale }: { locale: Locale }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [invalid, setInvalid] = useState<string[]>([]);
   const [message, setMessage] = useState('');
+
+  // 개발 환경에서만 ?done=1 로 완료 화면 미리보기
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && new URLSearchParams(window.location.search).get('done') === '1') setStatus('done');
+  }, []);
 
   const def = FORMS[type];
   const set = (k: string, v: unknown) => setValues((p) => ({ ...p, [k]: v }));

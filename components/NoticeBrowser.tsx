@@ -38,9 +38,9 @@ export default function NoticeBrowser({
 
   const query = q.trim().toLowerCase();
   const matches = (s: string) => s.toLowerCase().includes(query);
-  const visiblePosts = posts.filter((p) => (tab === 'all' || p.category === tab) && (!query || matches(p.title) || matches(p.body)));
+  const visiblePosts = posts.map((p, i) => ({ p, i })).sort((a, b) => (b.p.date.localeCompare(a.p.date)) || (b.i - a.i)).map((x) => x.p).filter((p) => (tab === 'all' || p.category === tab) && (!query || matches(p.title) || matches(p.body)));
   const visibleSections = sections.filter((s) => !query || matches(s.title) || s.lines.some(matches));
-  const showSections = tab === 'required' || tab === 'all';
+  const showSections = tab === 'required';
   const showPosts = tab !== 'required';
 
   const idx = CYCLE.indexOf(tab as Exclude<Tab, 'all'>);
@@ -61,7 +61,7 @@ export default function NoticeBrowser({
         <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} aria-label={labels.search} />
       </section>
 
-      <div className="notice-cards">
+      <div className={`notice-cards tab-${tab}`}>
         {showSections && visibleSections.map((s, i) => (
           <section className="notice-card" key={`s${i}`}>
             <h2>{s.title}</h2>

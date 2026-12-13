@@ -65,7 +65,7 @@ export default function PortfolioBrowser({
       {tags.length > 0 && (
         <div className="tag-row" aria-label={labels.tags}>
           {tags.map((t) => (
-            <button key={t} type="button" className={`tag${tag === t ? ' on' : ''}`} onClick={() => toggle(tag, t, setTag)}>#{t.replace(/^#\s*/, '')}</button>
+            <button key={t} type="button" className={`tag${tag === t ? ' on' : ''}`} onClick={() => toggle(tag, t, setTag)}>{t}</button>
           ))}
         </div>
       )}
@@ -89,7 +89,7 @@ export default function PortfolioBrowser({
                 </div>
               </a>
               {v.description && <p className="pdesc">{v.description}</p>}
-              <div className="tag-chips ptags">{v.tags.slice(0, 6).map((t) => <span key={t}>#{t.replace(/^#\s*/, '')}</span>)}</div>
+              <div className="tag-chips ptags">{v.tags.slice(0, 6).map((t) => <span key={t}>{t}</span>)}</div>
             </div>
           ))}
         </div>

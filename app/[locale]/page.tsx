@@ -58,11 +58,12 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Header locale={locale} dict={d} active="main" />
+      <main className="home">
 
       <section className="hero container">
         <h1>
-          <span className="h1-a" data-t={d.hero.title1}>{d.hero.title1}</span>
-          <span className="h1-b" data-t={d.hero.title2}>{d.hero.title2}</span>
+          <span className="h1-a" data-t={d.hero.title1}><span className="g">{d.hero.title1}</span></span>
+          <span className="h1-b" data-t={d.hero.title2}><span className="g">{d.hero.title2}</span></span>
         </h1>
         <p>-{d.hero.desc}-</p>
         <div className="hero-buttons">
@@ -109,6 +110,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
       </section>
 
       <PortfolioTeaser locale={locale} dict={d} videos={videos} yearButtons={yearButtons} />
+      </main>
     </>
   );
 }
