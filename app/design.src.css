@@ -430,7 +430,7 @@
 
 @media (min-width: 1024px) {
   /* 1920px 넘는 화면: 시안 크기 그대로, 내용은 가운데 / 배경은 화면 끝까지 */
-  .header-inner { padding-left: calc(84u + var(--gut)); padding-right: calc(75u + var(--gut)); }
+  .header-inner { padding-left: 84u; padding-right: 75u; }
   main.home, main.page-glow, main.request-detail, main.pf { padding-left: var(--gut); padding-right: var(--gut); }
   .container.apply-wrap { margin-left: calc(142u + var(--gut)); }
   .notice-toggle { left: calc(893u + var(--gut)); }
