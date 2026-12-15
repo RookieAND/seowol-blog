@@ -16,8 +16,9 @@ function buildDocs() {
       _id: 'siteSettings',
       _type: 'siteSettings',
       careerStart: siteConfig.careerStart,
-      thisYearCount: 183,
+      thisYearCount: 190, // 2026 재생목록 기준 (2026-12-15)
       totalCount: 800,
+      latestPlaylistId: siteConfig.latestPlaylistId,
       yearButtons: siteConfig.yearButtons.map((y, i) => ({ _key: key(i), key: y.key, label: y.label })),
       otherSites: siteConfig.otherSites.map((s, i) => ({ _key: key(i), name: s.name, url: s.url })),
       kakaoUrl: siteConfig.kakaoUrl,

@@ -11,7 +11,7 @@ export const siteConfig = {
   ],
   currentYear: 2026,
   // 최신 영상 띠 재생목록 ID (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
-  latestPlaylistId: '',
+  latestPlaylistId: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT', // 2026년 작업물
   // 외부 링크 (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
   kakaoUrl: 'https://open.kakao.com/o/sVvsJ6uc',
   discordUrl: 'https://discord.gg/2ZZCSwhedv',
