@@ -600,3 +600,14 @@
   .credit-list label { height: 57u; }
   .apply .years { padding-top: 135u; }
 }
+
+@media (min-width: 1024px) {
+  /* 카드 글자 간격: 화면이 좁아져 비율로 줄어도 썸네일↔제목, 제목↔클라이언트가 약 8px 밑으로 내려가지 않게 한다.
+     --dy: 제목 줄을 내리는 양, --dc: 클라이언트 이름을 더 내리는 양 (뺄셈 값은 보정 전 글자 간격) */
+  .card-body { --dy: max(0px, 8px - 13u); --dc: 0px; }
+  .card.small .card-body { --dy: max(0px, 8px - 10u); }
+  .pgrid .card-body { --dy: calc(max(8px, 8u) - 5.4u); --dc: max(0px, 8px - 7u); }
+  .card-title, .card-play { position: relative; top: var(--dy); }
+  .card-client { top: calc(61u + var(--dy) + var(--dc)); }
+  .pgrid .card-client { top: calc(34u + var(--dy) + var(--dc)); }
+}
