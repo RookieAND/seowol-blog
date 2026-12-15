@@ -64,6 +64,9 @@ export default function PortfolioBrowser({
           <button key={y.key} type="button" className={`year-btn${year === y.key ? ' active' : ''}`} onClick={() => toggle(year, y.key, setYear)}>{y.label}</button>
         ))}
       </div>
+      <div className="pf-all">
+        <button type="button" className={`sub-btn all-btn${!sub && !tag ? ' on' : ''}`} onClick={() => { setSub(null); setTag(null); reset(); }}>{labels.all}</button>
+      </div>
       <div className="pf-subs">
         {subTypes.map((s) => (
           <button key={s} type="button" className={`sub-btn${sub === s ? ' on' : ''}`} onClick={() => toggle(sub, s, setSub)}>{s}</button>

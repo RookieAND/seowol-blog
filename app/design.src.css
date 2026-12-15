@@ -192,7 +192,9 @@
   .pf .section-title.container { margin-top: 210u; }
   .pf-browser { width: 100%; max-width: none; margin: 0; }
   .pf-years { display: flex; justify-content: center; gap: 63u; padding: 89u 0 0; }
-  .pf-subs { justify-content: flex-start; gap: 30u; margin: 158u 0 0 120u; }
+  .pf-all { display: flex; justify-content: flex-start; margin: 96u 0 0 120u; }
+  .all-btn { width: auto; padding: 0 34u; }
+  .pf-subs { justify-content: flex-start; gap: 30u; margin: 32u 0 0 120u; }
   .sub-btn { width: 132u; height: 58u; padding: 0; font-size: 24u; font-weight: 300; color: #c9c9e4; background: #14142a; border: 2u solid #7e7cc8; border-radius: 3u; box-shadow: 0 0 16u rgba(150,148,255,0.55); }
   .sub-btn.on { background: #b5b3f3; color: #5f5f94; border-color: #b5b3f3; }
   .pf .tag-row { width: 1400u; margin: 23u 0 0 120u; justify-content: flex-start; gap: 10u 11u; }

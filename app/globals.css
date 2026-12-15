@@ -212,6 +212,7 @@ button.tag.on { background: var(--accent); color: #14142a; }
 /* ---------- Portfolio list ---------- */
 .pf-browser { width: min(1100px, 92vw); margin: 0 auto; }
 .pf-years { padding: 10px 0 24px; }
+.pf-all { display: flex; justify-content: center; margin-bottom: 12px; }
 .pf-subs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
 .sub-btn { background: #14142a; border: 1px solid rgba(170,170,255,0.55); box-shadow: var(--glow); color: #cfcfee; padding: 8px 18px; font-size: 0.85rem; }
 .sub-btn.on { background: var(--accent); color: #2a2a52; }

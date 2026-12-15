@@ -11,7 +11,7 @@ import { getLatestVideos, getVideosByIds, fallbackVideos, thumbUrl } from '@/lib
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
 const LABELS = {
-  all: { ko: '전체', ja: 'すべて' },
+  all: { ko: '전체보기', ja: 'すべて見る' },
   more: { ko: '더보기', ja: 'もっと見る' },
   play: { ko: '유튜브에서 재생', ja: 'YouTubeで再生' },
   empty: { ko: '등록된 작업이 없습니다', ja: '登録された作品がありません' },
