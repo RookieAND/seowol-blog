@@ -37,61 +37,64 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
       </div>
 
       <article aria-live="polite" className="min-w-0 rounded-[26px] border-[1.5px] border-pri/45 bg-card bg-linear-165 from-pri/16 to-pri/0 to-45% p-6 sm:p-9">
-        <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-[clamp(30px,4vw,40px)] leading-tight font-extrabold tracking-[-0.03em]">{ty.name}</h3>
-          {ty.badge && <span className="rounded-full bg-lav px-3 py-1.5 text-[13px] leading-none font-extrabold text-night">{ty.badge}</span>}
-        </div>
-        {ty.description && <p className="mt-3 max-w-140 text-[17px] leading-relaxed text-mute">{ty.description}</p>}
-        <div className="mt-6 text-sm font-bold text-sub">{t('시작 가격', '開始価格')}</div>
-        <div className="mt-1 flex items-baseline gap-1.5">
-          {ty.price
-            ? <><span className="text-[clamp(38px,6vw,52px)] leading-none font-black tracking-[-0.04em] tabular-nums">{won(ty.price)}</span><span className="text-[22px] font-bold text-sub">{wonUnit}~</span></>
-            : <span className="text-[32px] font-extrabold">{ty.priceText}</span>}
-        </div>
-
-        {boxes.length > 0 && (
-          <div className="mt-9 grid gap-3.5 sm:grid-cols-2">
-            {boxes.map((b) => (
-              <div key={b.label} className="flex flex-col gap-2.5 rounded-[18px] border border-white/8 bg-white/3 p-6">
-                <span className="flex items-center gap-2 text-sm font-bold text-sub"><Icon name={b.icon} size={15} className="text-mvpv" />{b.label}</span>
-                <span className="flex items-baseline gap-1"><span className="text-[34px] leading-tight font-black tracking-[-0.03em] tabular-nums">{b.value}</span><span className="font-bold text-sub">{b.unit}</span></span>
-                <span className="text-[13px] text-dim">{b.note}</span>
-              </div>
-            ))}
+        {/* 낭독용 aria-live 상자는 그대로 두고 안쪽만 바꿔 끼운다 */}
+        <div key={ty.id} className="animate-fade-up">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="text-[clamp(30px,4vw,40px)] leading-tight font-extrabold tracking-[-0.03em]">{ty.name}</h3>
+            {ty.badge && <span className="rounded-full bg-lav px-3 py-1.5 text-[13px] leading-none font-extrabold text-night">{ty.badge}</span>}
           </div>
-        )}
+          {ty.description && <p className="mt-3 max-w-140 text-[17px] leading-relaxed text-mute">{ty.description}</p>}
+          <div className="mt-6 text-sm font-bold text-sub">{t('시작 가격', '開始価格')}</div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            {ty.price
+              ? <><span className="text-[clamp(38px,6vw,52px)] leading-none font-black tracking-[-0.04em] tabular-nums">{won(ty.price)}</span><span className="text-[22px] font-bold text-sub">{wonUnit}~</span></>
+              : <span className="text-[32px] font-extrabold">{ty.priceText}</span>}
+          </div>
 
-        {ty.rush.length > 0 && (
-          <>
-            <h4 className="mt-10 mb-3.5 text-lg font-extrabold">{t('일정이 급하다면', 'お急ぎの場合')}</h4>
-            <div className="grid gap-3.5 sm:grid-cols-3">
-              {rush.map((r, i) => (
-                <div key={i} className={`flex flex-col gap-3 rounded-2xl border px-6 py-5.5 ${i ? 'border-white/8 bg-white/3' : 'border-pri/40 bg-pri/12'}`}>
-                  <span className="flex items-center gap-2 text-[15px] font-extrabold"><Icon name="clock" size={15} className="text-mvpv" />{r.label}</span>
-                  <span className="mt-auto text-2xl font-black tabular-nums">{cost(r.fee)}</span>
+          {boxes.length > 0 && (
+            <div className="mt-9 grid gap-3.5 sm:grid-cols-2">
+              {boxes.map((b) => (
+                <div key={b.label} className="flex flex-col gap-2.5 rounded-[18px] border border-white/8 bg-white/3 p-6">
+                  <span className="flex items-center gap-2 text-sm font-bold text-sub"><Icon name={b.icon} size={15} className="text-mvpv" />{b.label}</span>
+                  <span className="flex items-baseline gap-1"><span className="text-[34px] leading-tight font-black tracking-[-0.03em] tabular-nums">{b.value}</span><span className="font-bold text-sub">{b.unit}</span></span>
+                  <span className="text-[13px] text-dim">{b.note}</span>
                 </div>
               ))}
             </div>
-          </>
-        )}
+          )}
 
-        {ty.samples.length > 0 && (
-          <>
-            <h4 className="mt-10 mb-3.5 text-lg font-extrabold">{ty.name} {t('예시 영상', 'のサンプル映像')}</h4>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {ty.samples.map((s) => (
-                <a key={s.id} href={`https://www.youtube.com/watch?v=${s.id}`} target="_blank" rel="noopener noreferrer" className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-card transition-colors hover:border-pri/60">
-                  <span className="relative block"><Thumb src={s.thumb} /><PlayBadge size="size-14" /></span>
-                  <span className="truncate px-5 py-4 font-bold">{s.title}</span>
-                </a>
-              ))}
-            </div>
-          </>
-        )}
+          {ty.rush.length > 0 && (
+            <>
+              <h4 className="mt-10 mb-3.5 text-lg font-extrabold">{t('일정이 급하다면', 'お急ぎの場合')}</h4>
+              <div className="grid gap-3.5 sm:grid-cols-3">
+                {rush.map((r, i) => (
+                  <div key={i} className={`flex flex-col gap-3 rounded-2xl border px-6 py-5.5 ${i ? 'border-white/8 bg-white/3' : 'border-pri/40 bg-pri/12'}`}>
+                    <span className="flex items-center gap-2 text-[15px] font-extrabold"><Icon name="clock" size={15} className="text-mvpv" />{r.label}</span>
+                    <span className="mt-auto text-2xl font-black tabular-nums">{cost(r.fee)}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
-        <div className="mt-9 flex flex-col justify-between gap-5 border-t border-white/8 pt-7 sm:flex-row sm:items-center">
-          <span className="text-[15px] text-sub">{t('추가 옵션(썸네일 · 숏츠 · 자막)은 아래에서 확인하세요.', '追加オプション（サムネイル · ショート · 字幕）は下でご確認ください。')}</span>
-          <Link href={`/${locale}/v2/apply?type=${applyType}&sub=${encodeURIComponent(ty.key)}`} className={`${btnPri} shrink-0`}>{t(`${withRo(ty.name)} 신청하기`, `${ty.name}で申し込む`)}<Icon name="arrow" stroke={2.2} /></Link>
+          {ty.samples.length > 0 && (
+            <>
+              <h4 className="mt-10 mb-3.5 text-lg font-extrabold">{ty.name} {t('예시 영상', 'のサンプル映像')}</h4>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {ty.samples.map((s) => (
+                  <a key={s.id} href={`https://www.youtube.com/watch?v=${s.id}`} target="_blank" rel="noopener noreferrer" className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-card transition-colors hover:border-pri/60">
+                    <span className="relative block"><Thumb id={s.id} src={s.thumb} /><PlayBadge size="size-14" /></span>
+                    <span className="truncate px-5 py-4 font-bold">{s.title}</span>
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
+
+          <div className="mt-9 flex flex-col justify-between gap-5 border-t border-white/8 pt-7 sm:flex-row sm:items-center">
+            <span className="text-[15px] text-sub">{t('추가 옵션(썸네일 · 숏츠 · 자막)은 아래에서 확인하세요.', '追加オプション（サムネイル · ショート · 字幕）は下でご確認ください。')}</span>
+            <Link href={`/${locale}/v2/apply?type=${applyType}&sub=${encodeURIComponent(ty.key)}`} className={`${btnPri} shrink-0`}>{t(`${withRo(ty.name)} 신청하기`, `${ty.name}で申し込む`)}<Icon name="arrow" stroke={2.2} /></Link>
+          </div>
         </div>
       </article>
     </div>

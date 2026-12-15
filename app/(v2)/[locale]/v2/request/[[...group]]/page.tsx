@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import TypeBrowser from '@/components/v2/TypeBrowser';
-import { band, btnLine, btnPri, Dot, Empty, Icon, PageHero, type IconName } from '@/components/v2/ui';
+import { band, btnLine, btnPri, Dot, Empty, Icon, type IconName } from '@/components/v2/ui';
 import { isLocale } from '@/lib/i18n';
 import { getCommissionTypes, getVideoMetas, pick, type CommissionType } from '@/lib/sanity';
 import { youtubeId, type Group } from '@/lib/site-config';
@@ -59,11 +59,6 @@ export default async function V2Request({ params }: { params: Params }) {
 
   return (
     <>
-      <PageHero locale={locale} image="crescent" title={t('의뢰 안내', '依頼案内')} desc={t('영상 종류와 타입을 고르면 가격과 일정을 한눈에 볼 수 있어요.', '映像の種類とタイプを選ぶと、料金と日程がひと目でわかります。')}>
-        <Link href={`${apply}?type=${g}`} className={btnPri}>{t('신청서 작성하기', '申込書を作成する')}<Icon name="arrow" stroke={2.2} /></Link>
-        <Link href={`/${locale}/v2/notice`} className={btnLine}>{t('필독사항 보기', '必読事項を見る')}</Link>
-      </PageHero>
-
       <nav aria-label={t('영상 종류', '映像の種類')} className="wrap grid gap-3.5 pt-12 sm:grid-cols-3">
         {GROUPS.map((x) => (
           <Link key={x} href={`/${locale}/v2/request/${x}`} scroll={false} aria-current={x === g ? 'page' : undefined} className={`flex flex-col gap-1.5 rounded-2xl border-[1.5px] px-6 py-5 transition-colors ${x === g ? 'border-pri bg-pri/14' : 'border-white/8 bg-card hover:border-white/25'}`}>
@@ -85,13 +80,13 @@ export default async function V2Request({ params }: { params: Params }) {
         <p className="mt-2 mb-4.5 text-[15px] text-dim">{t('신청서에서 함께 고를 수 있어요. 영상 종류에 따라 고를 수 있는 옵션이 달라요.', '申込書で一緒に選べます。映像の種類によって選べるオプションが異なります。')}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {options.map(([icon, label, price]) => (
-            <div key={label} className="flex gap-3.5 rounded-2xl border border-white/8 bg-card bg-linear-165 from-pri/12 to-pri/0 to-60% p-5.5 lg:flex-col">
+            <div key={label} className="reveal stagger flex gap-3.5 rounded-2xl border border-white/8 bg-card bg-linear-165 from-pri/12 to-pri/0 to-60% p-5.5 lg:flex-col">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-pri/30 bg-pri/16 text-lav"><Icon name={icon} size={24} stroke={1.9} /></span>
               <span><span className="block text-[15px] font-bold text-mute">{label}</span><span className="mt-1 block text-lg leading-snug font-extrabold">{price}</span></span>
             </div>
           ))}
         </div>
-        <div className={`${band} mt-10`}>
+        <div className={`reveal ${band} mt-10`}>
           <span><b className="block text-xl font-extrabold">{t('어떤 타입이 맞을지 모르겠다면', 'どのタイプが合うか迷ったら')}</b><span className="mt-1.5 block text-[15px] text-mute">{t('원하는 분위기나 참고 영상을 보내주시면 맞는 타입과 견적을 안내드려요.', 'ご希望の雰囲気や参考映像をお送りいただければ、合うタイプとお見積りをご案内します。')}</span></span>
           <span className="flex shrink-0 flex-wrap gap-2.5">
             <Link href={`${apply}?type=${g}`} className={btnPri}>{t('신청서 작성하기', '申込書を作成する')}<Icon name="arrow" stroke={2.2} /></Link>

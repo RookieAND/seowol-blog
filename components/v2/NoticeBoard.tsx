@@ -48,7 +48,7 @@ export default function NoticeBoard({ posts, locale }: { posts: Post[]; locale: 
           <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder={t('공지 · 이벤트 검색', 'お知らせ · イベント検索')} className="h-11 w-full rounded-xl border border-white/12 bg-card pr-4 pl-11 text-[15px] outline-none placeholder:text-dim focus:border-pri" />
         </label>
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div key={`${cat}-${page}`} className="flex animate-fade-up flex-col gap-2.5">
         {list.slice(page * PAGE, (page + 1) * PAGE).map((p) => {
           const on = open === p.id;
           return (
@@ -58,7 +58,7 @@ export default function NoticeBoard({ posts, locale }: { posts: Post[]; locale: 
                 <time className="row-start-2 text-sm font-semibold text-dim tabular-nums sm:row-start-auto">{ymd(p.date)}</time>
                 <Icon name="down" size={20} className={`row-span-2 text-dim transition-transform sm:row-span-1 ${on ? 'rotate-180' : ''}`} />
               </button>
-              <div id={`${p.id}-body`} hidden={!on} className="mx-5 border-t border-white/8 py-5 sm:mx-6">{p.body}</div>
+              <div id={`${p.id}-body`} hidden={!on} className="mx-5 animate-fade-up border-t border-white/8 py-5 sm:mx-6">{p.body}</div>
             </article>
           );
         })}

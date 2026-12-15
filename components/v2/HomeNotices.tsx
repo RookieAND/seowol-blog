@@ -15,7 +15,7 @@ export default function HomeNotices({ items, locale }: { items: Item[]; locale: 
   const tabs = [['all', t('전체보기', 'すべて')], ['notice', t('공지사항', 'お知らせ')], ['event', t('이벤트', 'イベント')]];
   const shown = items.filter((i) => cat === 'all' || i.category === cat).slice(0, 4);
   return (
-    <div className="rounded-[22px] border-[1.5px] border-white/8 bg-card bg-linear-165 from-pri/13 to-pri/0 to-55% p-5 sm:p-8">
+    <div className="reveal rounded-[22px] border-[1.5px] border-white/8 bg-card bg-linear-165 from-pri/13 to-pri/0 to-55% p-5 sm:p-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h3 className="text-xl font-extrabold">{t('공지 · 이벤트', 'お知らせ · イベント')}</h3>
         <div role="group" aria-label={t('공지 분류', 'お知らせ分類')} className="flex gap-1.5">
@@ -24,7 +24,7 @@ export default function HomeNotices({ items, locale }: { items: Item[]; locale: 
           ))}
         </div>
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div key={cat} className="flex animate-fade-up flex-col gap-2.5">
         {shown.map((n) => (
           <Link key={n.id} href={`/${locale}/v2/notice/board#${n.id}`} className={`grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 rounded-[14px] border px-5 py-4.5 transition-colors hover:border-pri/60 sm:grid-cols-[1fr_auto_auto] ${n.pinned ? 'border-pri/45 bg-pri/12' : 'border-white/7 bg-white/3'}`}>
             <NoticeLabel {...n} locale={locale} />

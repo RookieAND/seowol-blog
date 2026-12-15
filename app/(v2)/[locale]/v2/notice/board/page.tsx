@@ -3,7 +3,7 @@ import { toPlainText } from 'next-sanity';
 import RichText from '@/components/RichText';
 import { sortNotices } from '@/components/v2/notice';
 import NoticeBoard from '@/components/v2/NoticeBoard';
-import NoticeTop, { prose } from '@/components/v2/NoticeTop';
+import NoticeTabs, { prose } from '@/components/v2/NoticeTabs';
 import { isLocale } from '@/lib/i18n';
 import { getNotices, pick, pickBody } from '@/lib/sanity';
 
@@ -16,7 +16,7 @@ export default async function V2NoticeBoard({ params }: { params: Promise<{ loca
   });
   return (
     <>
-      <NoticeTop locale={locale} active="board" />
+      <NoticeTabs locale={locale} active="board" />
       <NoticeBoard posts={posts} locale={locale} />
     </>
   );

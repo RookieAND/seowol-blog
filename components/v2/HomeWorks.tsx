@@ -18,7 +18,7 @@ export default function HomeWorks({ works, counts, locale }: { works: Work[]; co
         <GroupTabs locale={locale} value={group} counts={counts} onChange={setGroup} />
       </div>
       {shown.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={group} className="grid animate-fade-up gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((w) => <WorkCard key={w.id} work={w} locale={locale} />)}
         </div>
       ) : <Empty>{t('아직 이 분류로 등록된 작업이 없습니다', 'この分類の作品はまだ登録されていません')}</Empty>}

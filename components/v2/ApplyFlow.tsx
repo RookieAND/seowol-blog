@@ -133,7 +133,7 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/v2/nebula.jpg" alt="" className="absolute inset-0 size-full object-cover object-[50%_40%] opacity-85" />
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(45%_55%_at_50%_30%,rgba(22,21,31,.35),rgba(22,21,31,.85)_75%),linear-gradient(0deg,#16151f_0%,rgba(22,21,31,0)_40%)]" />
-        <div className="wrap relative flex flex-col items-center pt-20 pb-24 text-center lg:pt-30 lg:pb-35">
+        <div className="intro wrap relative flex flex-col items-center pt-20 pb-24 text-center lg:pt-30 lg:pb-35">
           <span className="flex size-22 items-center justify-center rounded-full border-[1.5px] border-pri bg-pri/18 text-soft"><Icon name="check" size={40} stroke={2.2} /></span>
           <h1 role="status" className="mt-8 text-[clamp(30px,5vw,48px)] leading-tight font-extrabold tracking-[-0.03em]">{ui('doneTitle', locale)}</h1>
           <p className="mt-4 text-lg text-soft lg:text-xl">{ui('doneBody', locale)}</p>
@@ -173,113 +173,115 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
       <PageHero locale={locale} image="half-moon" title={t('작업 신청하기', '制作を申し込む')} desc={t('신청서를 보내주시면 확인 후 2 ~ 3일 안에 연락드려요.', '申込書をお送りいただければ、確認後2~3日以内にご連絡します。')} />
       <div ref={top} className="wrap grid scroll-mt-20 items-start gap-10 pt-12 pb-20 lg:grid-cols-[1fr_340px] lg:pb-30">
         <form noValidate className="min-w-0" onSubmit={(e) => { e.preventDefault(); if (step === 3) submit(); else next(); }}>
-          <div className="mb-7">
-            <div className="text-[15px] font-extrabold text-lav">STEP {step} / 3</div>
-            <h2 className="mt-2.5 text-[clamp(26px,4vw,36px)] leading-tight font-extrabold tracking-[-0.02em]">{heads[step][0]}</h2>
-            <p className="mt-2.5 text-sub">
-              {step === 2 ? <>{t(`${kind} 신청서예요. 별표(`, `${kind} の申込書です。（`)}<span className="text-amber">*</span>{t(') 항목은 꼭 적어 주세요.', '）の項目は必ずご記入ください。')}</> : heads[step][1]}
-            </p>
-          </div>
+          <div key={step} className="animate-fade-up">
+            <div className="mb-7">
+              <div className="text-[15px] font-extrabold text-lav">STEP {step} / 3</div>
+              <h2 className="mt-2.5 text-[clamp(26px,4vw,36px)] leading-tight font-extrabold tracking-[-0.02em]">{heads[step][0]}</h2>
+              <p className="mt-2.5 text-sub">
+                {step === 2 ? <>{t(`${kind} 신청서예요. 별표(`, `${kind} の申込書です。（`)}<span className="text-amber">*</span>{t(') 항목은 꼭 적어 주세요.', '）の項目は必ずご記入ください。')}</> : heads[step][1]}
+              </p>
+            </div>
 
-          {step === 1 && (
-            <>
-              <div role="group" aria-label={t('영상 종류', '映像の種類')} className="flex flex-col gap-2.5">
-                {FORM_TYPES.map((ft) => {
-                  const on = ft === type;
-                  return (
-                    <button key={ft} type="button" aria-pressed={on} onClick={() => !on && changeType(ft)} className={`grid w-full grid-cols-[48px_1fr_24px] items-center gap-4.5 rounded-[18px] px-5.5 py-5 text-left ${radio(on)}`}>
-                      <span className={`flex size-12 items-center justify-center rounded-[14px] ${on ? 'bg-pri text-night' : 'bg-white/6 text-mute'}`}><Icon name={TYPE_ICON[ft]} size={22} stroke={1.9} /></span>
-                      <span className="min-w-0">
-                        <span className="block text-[19px] font-extrabold">{tr(FORM_LABELS[ft], locale)}</span>
-                        <span className={`mt-1 block text-sm ${on ? 'text-soft' : 'text-dim'}`}>{ft === 'mvpv' ? t('커버곡 · 오리지널 곡의 노래 MV와 PV', 'カバー曲 · オリジナル曲のMVとPV') : FORMS[ft].subtypes.filter((s) => s !== '기타').map((s) => tr(s, locale)).join(' · ')}</span>
-                      </span>
-                      <span className={`flex size-6 items-center justify-center rounded-full border-2 ${on ? 'border-pri bg-pri text-night' : 'border-white/25'}`}>{on && <Icon name="check" size={14} stroke={3.2} />}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className={`${panel} mt-9`}>
-                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="text-xl font-extrabold">{t(`${FORM_LABELS[type]} 중 어떤 타입인가요?`, `${tr(FORM_LABELS[type], locale)}のどのタイプですか？`)}</h3>
-                  <Link href={`/${locale}/v2/request/${type === 'mvpv' || type === 'longform' ? type : 'etc'}`} className="text-sm font-bold text-lav hover:text-fg">{t('가격표 보기', '料金表を見る')} →</Link>
-                </div>
-                <div role="group" aria-label={t('세부 타입', '詳細タイプ')} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {def.subtypes.map((s) => <button key={s} type="button" aria-pressed={s === subtype} onClick={() => setSubtype(s)} className={`min-h-13 rounded-[14px] px-2 ${radio(s === subtype)} ${s === subtype ? 'font-extrabold' : 'font-semibold text-mute'}`}>{tr(s, locale)}</button>)}
-                </div>
-              </div>
-            </>
-          )}
-
-          {step === 2 && groups.map(([title, fields]) => fields.length > 0 && (
-            <fieldset key={title} className={`${panel} mb-4`}>
-              <legend className="float-left w-full text-lg font-extrabold">{title}</legend>
-              <div className="clear-both grid gap-x-3.5 gap-y-4.5 pt-4.5 sm:grid-cols-2">
-                {fields.map((f) => {
-                  const id = `f-${f.key}`;
-                  const bad = invalid.includes(f.key);
-                  const look = `${input} ${bad ? 'border-amber' : 'border-white/12'}`;
-                  if (f.kind === 'credits') {
-                    const c = (values[f.key] ?? {}) as Record<string, string>;
+            {step === 1 && (
+              <>
+                <div role="group" aria-label={t('영상 종류', '映像の種類')} className="flex flex-col gap-2.5">
+                  {FORM_TYPES.map((ft) => {
+                    const on = ft === type;
                     return (
-                      <div key={f.key} role="group" aria-label={label(f)} className="flex flex-col gap-2.5 sm:col-span-2">
-                        <span className="text-[15px] font-bold">{label(f)}</span>
-                        {CREDIT_KEYS.map((k) => (
-                          <label key={k} className="grid grid-cols-[72px_1fr] items-center gap-3 text-[15px] text-sub">{tr(k, locale)}
-                            <input value={c[k] ?? ''} maxLength={200} placeholder={t('이름 또는 링크', 'お名前またはリンク')} onChange={(e) => set(f.key, { ...c, [k]: e.target.value })} className={`${look} h-12 rounded-xl px-4 text-[15px]`} />
-                          </label>
-                        ))}
+                      <button key={ft} type="button" aria-pressed={on} onClick={() => !on && changeType(ft)} className={`grid w-full grid-cols-[48px_1fr_24px] items-center gap-4.5 rounded-[18px] px-5.5 py-5 text-left ${radio(on)}`}>
+                        <span className={`flex size-12 items-center justify-center rounded-[14px] ${on ? 'bg-pri text-night' : 'bg-white/6 text-mute'}`}><Icon name={TYPE_ICON[ft]} size={22} stroke={1.9} /></span>
+                        <span className="min-w-0">
+                          <span className="block text-[19px] font-extrabold">{tr(FORM_LABELS[ft], locale)}</span>
+                          <span className={`mt-1 block text-sm ${on ? 'text-soft' : 'text-dim'}`}>{ft === 'mvpv' ? t('커버곡 · 오리지널 곡의 노래 MV와 PV', 'カバー曲 · オリジナル曲のMVとPV') : FORMS[ft].subtypes.filter((s) => s !== '기타').map((s) => tr(s, locale)).join(' · ')}</span>
+                        </span>
+                        <span className={`flex size-6 items-center justify-center rounded-full border-2 ${on ? 'border-pri bg-pri text-night' : 'border-white/25'}`}>{on && <Icon name="check" size={14} stroke={3.2} />}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className={`${panel} mt-9`}>
+                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+                    <h3 className="text-xl font-extrabold">{t(`${FORM_LABELS[type]} 중 어떤 타입인가요?`, `${tr(FORM_LABELS[type], locale)}のどのタイプですか？`)}</h3>
+                    <Link href={`/${locale}/v2/request/${type === 'mvpv' || type === 'longform' ? type : 'etc'}`} className="text-sm font-bold text-lav hover:text-fg">{t('가격표 보기', '料金表を見る')} →</Link>
+                  </div>
+                  <div role="group" aria-label={t('세부 타입', '詳細タイプ')} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {def.subtypes.map((s) => <button key={s} type="button" aria-pressed={s === subtype} onClick={() => setSubtype(s)} className={`min-h-13 rounded-[14px] px-2 ${radio(s === subtype)} ${s === subtype ? 'font-extrabold' : 'font-semibold text-mute'}`}>{tr(s, locale)}</button>)}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {step === 2 && groups.map(([title, fields]) => fields.length > 0 && (
+              <fieldset key={title} className={`${panel} mb-4`}>
+                <legend className="float-left w-full text-lg font-extrabold">{title}</legend>
+                <div className="clear-both grid gap-x-3.5 gap-y-4.5 pt-4.5 sm:grid-cols-2">
+                  {fields.map((f) => {
+                    const id = `f-${f.key}`;
+                    const bad = invalid.includes(f.key);
+                    const look = `${input} ${bad ? 'border-amber' : 'border-white/12'}`;
+                    if (f.kind === 'credits') {
+                      const c = (values[f.key] ?? {}) as Record<string, string>;
+                      return (
+                        <div key={f.key} role="group" aria-label={label(f)} className="flex flex-col gap-2.5 sm:col-span-2">
+                          <span className="text-[15px] font-bold">{label(f)}</span>
+                          {CREDIT_KEYS.map((k) => (
+                            <label key={k} className="grid grid-cols-[72px_1fr] items-center gap-3 text-[15px] text-sub">{tr(k, locale)}
+                              <input value={c[k] ?? ''} maxLength={200} placeholder={t('이름 또는 링크', 'お名前またはリンク')} onChange={(e) => set(f.key, { ...c, [k]: e.target.value })} className={`${look} h-12 rounded-xl px-4 text-[15px]`} />
+                            </label>
+                          ))}
+                        </div>
+                      );
+                    }
+                    const common = {
+                      id, value: (values[f.key] as string) ?? '', required: f.required, 'aria-invalid': bad || undefined,
+                      placeholder: f.placeholder && tr(f.placeholder, locale),
+                      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(f.key, e.target.value),
+                    };
+                    return (
+                      <div key={f.key} className={`flex flex-col gap-2 ${pair && ['headcount', 'subLang'].includes(f.key) ? '' : 'sm:col-span-2'}`}>
+                        <label htmlFor={id} className="text-[15px] font-bold">{label(f)}{f.required && <span className="ml-1 text-amber">*</span>}</label>
+                        {f.kind === 'textarea'
+                          ? <textarea {...common} rows={4} maxLength={1500} className={`${look} rounded-[14px] px-4.5 py-4 leading-relaxed`} />
+                          : <input {...common} maxLength={500} autoComplete={f.key === 'name' ? 'name' : 'off'} className={`${look} h-14 rounded-[14px] px-4.5`} />}
                       </div>
                     );
-                  }
-                  const common = {
-                    id, value: (values[f.key] as string) ?? '', required: f.required, 'aria-invalid': bad || undefined,
-                    placeholder: f.placeholder && tr(f.placeholder, locale),
-                    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(f.key, e.target.value),
-                  };
-                  return (
-                    <div key={f.key} className={`flex flex-col gap-2 ${pair && ['headcount', 'subLang'].includes(f.key) ? '' : 'sm:col-span-2'}`}>
-                      <label htmlFor={id} className="text-[15px] font-bold">{label(f)}{f.required && <span className="ml-1 text-amber">*</span>}</label>
-                      {f.kind === 'textarea'
-                        ? <textarea {...common} rows={4} maxLength={1500} className={`${look} rounded-[14px] px-4.5 py-4 leading-relaxed`} />
-                        : <input {...common} maxLength={500} autoComplete={f.key === 'name' ? 'name' : 'off'} className={`${look} h-14 rounded-[14px] px-4.5`} />}
-                    </div>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ))}
-
-          {step === 3 && (
-            <>
-              <div className="divide-y divide-white/7 rounded-[20px] border border-white/8 bg-card/85 px-5 py-2 sm:px-7">
-                {options.map((f) => (
-                  <div key={f.key} className="flex flex-col justify-between gap-x-5 gap-y-3.5 py-5 xl:flex-row xl:items-center">
-                    <span className="flex items-center gap-4">
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-pri/30 bg-pri/16 text-lav"><Icon name={OPTION_ICON[f.key] ?? 'dots'} size={22} stroke={1.9} /></span>
-                      <span><span className="block text-[17px] font-extrabold">{label(f)}</span><span className="mt-1 block text-sm text-dim">{locale === 'ko' ? OPTION_NOTE[f.key] ?? f.note : f.note && tr(f.note, locale)}</span></span>
-                    </span>
-                    <div role="group" aria-label={label(f)} className="flex shrink-0 gap-0.5 self-start rounded-[13px] border border-white/10 bg-night p-1 xl:self-auto">
-                      {f.options!.map((o) => {
-                        const on = choice(f) === o;
-                        return <button key={o} type="button" aria-pressed={on} onClick={() => set(f.key, o)} className={`h-10 rounded-[10px] px-3 text-sm whitespace-nowrap transition-colors sm:px-3.5 ${on ? 'bg-pri font-extrabold text-night' : 'font-semibold text-mute hover:text-fg'}`}>{tr(o, locale)}</button>;
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className={`${panel} mt-4`}>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <h3 className="text-lg font-extrabold">{t('신청 내용 확인', '依頼内容の確認')}</h3>
-                  <button type="button" onClick={() => go(2)} className="text-sm font-bold text-lav hover:text-fg">{t('수정하기', '修正する')}</button>
+                  })}
                 </div>
-                <Rows rows={[kindRow, ...answered(texts.map((f) => f.key))]} />
-              </div>
-              <label className="mt-4 flex items-center gap-3 rounded-2xl border border-pri/35 bg-pri/12 px-5.5 py-4.5 text-[15px] font-bold">
-                <input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setMessage(''); }} className="size-5 shrink-0 accent-pri" />
-                <span><a href={`/${locale}/v2/notice`} target="_blank" className="underline underline-offset-3 hover:text-lav">{t('필독사항', '必読事項')}</a>{t('을 확인했어요', 'を確認しました')}</span>
-              </label>
-            </>
-          )}
+              </fieldset>
+            ))}
+
+            {step === 3 && (
+              <>
+                <div className="divide-y divide-white/7 rounded-[20px] border border-white/8 bg-card/85 px-5 py-2 sm:px-7">
+                  {options.map((f) => (
+                    <div key={f.key} className="flex flex-col justify-between gap-x-5 gap-y-3.5 py-5 xl:flex-row xl:items-center">
+                      <span className="flex items-center gap-4">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-pri/30 bg-pri/16 text-lav"><Icon name={OPTION_ICON[f.key] ?? 'dots'} size={22} stroke={1.9} /></span>
+                        <span><span className="block text-[17px] font-extrabold">{label(f)}</span><span className="mt-1 block text-sm text-dim">{locale === 'ko' ? OPTION_NOTE[f.key] ?? f.note : f.note && tr(f.note, locale)}</span></span>
+                      </span>
+                      <div role="group" aria-label={label(f)} className="flex shrink-0 gap-0.5 self-start rounded-[13px] border border-white/10 bg-night p-1 xl:self-auto">
+                        {f.options!.map((o) => {
+                          const on = choice(f) === o;
+                          return <button key={o} type="button" aria-pressed={on} onClick={() => set(f.key, o)} className={`h-10 rounded-[10px] px-3 text-sm whitespace-nowrap transition-colors sm:px-3.5 ${on ? 'bg-pri font-extrabold text-night' : 'font-semibold text-mute hover:text-fg'}`}>{tr(o, locale)}</button>;
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className={`${panel} mt-4`}>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <h3 className="text-lg font-extrabold">{t('신청 내용 확인', '依頼内容の確認')}</h3>
+                    <button type="button" onClick={() => go(2)} className="text-sm font-bold text-lav hover:text-fg">{t('수정하기', '修正する')}</button>
+                  </div>
+                  <Rows rows={[kindRow, ...answered(texts.map((f) => f.key))]} />
+                </div>
+                <label className="mt-4 flex items-center gap-3 rounded-2xl border border-pri/35 bg-pri/12 px-5.5 py-4.5 text-[15px] font-bold">
+                  <input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setMessage(''); }} className="size-5 shrink-0 accent-pri" />
+                  <span><a href={`/${locale}/v2/notice`} target="_blank" className="underline underline-offset-3 hover:text-lav">{t('필독사항', '必読事項')}</a>{t('을 확인했어요', 'を確認しました')}</span>
+                </label>
+              </>
+            )}
+          </div>
 
           {/* 허니팟: 사람에게는 보이지 않는 칸 */}
           <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />

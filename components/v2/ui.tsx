@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Locale } from '@/lib/i18n';
 import { groupLabel, tx, won, ymd, type Work } from '@/lib/v2';
 import type { Group } from '@/lib/site-config';
+import HoverVideo from './HoverVideo';
 
 /* ---------- 아이콘 ---------- */
 const ICONS = {
@@ -66,7 +67,7 @@ export const Dot = ({ group, glow }: { group: Group; glow?: boolean }) => (
 /* ---------- 제목 ---------- */
 export function SectionTitle({ no, label, title, children }: { no: string; label: string; title: string; children?: ReactNode }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+    <div className="reveal mb-10 flex flex-wrap items-end justify-between gap-6">
       <div>
         <p className="mb-4.5 flex w-fit items-center gap-2.5 rounded-full border border-pri/30 bg-pri/12 py-1.25 pr-4 pl-1.25">
           <span className="flex size-7.5 items-center justify-center rounded-full bg-pri text-sm font-black text-night tabular-nums">{no}</span>
@@ -90,7 +91,7 @@ export function PageHero({ locale, image, title, desc, children, aside }: { loca
       <img src={`/v2/${image}.jpg`} alt="" className={`absolute inset-0 size-full object-cover ${HERO_POS[image]}`} />
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(22,21,31,.94)_0%,rgba(22,21,31,.7)_45%,rgba(22,21,31,.15)_80%),linear-gradient(0deg,#16151f_0%,rgba(22,21,31,0)_45%)]" />
       <div className="wrap relative flex flex-wrap items-end justify-between gap-8 pt-16 pb-12 lg:pt-26 lg:pb-18">
-        <div>
+        <div className="intro">
           <nav aria-label={t('현재 위치', '現在位置')} className="mb-4 flex items-center gap-2 text-sm font-semibold text-dim">
             <Link href={`/${locale}/v2`} className="hover:text-lav">{t('홈', 'ホーム')}</Link>
             <Icon name="right" size={14} />
@@ -113,17 +114,17 @@ const CARD = {
   sm: { box: 'rounded-[18px]', body: 'gap-2.5 px-5 pt-4.5 pb-5', title: 'text-[17px] leading-[1.4] min-h-[2.8em]' },
 };
 
-export function Thumb({ src, className = '' }: { src: string | null; className?: string }) {
+export function Thumb({ id, src, className = '' }: { id: string; src: string | null; className?: string }) {
   return (
-    <span className={`block aspect-video overflow-hidden bg-linear-135 from-[#3d3a78] to-[#8478dc] ${className}`}>
+    <HoverVideo id={id} className={`block aspect-video overflow-hidden bg-linear-135 from-[#3d3a78] to-[#8478dc] ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
-    </span>
+    </HoverVideo>
   );
 }
 
 export const PlayBadge = ({ size = 'size-16' }: { size?: string }) => (
-  <span aria-hidden="true" className={`absolute top-1/2 left-1/2 flex -translate-1/2 items-center justify-center rounded-full border border-white/30 bg-night/50 text-white backdrop-blur-sm ${size}`}>
+  <span aria-hidden="true" className={`pointer-events-none absolute top-1/2 left-1/2 flex -translate-1/2 items-center justify-center rounded-full border border-white/30 bg-night/50 text-white backdrop-blur-sm transition-opacity group-hover:opacity-0 ${size}`}>
     <Icon name="play" size={22} />
   </span>
 );
@@ -131,11 +132,11 @@ export const PlayBadge = ({ size = 'size-16' }: { size?: string }) => (
 export function WorkCard({ work: w, locale, size = 'md' }: { work: Work; locale: Locale; size?: keyof typeof CARD }) {
   const c = CARD[size];
   return (
-    <a href={`https://www.youtube.com/watch?v=${w.id}`} target="_blank" rel="noopener noreferrer" className={`group flex min-w-0 flex-col overflow-hidden border border-white/8 bg-card transition-colors hover:border-pri/60 ${c.box}`}>
+    <a href={`https://www.youtube.com/watch?v=${w.id}`} target="_blank" rel="noopener noreferrer" className={`reveal group flex min-w-0 flex-col overflow-hidden border border-white/8 bg-card transition-colors hover:border-pri/60 ${c.box}`}>
       <span className="relative block">
-        <Thumb src={w.thumb} />
+        <Thumb id={w.id} src={w.thumb} />
         {w.group && (
-          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.75 rounded-full border border-white/14 bg-night/72 px-2.5 py-1.25 text-xs font-extrabold backdrop-blur-sm">
+          <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.75 rounded-full border border-white/14 bg-night/72 px-2.5 py-1.25 text-xs font-extrabold backdrop-blur-sm">
             <Dot group={w.group} glow />{groupLabel(w.group, locale)}
           </span>
         )}

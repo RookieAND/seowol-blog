@@ -14,7 +14,7 @@ import { getCounts, getLatest, getSite, getWorks, seoulYear } from '@/lib/v2-dat
 // [가로 %, 세로 px, 크기, 주기 초, 지연 초]
 const STARS = [[91.95,217,2,5.81,0.95],[81.8,554,1,5.43,4.05],[96.32,269,2,5.91,3.12],[86.98,396,1,4.14,3.89],[60.3,222,1,5.32,2.5],[57.15,387,2,5.48,4.2],[67.32,519,1.5,3.38,2.82],[87.81,466,1,3,4.24],[80.66,644,1.5,4.47,3.54],[59.06,249,2.5,4.16,0.44],[97.74,263,1,3.04,3.54],[67.31,149,2,3.46,3.66],[64.61,184,1.5,6.03,0],[92.73,352,2,4.69,4.8],[82.94,643,1.5,3.36,2.11],[75.74,618,1.5,4.72,4.52],[89.21,303,1.5,5.15,4.26],[74.11,504,1.5,3.46,2.86],[57.04,575,1.5,5.05,3.46],[95.6,386,1,4.12,3.65],[88.64,329,2,6.28,0.22],[72.79,142,1.5,6.15,3.43],[57.89,510,2,3.4,0.45],[73.15,568,1.5,5.03,3.68],[94.97,479,1,3.08,0.44],[63.51,471,2,6.17,0.85]];
 // SEOWOL 글자 주변 반짝임 [가로 %, 세로 %, 크기, 지연 초]
-const SPARKS = [[3, 6, 12, 0.4], [44, -2, 9, 1.9], [78, 12, 11, 3.1], [96, 72, 8, 2.4]];
+const SPARKS = [[3, 6, 22, 0.4], [44, -2, 16, 1.9], [78, 12, 20, 3.1], [96, 72, 15, 2.4]];
 const SITE_ICONS: Record<string, string> = { 'kmong.com': '/v2/kmong.png', 'artmug.kr': '/v2/artmug.png', 'crepe.cm': '/v2/crepe.svg' };
 const siteIcon = (url: string) => Object.entries(SITE_ICONS).find(([host]) => url.includes(host))?.[1];
 
@@ -55,7 +55,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
     { icon: 'download', title: t('납품', '納品'), desc: t('최종 영상과 썸네일, 숏츠 등 신청하신 결과물을 전달합니다.', '完成映像やサムネイル、ショートなどをお渡しします。'), time: t('마감일 전', '納期前') },
   ];
   const board = sortNotices(notices);
-  const linkRow = `${band} rounded-[18px] transition-colors hover:border-pri/70`;
+  const linkRow = `reveal ${band} rounded-[18px] transition-colors hover:border-pri/70`;
   const contactBtn = 'inline-flex h-14 items-center rounded-[14px] text-base';
 
   return (
@@ -67,17 +67,17 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(22,21,31,.96)_0%,rgba(22,21,31,.75)_38%,rgba(22,21,31,.1)_70%),linear-gradient(0deg,#16151f_0%,rgba(22,21,31,0)_35%)]" />
         <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
           {STARS.map(([x, y, size, dur, delay]) => (
-            <span key={`${x}-${y}`} className="absolute animate-twinkle rounded-full bg-[#f2f1fa] opacity-60 shadow-[0_0_4px_rgba(218,215,240,.5)]" style={{ left: `${x}%`, top: y, width: size, height: size, animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+            <span key={`${x}-${y}`} className="absolute animate-twinkle rounded-full bg-white opacity-80 shadow-[0_0_6px_1px_rgba(218,215,255,.85)]" style={{ left: `${x}%`, top: y, width: size * 1.6, height: size * 1.6, animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
           ))}
         </div>
-        <div className="wrap relative pt-24 pb-20 lg:pt-42.5 lg:pb-35">
+        <div className="intro wrap relative pt-24 pb-20 lg:pt-42.5 lg:pb-35">
           <p className="text-sm font-bold tracking-[0.16em] text-acc lg:text-base">VIDEO WORKS · SINCE {site.careerStart.slice(0, 4)}</p>
           <div className="relative inline-block">
             <h1 className="mt-4 -ml-1 animate-breathe bg-linear-100 from-white from-15% via-[#dddaec] to-[#a9a3d2] to-85% bg-clip-text pr-2 text-[clamp(72px,16vw,240px)] leading-[0.9] font-light tracking-[-0.05em] text-transparent lg:-ml-2">SEOWOL</h1>
             <div aria-hidden="true">
               {SPARKS.map(([x, y, size, delay]) => (
-                <svg key={x} width={size} height={size} viewBox="0 0 24 24" className="absolute animate-twinkle opacity-25" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s` }}>
-                  <path d="M12 2c.4 4.6 5.4 9.6 10 10-4.6.4-9.6 5.4-10 10-.4-4.6-5.4-9.6-10-10 4.6-.4 9.6-5.4 10-10z" fill="#F4F2FF" />
+                <svg key={x} width={size} height={size} viewBox="0 0 24 24" className="absolute animate-twinkle opacity-70 drop-shadow-[0_0_6px_rgba(200,192,255,.95)]" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s` }}>
+                  <path d="M12 2c.4 4.6 5.4 9.6 10 10-4.6.4-9.6 5.4-10 10-.4-4.6-5.4-9.6-10-10 4.6-.4 9.6-5.4 10-10z" fill="#fff" />
                 </svg>
               ))}
             </div>
@@ -93,7 +93,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
 
       {/* 흐르는 최근 작업 */}
       {latest.length > 0 && (
-        <section aria-label={t('최근 작업 영상', '最近の作品')} className="overflow-hidden border-b border-white/6 pt-10 pb-12">
+        <section aria-label={t('최근 작업 영상', '最近の作品')} className="reveal overflow-hidden border-b border-white/6 pt-10 pb-12">
           <div className="wrap mb-5 flex items-baseline justify-between">
             <span className="font-extrabold tracking-[0.12em] text-acc">RECENT WORKS</span>
             <Link href={p('/portfolio')} className="text-sm font-semibold text-sub hover:text-lav">{t('전체 보기', 'すべて見る')} →</Link>
@@ -105,7 +105,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
               <div key={r} className={`flex w-max animate-marquee hover:paused ${r ? 'mt-5 [animation-direction:reverse] [animation-duration:70s]' : ''}`}>
                 {[...set, ...set].map((v, i) => (
                   <a key={i} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer" aria-hidden={i >= row.length || undefined} tabIndex={i >= row.length ? -1 : undefined} className="group block w-60 shrink-0 pr-5 sm:w-85">
-                    <Thumb src={v.thumbnail} className="rounded-xl border border-white/8" />
+                    <Thumb id={v.id} src={v.thumbnail} className="rounded-xl border border-white/8" />
                     <span className="mt-2.5 block truncate text-sm font-semibold text-sub group-hover:text-lav">{v.title}</span>
                   </a>
                 ))}
@@ -119,7 +119,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
       <section aria-label={t('작업 현황', '制作状況')} className="wrap pt-16 pb-6 lg:pt-22">
         <dl className="grid divide-white/10 max-sm:gap-8 sm:grid-cols-3 sm:divide-x">
           {stats.map((s) => (
-            <div key={s.label} className="px-2 py-2 text-center lg:px-6">
+            <div key={s.label} className="reveal stagger px-2 py-2 text-center lg:px-6">
               <dt className="flex items-center justify-center gap-2 text-sm font-semibold text-dim lg:text-base"><Icon name={s.icon} size={18} stroke={1.8} />{s.label}</dt>
               <dd className="mt-4 text-[clamp(44px,5.2vw,72px)] leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap tabular-nums">
                 {s.value.map(([n, unit], i) => <span key={unit}>{i > 0 && ' '}{n}<small className="ml-1 text-[clamp(18px,2vw,26px)] font-semibold tracking-normal text-dim">{unit}</small></span>)}
@@ -140,7 +140,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
             const main = g === 'longform'; // 시안에서 강조된 카드
             const prices = types[i].map((ty) => parsePrice(ty.priceText)).filter((n) => n != null);
             return (
-              <article key={g} className={`flex flex-col rounded-[22px] border-[1.5px] bg-card bg-linear-165 p-6 sm:p-8 ${main ? 'border-pri from-pri/24 to-pri/2 to-60%' : 'border-white/8 from-pri/13 to-pri/0 to-55%'}`}>
+              <article key={g} className={`reveal stagger flex flex-col rounded-[22px] border-[1.5px] bg-card bg-linear-165 p-6 sm:p-8 ${main ? 'border-pri from-pri/24 to-pri/2 to-60%' : 'border-white/8 from-pri/13 to-pri/0 to-55%'}`}>
                 <span className="flex size-11 items-center justify-center rounded-xl bg-pri/14 text-lav"><Icon name={s.icon} size={22} stroke={1.8} /></span>
                 <h3 className="mt-5 text-[26px] font-extrabold tracking-[-0.02em]">{groupLabel(g, locale)}</h3>
                 <p className="mt-2.5 text-[15px] leading-[1.65] text-sub">{s.desc[0]}<br />{s.desc[1]}</p>
@@ -170,7 +170,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
             <div className="mb-14 grid gap-5 md:grid-cols-2 lg:mb-18">{featured.map((w) => <WorkCard key={w.id} work={w} locale={locale} size="lg" />)}</div>
           )}
           <HomeWorks works={[...recent]} counts={countBy(works)} locale={locale} />
-          <Link href={p('/portfolio')} className="group mt-12 flex items-center justify-between gap-6 rounded-[22px] border border-white/8 bg-card p-6 transition-colors hover:border-pri/60 sm:px-10 sm:py-8 lg:mt-16">
+          <Link href={p('/portfolio')} className="reveal group mt-12 flex items-center justify-between gap-6 rounded-[22px] border border-white/8 bg-card p-6 transition-colors hover:border-pri/60 sm:px-10 sm:py-8 lg:mt-16">
             <span className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
               {counts.total > 0 && (
                 <>
@@ -191,10 +191,10 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
           <Link href={p('/apply')} className="inline-flex h-12 items-center rounded-xl bg-pri px-5.5 text-[15px] font-extrabold text-night transition-colors hover:bg-lav">{t('신청서 작성하기', '申込書を作成する')}</Link>
         </SectionTitle>
         <div className="relative mt-14">
-          <div aria-hidden="true" className="absolute top-7.75 right-[calc((100%-72px)/4-32px)] left-8 hidden border-t-2 border-dashed border-pri/60 lg:block" />
+          <div aria-hidden="true" className="reveal absolute top-7.75 right-[calc((100%-72px)/4-32px)] left-8 hidden border-t-2 border-dashed border-pri/60 lg:block" />
           <ol className="relative grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
-              <li key={s.title} className="flex flex-col items-start">
+              <li key={s.title} className="reveal stagger flex flex-col items-start">
                 <span className="flex size-16 items-center justify-center rounded-full border-[1.5px] border-pri bg-card bg-radial-[circle_at_50%_30%] from-pri/32 to-pri/12 text-lav shadow-[0_0_0_8px_#16151f]"><Icon name={s.icon} size={24} stroke={1.8} /></span>
                 <span className="mt-6 text-xs font-extrabold tracking-[0.14em] text-mvpv">STEP 0{i + 1}</span>
                 <h3 className="mt-2 text-xl font-extrabold">{s.title}</h3>
@@ -211,7 +211,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
         <SectionTitle no="04" label="NOTICE" title={t('신청 전에 확인해 주세요', 'お申し込み前にご確認ください')} />
         <div className="flex flex-col gap-5">
           {required.length > 0 && (
-            <div>
+            <div className="reveal">
               <h3 className="mb-4 flex items-center gap-2.5 text-xl font-extrabold"><Icon name="info" size={20} stroke={1.9} className="text-lav" />{t('의뢰 전 필독사항', '依頼前の必読事項')}</h3>
               <ol className="divide-y divide-white/7 rounded-[18px] border border-white/8 bg-card">
                 {required.slice(0, 3).map((s, i) => (
@@ -240,7 +240,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
 
       {/* 문의 */}
       <section id="contact" className="wrap pb-16 lg:pb-24">
-        <div className="relative flex flex-col items-start gap-9 overflow-hidden rounded-[32px] bg-[#241d40] px-[clamp(24px,5vw,72px)] pt-16 pb-20 lg:pt-20 lg:pb-24">
+        <div className="reveal relative flex flex-col items-start gap-9 overflow-hidden rounded-[32px] bg-[#241d40] px-[clamp(24px,5vw,72px)] pt-16 pb-20 lg:pt-20 lg:pb-24">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/v2/moonrise.jpg" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[center_30%]" />
           <div aria-hidden="true" className="absolute inset-0 bg-linear-90 from-night/75 via-night/35 via-45% to-night/0 to-70% max-sm:bg-night/50" />
@@ -259,7 +259,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
 
       {/* 다른 사이트 */}
       <section className="wrap pb-20 lg:pb-24">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[20px] border border-white/8 bg-card p-6 sm:px-8 sm:py-7">
+        <div className="reveal flex flex-wrap items-center justify-between gap-6 rounded-[20px] border border-white/8 bg-card p-6 sm:px-8 sm:py-7">
           <div>
             <h2 className="text-lg font-extrabold">{t('다른 사이트에서도 신청할 수 있어요', '他のサイトからもお申し込みいただけます')}</h2>
             <p className="mt-1.5 text-sm text-dim">{t('이용하시는 플랫폼에서 편하게 의뢰하세요.', 'ご利用のプラットフォームからお気軽にどうぞ。')}</p>

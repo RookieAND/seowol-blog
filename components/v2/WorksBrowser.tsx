@@ -69,7 +69,7 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
           {summary && <button type="button" onClick={reset} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-white/12 px-3.5 text-sm font-bold text-mute transition-colors hover:border-white/30"><Icon name="reset" size={14} stroke={2.2} />{t('필터 초기화', 'リセット')}</button>}
         </div>
         {shown.length
-          ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{shown.slice(0, count).map((w) => <WorkCard key={w.id} work={w} locale={locale} size="sm" />)}</div>
+          ? <div key={[year, group, sub, tag].join()} className="grid animate-fade-up gap-5 sm:grid-cols-2 lg:grid-cols-4">{shown.slice(0, count).map((w) => <WorkCard key={w.id} work={w} locale={locale} size="sm" />)}</div>
           : <Empty>{t('조건에 맞는 작업이 없습니다', '条件に合う作品がありません')}</Empty>}
         {shown.length > count && (
           <div className="mt-12 flex justify-center">
