@@ -39,9 +39,11 @@
   --animate-marquee: marquee 60s linear infinite;
   --animate-twinkle: twinkle 4.5s ease-in-out infinite;
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-grow: grow 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   @keyframes breathe { 0%, 100% { font-weight: 300; } 50% { font-weight: 900; } }
   @keyframes marquee { to { transform: translateX(-50%); } }
   @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+  @keyframes grow { from { scale: 0 1; } }
   @keyframes fade-up { from { opacity: 0; translate: 0 20px; } }
 }
 
@@ -61,6 +63,22 @@
     animation: fade-up linear backwards;
     animation-timeline: view();
     animation-range: entry var(--late, 0px) entry calc(var(--late, 0px) + 160px);
+  }
+}
+
+/* 마우스를 올리면 카드가 살짝 떠오른다 */
+@utility lift {
+  transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s, border-color 0.15s;
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover { translate: 0 -6px; box-shadow: 0 18px 40px -18px rgb(132 120 220 / 0.55); }
+  }
+}
+
+/* 화살표 아이콘: 감싼 링크·버튼에 마우스를 올리면 오른쪽으로 살짝 움직인다 */
+@utility nudge {
+  transition: translate 0.2s;
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(a, button):hover & { translate: 4px; }
   }
 }
 

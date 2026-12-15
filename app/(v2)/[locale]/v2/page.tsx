@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { toPlainText } from 'next-sanity';
+import CountUp from '@/components/v2/CountUp';
 import HomeNotices from '@/components/v2/HomeNotices';
 import HomeWorks from '@/components/v2/HomeWorks';
 import { sortNotices } from '@/components/v2/notice';
@@ -38,10 +39,10 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
   const rest = (works.length ? works : latestWorks).filter((w) => !featured.includes(w));
   const recent = new Set([rest.slice(0, 6), ...GROUPS.map((g) => rest.filter((w) => w.group === g).slice(0, 6))].flat());
 
-  const stats: { icon: IconName; label: string; value: [string, string][] }[] = [
-    { icon: 'calendar', label: t('영상 제작 경력', '映像制作歴'), value: [[String(career.years), t('년', '年')], [String(career.months), t('개월', 'ヶ月')]] },
-    { icon: 'video', label: t(`${seoulYear()}년 작업한 영상`, `${seoulYear()}年に制作した映像`), value: [[won(counts.thisYear), t('편', '本')]] },
-    { icon: 'stack', label: t('지금까지 작업한 영상', 'これまでに制作した映像'), value: [[won(counts.total), t('편', '本')]] },
+  const stats: { icon: IconName; label: string; value: [number, string][] }[] = [
+    { icon: 'calendar', label: t('영상 제작 경력', '映像制作歴'), value: [[career.years, t('년', '年')], [career.months, t('개월', 'ヶ月')]] },
+    { icon: 'video', label: t(`${seoulYear()}년 작업한 영상`, `${seoulYear()}年に制作した映像`), value: [[counts.thisYear, t('편', '本')]] },
+    { icon: 'stack', label: t('지금까지 작업한 영상', 'これまでに制作した映像'), value: [[counts.total, t('편', '本')]] },
   ];
   const services: { icon: IconName; desc: [string, string]; chips: string[] }[] = [
     { icon: 'music', desc: [t('커버곡 · 오리지널 곡의', 'カバー曲 · オリジナル曲の'), t('노래 MV와 PV', '歌MVとPV')], chips: t('SSR타입,S타입,A · B · C타입', 'SSRタイプ,Sタイプ,A · B · Cタイプ').split(',') },
@@ -122,7 +123,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
             <div key={s.label} className="reveal stagger px-2 py-2 text-center lg:px-6">
               <dt className="flex items-center justify-center gap-2 text-sm font-semibold text-dim lg:text-base"><Icon name={s.icon} size={18} stroke={1.8} />{s.label}</dt>
               <dd className="mt-4 text-[clamp(44px,5.2vw,72px)] leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap tabular-nums">
-                {s.value.map(([n, unit], i) => <span key={unit}>{i > 0 && ' '}{n}<small className="ml-1 text-[clamp(18px,2vw,26px)] font-semibold tracking-normal text-dim">{unit}</small></span>)}
+                {s.value.map(([n, unit], i) => <span key={unit}>{i > 0 && ' '}<CountUp value={n} /><small className="ml-1 text-[clamp(18px,2vw,26px)] font-semibold tracking-normal text-dim">{unit}</small></span>)}
               </dd>
             </div>
           ))}
@@ -140,8 +141,8 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
             const main = g === 'longform'; // 시안에서 강조된 카드
             const prices = types[i].map((ty) => parsePrice(ty.priceText)).filter((n) => n != null);
             return (
-              <article key={g} className={`reveal stagger flex flex-col rounded-[22px] border-[1.5px] bg-card bg-linear-165 p-6 sm:p-8 ${main ? 'border-pri from-pri/24 to-pri/2 to-60%' : 'border-white/8 from-pri/13 to-pri/0 to-55%'}`}>
-                <span className="flex size-11 items-center justify-center rounded-xl bg-pri/14 text-lav"><Icon name={s.icon} size={22} stroke={1.8} /></span>
+              <article key={g} className={`reveal stagger lift group flex flex-col rounded-[22px] border-[1.5px] bg-card bg-linear-165 p-6 sm:p-8 ${main ? 'border-pri from-pri/24 to-pri/2 to-60%' : 'border-white/8 from-pri/13 to-pri/0 to-55% hover:border-pri/60'}`}>
+                <span className="flex size-11 items-center justify-center rounded-xl bg-pri/14 text-lav transition-colors duration-300 group-hover:bg-pri group-hover:text-night"><Icon name={s.icon} size={22} stroke={1.8} /></span>
                 <h3 className="mt-5 text-[26px] font-extrabold tracking-[-0.02em]">{groupLabel(g, locale)}</h3>
                 <p className="mt-2.5 text-[15px] leading-[1.65] text-sub">{s.desc[0]}<br />{s.desc[1]}</p>
                 <div className="mt-4.5 mb-7 flex flex-wrap gap-1.5">
@@ -174,7 +175,7 @@ export default async function V2Home({ params }: { params: Promise<{ locale: str
             <span className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
               {counts.total > 0 && (
                 <>
-                  <span className="flex items-baseline gap-1.5"><span className="text-[clamp(44px,6vw,64px)] leading-none font-black tracking-[-0.04em] tabular-nums">{won(counts.total)}</span><span className="text-[22px] font-bold text-sub">{t('편', '本')}</span></span>
+                  <span className="flex items-baseline gap-1.5"><span className="text-[clamp(44px,6vw,64px)] leading-none font-black tracking-[-0.04em] tabular-nums"><CountUp value={counts.total} /></span><span className="text-[22px] font-bold text-sub">{t('편', '本')}</span></span>
                   <span aria-hidden="true" className="hidden h-12 w-px bg-white/12 sm:block" />
                 </>
               )}

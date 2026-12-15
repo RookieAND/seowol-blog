@@ -82,7 +82,7 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
               <h4 className="mt-10 mb-3.5 text-lg font-extrabold">{ty.name} {t('예시 영상', 'のサンプル映像')}</h4>
               <div className="grid gap-4 sm:grid-cols-2">
                 {ty.samples.map((s) => (
-                  <a key={s.id} href={`https://www.youtube.com/watch?v=${s.id}`} target="_blank" rel="noopener noreferrer" className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-card transition-colors hover:border-pri/60">
+                  <a key={s.id} href={`https://www.youtube.com/watch?v=${s.id}`} target="_blank" rel="noopener noreferrer" className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-card lift hover:border-pri/60">
                     <span className="relative block"><Thumb id={s.id} src={s.thumb} /><PlayBadge size="size-14" /></span>
                     <span className="truncate px-5 py-4 font-bold">{s.title}</span>
                   </a>

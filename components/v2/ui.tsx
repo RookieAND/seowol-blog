@@ -45,7 +45,7 @@ export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 16, stroke = 2, className = '' }: { name: IconName; size?: number; stroke?: number; className?: string }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${name === 'arrow' ? 'nudge' : ''} ${className}`}>
       {ICONS[name]}
     </svg>
   );
@@ -132,7 +132,7 @@ export const PlayBadge = ({ size = 'size-16' }: { size?: string }) => (
 export function WorkCard({ work: w, locale, size = 'md' }: { work: Work; locale: Locale; size?: keyof typeof CARD }) {
   const c = CARD[size];
   return (
-    <a href={`https://www.youtube.com/watch?v=${w.id}`} target="_blank" rel="noopener noreferrer" className={`reveal group flex min-w-0 flex-col overflow-hidden border border-white/8 bg-card transition-colors hover:border-pri/60 ${c.box}`}>
+    <a href={`https://www.youtube.com/watch?v=${w.id}`} target="_blank" rel="noopener noreferrer" className={`reveal group flex min-w-0 flex-col overflow-hidden border border-white/8 bg-card lift hover:border-pri/60 ${c.box}`}>
       <span className="relative block">
         <Thumb id={w.id} src={w.thumb} />
         {w.group && (
@@ -178,7 +178,7 @@ export function GroupTabs({ locale, value, counts, onChange, className = 'h-13 t
             {g && <Dot group={g} />}
             {g ? groupLabel(g, locale) : t('전체', 'すべて')}
             <span className={`rounded-full px-2 py-0.5 text-[13px] font-extrabold ${on ? 'bg-pri/20 text-soft' : 'bg-white/6 text-sub'}`}>{won(counts[g ?? 'all'])}</span>
-            {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-pri" />}
+            {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 animate-grow rounded-full bg-pri" />}
           </button>
         );
       })}
