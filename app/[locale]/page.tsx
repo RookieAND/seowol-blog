@@ -5,6 +5,7 @@ import PortfolioTeaser from '@/components/PortfolioTeaser';
 import VideoCard from '@/components/VideoCard';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { getSiteSettings } from '@/lib/sanity';
+import { sanityConfigured } from '@/sanity/env';
 import { careerDuration, siteConfig } from '@/lib/site-config';
 import {
   getLatestVideos,
@@ -13,7 +14,7 @@ import {
   getLocalizedTitles,
   getPlaylistCount,
   mockCounts,
-  mockVideos,
+  fallbackVideos,
 } from '@/lib/youtube';
 
 const list = (v?: string) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : []);
@@ -30,13 +31,17 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
   const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
   const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
 
-  const [thisYear, total, latest] = await Promise.all([
-    getPlaylistCount(thisYearIds),
-    getPlaylistCount(allIds),
+  // 영상 수: CMS에 직접 입력한 숫자 → (API 키가 있으면) 재생목록 집계 → CMS 미설정 개발 환경에서만 예시값
+  const [plThisYear, plTotal, latest] = await Promise.all([
+    cms?.thisYearCount == null ? getPlaylistCount(thisYearIds) : null,
+    cms?.totalCount == null ? getPlaylistCount(allIds) : null,
     getLatestVideos(latestId, 20),
   ]);
+  const thisYear = cms?.thisYearCount ?? plThisYear ?? (sanityConfigured ? 0 : mockCounts.thisYear);
+  const total = cms?.totalCount ?? plTotal ?? (sanityConfigured ? 0 : mockCounts.total);
+  const yearNow = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()));
 
-  let videos = latest ?? mockVideos;
+  let videos = latest ?? fallbackVideos;
   const ja = await getLocalizedTitles(videos.map((v) => v.id), locale);
   videos = videos.map((v) => ({ ...v, title: ja[v.id] ?? v.title }));
 
@@ -83,13 +88,13 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
         </div>
         <div className="stat">
           <div className="stat-num">
-            {nf.format(thisYear ?? mockCounts.thisYear)}<small>{d.stats.unitCount}</small>
+            {nf.format(thisYear)}<small>{d.stats.unitCount}</small>
           </div>
-          <div className="stat-label">{siteConfig.currentYear}{d.stats.thisYear}</div>
+          <div className="stat-label">{yearNow}{d.stats.thisYear}</div>
         </div>
         <div className="stat">
           <div className="stat-num">
-            {nf.format(total ?? mockCounts.total)}<small>{d.stats.unitCount}</small>
+            {nf.format(total)}<small>{d.stats.unitCount}</small>
           </div>
           <div className="stat-label">{d.stats.total}</div>
         </div>

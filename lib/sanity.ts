@@ -5,6 +5,8 @@ const client = createClient({ projectId, dataset, apiVersion, useCdn: false });
 
 export type SiteSettings = {
   careerStart?: string;
+  thisYearCount?: number;
+  totalCount?: number;
   thisYearPlaylistId?: string;
   allPlaylistIds?: string[];
   latestPlaylistId?: string;
@@ -21,7 +23,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     return await client.fetch<SiteSettings>(
       `*[_type == "siteSettings"][0]{
-        careerStart, thisYearPlaylistId, allPlaylistIds, latestPlaylistId, yearButtons, otherSites, kakaoUrl, discordUrl,
+        careerStart, thisYearCount, totalCount, thisYearPlaylistId, allPlaylistIds, latestPlaylistId, yearButtons, otherSites, kakaoUrl, discordUrl,
         "featured": featured[]->{videoId, titleKo}
       }`,
       {},

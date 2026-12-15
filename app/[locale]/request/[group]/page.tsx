@@ -6,7 +6,7 @@ import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
 import { getCommissionTypes, getSiteSettings, getVideoMetas, pick } from '@/lib/sanity';
 import { siteConfig } from '@/lib/site-config';
-import { getLatestVideos, mockVideos, thumbUrl } from '@/lib/youtube';
+import { getLatestVideos, fallbackVideos, thumbUrl } from '@/lib/youtube';
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
 const nf = new Intl.NumberFormat('ko-KR');
@@ -22,7 +22,7 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
   const [types, metas, cms] = await Promise.all([getCommissionTypes(group), getVideoMetas(group), getSiteSettings()]);
   const won = t(T.request.won, locale);
   const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
-  const videos = (await getLatestVideos(latestId, 20)) ?? mockVideos;
+  const videos = (await getLatestVideos(latestId, 20)) ?? fallbackVideos;
   const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
 
   return (

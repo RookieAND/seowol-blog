@@ -7,7 +7,7 @@ import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
 import { getSiteSettings, getVideoMetas } from '@/lib/sanity';
 import { siteConfig } from '@/lib/site-config';
-import { getLatestVideos, getVideosByIds, mockVideos, thumbUrl } from '@/lib/youtube';
+import { getLatestVideos, getVideosByIds, fallbackVideos, thumbUrl } from '@/lib/youtube';
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
 const SUBTYPES: Record<(typeof GROUPS)[number], string[]> = {
@@ -36,7 +36,7 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
   const [metas, cms] = await Promise.all([getVideoMetas(g), getSiteSettings()]);
   const yt = await getVideosByIds(metas.map((m) => m.videoId));
   const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
-  const latest = (await getLatestVideos(latestId, 20)) ?? mockVideos;
+  const latest = (await getLatestVideos(latestId, 20)) ?? fallbackVideos;
   const years = (cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons).map((y) => ({ key: y.key, label: y.label }));
 
   // 한국어: CMS 덮어쓰기 > 유튜브 제목 / 일본어: 유튜브 일본어 제목 > 유튜브 원제목 (CMS 한국어는 쓰지 않음)

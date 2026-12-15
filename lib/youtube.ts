@@ -1,4 +1,5 @@
 import type { Locale } from './i18n';
+import { sanityConfigured } from '@/sanity/env';
 
 export type Video = {
   id: string;
@@ -49,7 +50,8 @@ type PlaylistItem = {
 
 /** 재생목록 최신 영상 N개. 비공개/삭제 영상은 제외. */
 export async function getLatestVideos(playlistId: string | undefined, limit = 20): Promise<Video[] | null> {
-  if (!key() || !playlistId) return null;
+  if (!playlistId) return null;
+  if (!key()) return getLatestVideosRss(playlistId, limit);
   try {
     const data = await yt<{ items: PlaylistItem[] }>('playlistItems', {
       part: 'snippet,status',
@@ -107,7 +109,8 @@ export const mockCounts = { thisYear: 183, total: 800 };
 /** 영상 ID 목록의 제목(ko 원본)과 일본어 localizations를 한 번에 조회 (50개씩 나눠 호출). */
 export async function getVideosByIds(ids: string[]): Promise<Record<string, { title: string; titleJa?: string }>> {
   const out: Record<string, { title: string; titleJa?: string }> = {};
-  if (!key() || ids.length === 0) return out;
+  if (ids.length === 0) return out;
+  if (!key()) return getTitlesOembed(ids);
   for (let i = 0; i < ids.length; i += 50) {
     try {
       const data = await yt<{
@@ -123,3 +126,51 @@ export async function getVideosByIds(ids: string[]): Promise<Record<string, { ti
 
 /** API 없이도 쓸 수 있는 공개 썸네일 주소 */
 export const thumbUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+/* ---------- API 키 없이 쓰는 공개 경로 ---------- */
+
+const decodeXml = (t: string) =>
+  t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+
+/** 재생목록 공개 RSS (키 불필요, 유튜브 정책상 최근 15개까지만 제공) */
+async function getLatestVideosRss(playlistId: string, limit: number): Promise<Video[] | null> {
+  try {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, {
+      next: { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] },
+    });
+    if (!res.ok) return null;
+    const xml = await res.text();
+    const videos: Video[] = [];
+    for (const entry of xml.split('<entry>').slice(1)) {
+      const id = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
+      if (!id) continue;
+      const title = decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+      const publishedAt = entry.match(/<published>([^<]+)<\/published>/)?.[1] ?? '';
+      videos.push({ id, title, thumbnail: thumbUrl(id), publishedAt });
+    }
+    return videos.slice(0, limit);
+  } catch {
+    return null;
+  }
+}
+
+/** 영상 제목: 공개 oEmbed (키 불필요). 비공개·삭제 영상은 결과에서 빠짐. 일본어 제목은 제공되지 않음. */
+async function getTitlesOembed(ids: string[]): Promise<Record<string, { title: string }>> {
+  const out: Record<string, { title: string }> = {};
+  const one = async (id: string) => {
+    try {
+      const u = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(youtubeWatchUrl(id))}`;
+      const res = await fetch(u, { next: { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] } });
+      if (!res.ok) return;
+      const j = (await res.json()) as { title?: string };
+      if (j.title) out[id] = { title: j.title };
+    } catch {
+      /* 무시 */
+    }
+  };
+  for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(one));
+  return out;
+}
+
+/** 재생목록을 못 읽었을 때: 실제 사이트(CMS 연결)에서는 빈 목록, 로컬 개발에서는 예시 영상 */
+export const fallbackVideos: Video[] = sanityConfigured ? [] : mockVideos;
