@@ -1,0 +1,62 @@
+@import 'tailwindcss' source(none);
+@source './';
+@source '../../components/v2';
+
+@font-face {
+  font-family: 'SUITE Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/SUITE-Variable.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'SUITE Variable', 'SUITE', 'Noto Sans JP', 'Apple SD Gothic Neo', sans-serif;
+  --color-night: #16151f; /* 배경 */
+  --color-card: #1f1e2a;
+  --color-fg: #f4f2f7;
+  --color-soft: #d6d3ee;
+  --color-mute: #c9c7d6;
+  --color-sub: #aeacc2;
+  --color-dim: #8f8da6;
+  --color-pri: #8478dc;
+  --color-lav: #beb9ea;
+  --color-acc: #b0aada;
+  --color-amber: #f2c98f;
+  --color-mvpv: #aca3e2;
+  --color-longform: #7ccbf2;
+  --color-etc: #f2c07c;
+
+  /* 글자 크기 유틸리티는 body의 줄 높이(PC는 시안 값 1.25, 모바일 1.4)를 따른다 */
+  --text-xs--line-height: inherit;
+  --text-sm--line-height: inherit;
+  --text-base--line-height: inherit;
+  --text-lg--line-height: inherit;
+  --text-xl--line-height: inherit;
+  --text-2xl--line-height: inherit;
+  --text-4xl--line-height: inherit;
+
+  --animate-breathe: breathe 6s ease-in-out infinite;
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-twinkle: twinkle 4.5s ease-in-out infinite;
+  @keyframes breathe { 0%, 100% { font-weight: 300; } 50% { font-weight: 900; } }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @keyframes twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.95; } }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
+
+@layer base {
+  html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 96px; }
+  body { background: var(--color-night); color: var(--color-fg); word-break: keep-all; overflow-wrap: anywhere; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-lav); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { animation: none !important; }
+  }
+}

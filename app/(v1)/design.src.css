@@ -528,9 +528,8 @@
   .stats-band .stat-label { margin-top: -12u; font-size: 38u; }
 
   /* 최신 영상 띠: 양끝이 화면 안쪽에서 사라짐 */
-  .strip { --fade: transparent 110u, rgba(0,0,0,0.15) 180u, rgba(0,0,0,0.5) 245u, #000 320u;
-    -webkit-mask: linear-gradient(90deg, var(--fade), #000 50%, transparent 50%), linear-gradient(270deg, var(--fade), #000 50%, transparent 50%);
-    mask: linear-gradient(90deg, var(--fade), #000 50%, transparent 50%), linear-gradient(270deg, var(--fade), #000 50%, transparent 50%); }
+  .strip { --fade: linear-gradient(90deg, transparent 110u, rgba(0,0,0,0.15) 180u, rgba(0,0,0,0.5) 245u, #000 320u, #000 calc(100% - 320u), rgba(0,0,0,0.5) calc(100% - 245u), rgba(0,0,0,0.15) calc(100% - 180u), transparent calc(100% - 110u));
+    -webkit-mask: var(--fade); mask: var(--fade); }
   .strip-track { gap: 25u; }
 
   /* 포트폴리오: 태그 줄 아래 카드 간격 (시안상 롱폼만 좁음) */

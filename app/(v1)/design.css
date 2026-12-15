@@ -529,9 +529,8 @@
   .stats-band .stat-label { margin-top: calc(-12 * var(--u)); font-size: calc(38 * var(--u)); }
 
   /* 최신 영상 띠: 양끝이 화면 안쪽에서 사라짐 */
-  .strip { --fade: transparent calc(110 * var(--u)), rgba(0,0,0,0.15) calc(180 * var(--u)), rgba(0,0,0,0.5) calc(245 * var(--u)), #000 calc(320 * var(--u));
-    -webkit-mask: linear-gradient(90deg, var(--fade), #000 50%, transparent 50%), linear-gradient(270deg, var(--fade), #000 50%, transparent 50%);
-    mask: linear-gradient(90deg, var(--fade), #000 50%, transparent 50%), linear-gradient(270deg, var(--fade), #000 50%, transparent 50%); }
+  .strip { --fade: linear-gradient(90deg, transparent calc(110 * var(--u)), rgba(0,0,0,0.15) calc(180 * var(--u)), rgba(0,0,0,0.5) calc(245 * var(--u)), #000 calc(320 * var(--u)), #000 calc(100% - calc(320 * var(--u))), rgba(0,0,0,0.5) calc(100% - calc(245 * var(--u))), rgba(0,0,0,0.15) calc(100% - calc(180 * var(--u))), transparent calc(100% - calc(110 * var(--u))));
+    -webkit-mask: var(--fade); mask: var(--fade); }
   .strip-track { gap: calc(25 * var(--u)); }
 
   /* 포트폴리오: 태그 줄 아래 카드 간격 (시안상 롱폼만 좁음) */

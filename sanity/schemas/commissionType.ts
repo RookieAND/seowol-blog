@@ -31,6 +31,8 @@ export const commissionType = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: 'name', title: '타입 이름', type: 'localizedString', description: '예: SSR타입. 영상 정보의 "세부 분류"와 같은 이름이면 예시 영상이 자동으로 연결됩니다.', validation: (r) => r.required() }),
+    defineField({ name: 'badge', title: '라벨', type: 'localizedString', description: '타입 이름 옆에 붙는 짧은 문구. 예: 추천. 비워 두면 표시하지 않습니다. (/v2 화면)' }),
+    defineField({ name: 'description', title: '타입 설명', type: 'localizedString', description: '어떤 영상에 어울리는지 한두 문장. (/v2 화면)' }),
     defineField({ name: 'priceText', title: '가격 문구', type: 'string', description: '예: 350,000 ~ 원' }),
     defineField({ name: 'priceTextJa', title: '가격 문구 (일본어)', type: 'string', description: '예: 350,000ウォン~. 비워 두면 위 문구가 그대로 표시됩니다.' }),
     defineField({ name: 'perPersonFee', title: '인당 추가금 (원)', type: 'number' }),

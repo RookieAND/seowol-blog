@@ -236,6 +236,14 @@ const getPlaylistPage = unstable_cache(
         seen.add(id);
         videos.push(withTags({ id, title: unescape(title), thumbnail: thumbUrl(id), publishedAt: '' }));
       }
+      // 같은 주소라도 재생목록에 따라 예전 형식(playlistVideoRenderer)으로 내려온다
+      for (const part of html.split('"playlistVideoRenderer":{"videoId":"').slice(1)) {
+        const id = part.slice(0, 11);
+        const title = part.match(/"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/)?.[1];
+        if (!title || seen.has(id) || !part.includes('"isPlayable":true')) continue; // 비공개·삭제 영상 제외
+        seen.add(id);
+        videos.push(withTags({ id, title: unescape(title), thumbnail: thumbUrl(id), publishedAt: '' }));
+      }
       const m = html.match(/"stats":\[\{"runs":\[(?:\{"text":"[^"]*"\},)*?\{"text":"([\d,]+)"\}/);
       const count = m ? Number(m[1].replace(/,/g, '')) : null;
       return { videos, count };
@@ -243,6 +251,6 @@ const getPlaylistPage = unstable_cache(
       return null;
     }
   },
-  ['yt-playlist-page-v2'],
+  ['yt-playlist-page-v3'],
   { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] },
 );

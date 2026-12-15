@@ -56,6 +56,8 @@ export type CommissionType = {
   rushOptions?: { label: Localized; extraFee?: number }[];
   priceTextJa?: string;
   embedUrls?: string[];
+  badge?: Localized;
+  description?: Localized;
 };
 
 // CMS가 없을 때 쓰는 시안 기본값
@@ -74,7 +76,7 @@ export async function getCommissionTypes(group: string): Promise<CommissionType[
   if (!sanityConfigured) return mockTypes.filter((t) => t.group === group);
   try {
     return await client.fetch<CommissionType[]>(
-      `*[_type == "commissionType" && group == $group] | order(order asc){_id, group, name, priceText, perPersonFee, baseDays, rushOptions, priceTextJa, embedUrls}`,
+      `*[_type == "commissionType" && group == $group] | order(order asc){_id, group, name, priceText, perPersonFee, baseDays, rushOptions, priceTextJa, embedUrls, badge, description}`,
       { group },
       { next: { revalidate: 3600, tags: ['sanity'] } },
     );
@@ -142,7 +144,7 @@ export async function getVideoMetas(group: string): Promise<VideoMeta[]> {
   }
 }
 
-export type NoticeItem = { _id: string; category: 'required' | 'notice' | 'event'; title: Localized; body: LocalizedBody; publishedAt: string };
+export type NoticeItem = { _id: string; category: 'required' | 'notice' | 'event'; title: Localized; body: LocalizedBody; publishedAt: string; pinned?: boolean };
 export const mockNotices: NoticeItem[] = [
   { _id: 'n1', category: 'notice', title: { ko: '사이트 오픈', ja: 'サイトオープン' }, body: { ko: toBlocks('이번 00년 00월 00일 개인 사이트를 오픈하게 되었습니다\n이번에 오픈하게 되면서 오픈 이벤트를 하니 많은 참고 부탁드립니다'), ja: toBlocks('個人サイトをオープンしました。') }, publishedAt: '2026-01-01' },
   { _id: 'n2', category: 'event', title: { ko: '사이트 오픈 이벤트', ja: 'サイトオープンイベント' }, body: { ko: toBlocks('사이트 오픈일에 맞춰 오픈 이벤트를 시작합니다.\n사이트내에서 의뢰 신청이 가능하며\n사이트내에서 신청시 10% 할인이 들어갑니다\n많은 관심 부탁드립니다.') }, publishedAt: '2026-01-01' },
@@ -152,7 +154,7 @@ export async function getNotices(): Promise<NoticeItem[]> {
   if (!sanityConfigured) return mockNotices;
   try {
     return await client.fetch<NoticeItem[]>(
-      `*[_type == "notice" && category != "required"] | order(publishedAt desc){_id, category, title, body, publishedAt}`,
+      `*[_type == "notice" && category != "required"] | order(publishedAt desc){_id, category, title, body, publishedAt, pinned}`,
       {},
       { next: { revalidate: 3600, tags: ['sanity'] } },
     );
