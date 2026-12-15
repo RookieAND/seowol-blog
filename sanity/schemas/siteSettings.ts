@@ -28,22 +28,22 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'thisYearPlaylistId',
-      title: '(선택) 올해 작업 영상 재생목록 ID',
+      title: '올해 작업 영상 재생목록 ID',
       type: 'string',
-      description: '유튜브 API 키가 설정된 경우에만 쓰입니다. 위 "올해 작업한 영상 수"를 비워 두면 이 재생목록의 영상 개수를 대신 표시합니다.',
+      description: '위 "올해 작업한 영상 수"를 비워 두면 이 재생목록의 영상 개수를 자동으로 표시합니다. 비워 두면 2026 작업물 재생목록을 씁니다. (공개 재생목록, 주소의 list= 뒤 값)',
     }),
     defineField({
       name: 'allPlaylistIds',
-      title: '(선택) 총 작업 영상 재생목록 ID 목록',
+      title: '총 작업 영상 재생목록 ID 목록',
       type: 'array',
       of: [{ type: 'string' }],
-      description: '유튜브 API 키가 설정된 경우에만 쓰입니다. 위 "지금까지 작업한 영상 수"를 비워 두면 이 재생목록들의 영상 개수 합을 대신 표시합니다.',
+      description: '위 "지금까지 작업한 영상 수"를 비워 두면 이 재생목록들의 영상 개수 합을 자동으로 표시합니다. 같은 영상이 두 재생목록에 있으면 두 번 셉니다.',
     }),
     defineField({
       name: 'latestPlaylistId',
       title: '최신 영상 스트립 재생목록 ID',
       type: 'string',
-      description: '메인·의뢰·포트폴리오 화면에 자동으로 흐르는 최신 영상을 가져올 재생목록입니다. (유튜브 공개 RSS 기준 최근 15개, 공개 재생목록이어야 합니다)',
+      description: '메인·의뢰·포트폴리오 화면에 자동으로 흐르는 최신 영상을 가져올 재생목록입니다. (재생목록 앞쪽 순서대로 최대 20개, 공개 재생목록이어야 합니다)',
     }),
     defineField({
       name: 'yearButtons',

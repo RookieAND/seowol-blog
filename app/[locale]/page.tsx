@@ -26,7 +26,8 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
 
   // CMS 설정 우선, 없으면 환경변수/기본값
   const cms = await getSiteSettings();
-  const thisYearIds = cms?.thisYearPlaylistId ? [cms.thisYearPlaylistId] : list(process.env.YOUTUBE_PLAYLIST_THIS_YEAR);
+  const envThisYear = list(process.env.YOUTUBE_PLAYLIST_THIS_YEAR);
+  const thisYearIds = cms?.thisYearPlaylistId ? [cms.thisYearPlaylistId] : envThisYear.length ? envThisYear : siteConfig.thisYearPlaylistId ? [siteConfig.thisYearPlaylistId] : [];
   const allIds = cms?.allPlaylistIds?.length ? cms.allPlaylistIds : list(process.env.YOUTUBE_PLAYLIST_ALL);
   const latestId = cms?.latestPlaylistId ?? (process.env.YOUTUBE_PLAYLIST_LATEST || siteConfig.latestPlaylistId || undefined);
   const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;

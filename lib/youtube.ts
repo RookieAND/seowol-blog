@@ -1,4 +1,5 @@
 import type { Locale } from './i18n';
+import { unstable_cache } from 'next/cache';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Video = {
@@ -25,7 +26,12 @@ async function yt<T>(path: string, params: Record<string, string>): Promise<T> {
 
 /** 재생목록 영상 개수 (여러 개면 합산). 같은 영상이 중복되면 이중 집계되므로 확인 필요. */
 export async function getPlaylistCount(playlistIds: string[]): Promise<number | null> {
-  if (!key() || playlistIds.length === 0) return null;
+  if (playlistIds.length === 0) return null;
+  if (!key()) {
+    const pages = await Promise.all(playlistIds.map((id) => getPlaylistPage(id)));
+    if (pages.some((p) => p?.count == null)) return null;
+    return pages.reduce((sum, p) => sum + (p!.count as number), 0);
+  }
   try {
     const data = await yt<{ items: { contentDetails: { itemCount: number } }[] }>('playlists', {
       part: 'contentDetails',
@@ -51,7 +57,11 @@ type PlaylistItem = {
 /** 재생목록 최신 영상 N개. 비공개/삭제 영상은 제외. */
 export async function getLatestVideos(playlistId: string | undefined, limit = 20): Promise<Video[] | null> {
   if (!playlistId) return null;
-  if (!key()) return getLatestVideosRss(playlistId, limit);
+  if (!key()) {
+    const page = await getPlaylistPage(playlistId);
+    if (page?.videos.length) return page.videos.slice(0, limit);
+    return getLatestVideosRss(playlistId, limit);
+  }
   try {
     const data = await yt<{ items: PlaylistItem[] }>('playlistItems', {
       part: 'snippet,status',
@@ -174,3 +184,45 @@ async function getTitlesOembed(ids: string[]): Promise<Record<string, { title: s
 
 /** 재생목록을 못 읽었을 때: 실제 사이트(CMS 연결)에서는 빈 목록, 로컬 개발에서는 예시 영상 */
 export const fallbackVideos: Video[] = sanityConfigured ? [] : mockVideos;
+
+/**
+ * 재생목록 공개 웹페이지에서 영상 목록(앞쪽 약 100개)과 전체 영상 수를 읽는다. (키 불필요)
+ * 서버에서 유튜브 RSS가 막히는 경우가 있어 이 방식을 먼저 쓴다.
+ * 페이지가 2MB를 넘어 fetch 캐시에 안 들어가므로, 추출한 결과만 1시간 캐시한다.
+ */
+const getPlaylistPage = unstable_cache(
+  async (playlistId: string): Promise<{ videos: Video[]; count: number | null } | null> => {
+    try {
+      const res = await fetch(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=ko`, {
+        headers: { 'accept-language': 'ko-KR,ko;q=0.9' },
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const html = await res.text();
+      const unescape = (t: string) => {
+        try {
+          return JSON.parse(`"${t}"`) as string;
+        } catch {
+          return t;
+        }
+      };
+      const videos: Video[] = [];
+      const seen = new Set<string>();
+      for (const part of html.split('"lockupViewModel":').slice(1)) {
+        if (!part.slice(0, 20000).includes('LOCKUP_CONTENT_TYPE_VIDEO')) continue;
+        const id = part.match(/"contentId":"([\w-]{11})"/)?.[1];
+        const title = part.match(/"lockupMetadataViewModel":\{"title":\{"content":"((?:[^"\\]|\\.)*)"/)?.[1];
+        if (!id || !title || seen.has(id)) continue;
+        seen.add(id);
+        videos.push({ id, title: unescape(title), thumbnail: thumbUrl(id), publishedAt: '' });
+      }
+      const m = html.match(/"stats":\[\{"runs":\[(?:\{"text":"[^"]*"\},)*?\{"text":"([\d,]+)"\}/);
+      const count = m ? Number(m[1].replace(/,/g, '')) : null;
+      return { videos, count };
+    } catch {
+      return null;
+    }
+  },
+  ['yt-playlist-page-v1'],
+  { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] },
+);
