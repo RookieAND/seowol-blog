@@ -6,7 +6,7 @@ import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
 import { getCommissionTypes, getSiteSettings, getVideoMetas, pick } from '@/lib/sanity';
 import { siteConfig } from '@/lib/site-config';
-import { getLatestVideos, fallbackVideos, thumbUrl } from '@/lib/youtube';
+import { getLatestVideos, getVideosByIds, fallbackVideos, thumbUrl } from '@/lib/youtube';
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
 const nf = new Intl.NumberFormat('ko-KR');
@@ -24,6 +24,10 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
   const latestId = cms?.latestPlaylistId ?? (process.env.YOUTUBE_PLAYLIST_LATEST || siteConfig.latestPlaylistId || undefined);
   const videos = (await getLatestVideos(latestId, 20)) ?? fallbackVideos;
   const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
+  // 예시 영상 제목·해시태그는 유튜브에서 (CMS 제목·태그가 있으면 그쪽 우선)
+  const typeNames = new Set(types.map((ty) => ty.name?.ko));
+  const sampleIds = metas.filter((m) => typeNames.has(m.subType)).map((m) => m.videoId);
+  const yt = await getVideosByIds(sampleIds);
 
   return (
     <>
@@ -58,12 +62,15 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
                   {samples.map((m) => (
                     <div className="sample" key={m.videoId}>
                       <VideoCard
-                        video={{ id: m.videoId, title: m.titleKo ?? m.videoId, thumbnail: thumbUrl(m.videoId), publishedAt: m.completedAt ?? '' }}
+                        video={{ id: m.videoId, title: m.titleKo ?? yt[m.videoId]?.title ?? m.videoId, thumbnail: thumbUrl(m.videoId), publishedAt: m.completedAt ?? '' }}
                         playLabel={d.watchOnYoutube}
                         client={m.clientName}
                         kind={m.subType}
                       />
-                      {!!m.tags?.length && <div className="tag-chips">{m.tags.slice(0, 6).map((tg) => <span key={tg}>{tg}</span>)}</div>}
+                      {(() => {
+                        const tags = m.tags?.length ? m.tags : yt[m.videoId]?.tags ?? [];
+                        return tags.length > 0 && <div className="tag-chips">{tags.slice(0, 6).map((tg) => <span key={tg}>{tg}</span>)}</div>;
+                      })()}
                     </div>
                   ))}
                 </div>

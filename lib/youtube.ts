@@ -7,6 +7,23 @@ export type Video = {
   title: string;
   thumbnail: string | null;
   publishedAt: string;
+  /** 유튜브 제목에서 떼어낸 해시태그 (#포함) */
+  tags?: string[];
+};
+
+/** 제목 끝에 몰려 있는 #해시태그를 떼어내 제목과 태그로 나눈다. 문장 중간의 #은 그대로 두고, 해시태그뿐인 제목도 그대로 둔다. */
+export function splitHashtags(raw: string): { title: string; tags: string[] } {
+  const m = raw.match(/(?:\s*#[^\s#]+)+\s*$/);
+  if (!m || m.index === undefined) return { title: raw.trim(), tags: [] };
+  const title = raw.slice(0, m.index).replace(/\s{2,}/g, ' ').trim();
+  if (!title) return { title: raw.trim(), tags: [] };
+  const tags: string[] = [];
+  for (const t of m[0].match(/#[^\s#]+/g) ?? []) if (!tags.some((x) => x.toLowerCase() === t.toLowerCase())) tags.push(t);
+  return { title, tags };
+}
+const withTags = (v: Video): Video => {
+  const { title, tags } = splitHashtags(v.title);
+  return { ...v, title, tags };
 };
 
 const API = 'https://www.googleapis.com/youtube/v3';
@@ -71,7 +88,7 @@ export async function getLatestVideos(playlistId: string | undefined, limit = 20
     return data.items
       .filter((i) => i.status?.privacyStatus === 'public' && i.snippet.title !== 'Private video')
       .slice(0, limit)
-      .map((i) => ({
+      .map((i) => withTags({
         id: i.snippet.resourceId.videoId,
         title: i.snippet.title,
         thumbnail:
@@ -97,7 +114,7 @@ export async function getLocalizedTitles(ids: string[], locale: Locale): Promise
     const out: Record<string, string> = {};
     for (const v of data.items) {
       const t = v.localizations?.[locale]?.title;
-      if (t) out[v.id] = t;
+      if (t) out[v.id] = splitHashtags(t).title;
     }
     return out;
   } catch {
@@ -117,8 +134,8 @@ export const mockVideos: Video[] = Array.from({ length: 12 }, (_, i) => ({
 export const mockCounts = { thisYear: 183, total: 800 };
 
 /** 영상 ID 목록의 제목(ko 원본)과 일본어 localizations를 한 번에 조회 (50개씩 나눠 호출). */
-export async function getVideosByIds(ids: string[]): Promise<Record<string, { title: string; titleJa?: string }>> {
-  const out: Record<string, { title: string; titleJa?: string }> = {};
+export async function getVideosByIds(ids: string[]): Promise<Record<string, { title: string; titleJa?: string; tags?: string[] }>> {
+  const out: Record<string, { title: string; titleJa?: string; tags?: string[] }> = {};
   if (ids.length === 0) return out;
   if (!key()) return getTitlesOembed(ids);
   for (let i = 0; i < ids.length; i += 50) {
@@ -126,7 +143,10 @@ export async function getVideosByIds(ids: string[]): Promise<Record<string, { ti
       const data = await yt<{
         items: { id: string; snippet: { title: string }; localizations?: Record<string, { title: string }> }[];
       }>('videos', { part: 'snippet,localizations', id: ids.slice(i, i + 50).join(',') });
-      for (const v of data.items) out[v.id] = { title: v.snippet.title, titleJa: v.localizations?.ja?.title };
+      for (const v of data.items) {
+        const sp = splitHashtags(v.snippet.title);
+        out[v.id] = { title: sp.title, tags: sp.tags, titleJa: v.localizations?.ja?.title ? splitHashtags(v.localizations.ja.title).title : undefined };
+      }
     } catch {
       /* 일부 실패해도 나머지는 표시 */
     }
@@ -156,7 +176,7 @@ async function getLatestVideosRss(playlistId: string, limit: number): Promise<Vi
       if (!id) continue;
       const title = decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
       const publishedAt = entry.match(/<published>([^<]+)<\/published>/)?.[1] ?? '';
-      videos.push({ id, title, thumbnail: thumbUrl(id), publishedAt });
+      videos.push(withTags({ id, title, thumbnail: thumbUrl(id), publishedAt }));
     }
     return videos.slice(0, limit);
   } catch {
@@ -165,15 +185,15 @@ async function getLatestVideosRss(playlistId: string, limit: number): Promise<Vi
 }
 
 /** 영상 제목: 공개 oEmbed (키 불필요). 비공개·삭제 영상은 결과에서 빠짐. 일본어 제목은 제공되지 않음. */
-async function getTitlesOembed(ids: string[]): Promise<Record<string, { title: string }>> {
-  const out: Record<string, { title: string }> = {};
+async function getTitlesOembed(ids: string[]): Promise<Record<string, { title: string; tags: string[] }>> {
+  const out: Record<string, { title: string; tags: string[] }> = {};
   const one = async (id: string) => {
     try {
       const u = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(youtubeWatchUrl(id))}`;
       const res = await fetch(u, { next: { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] } });
       if (!res.ok) return;
       const j = (await res.json()) as { title?: string };
-      if (j.title) out[id] = { title: j.title };
+      if (j.title) out[id] = splitHashtags(j.title);
     } catch {
       /* 무시 */
     }
@@ -214,7 +234,7 @@ const getPlaylistPage = unstable_cache(
         const title = part.match(/"lockupMetadataViewModel":\{"title":\{"content":"((?:[^"\\]|\\.)*)"/)?.[1];
         if (!id || !title || seen.has(id)) continue;
         seen.add(id);
-        videos.push({ id, title: unescape(title), thumbnail: thumbUrl(id), publishedAt: '' });
+        videos.push(withTags({ id, title: unescape(title), thumbnail: thumbUrl(id), publishedAt: '' }));
       }
       const m = html.match(/"stats":\[\{"runs":\[(?:\{"text":"[^"]*"\},)*?\{"text":"([\d,]+)"\}/);
       const count = m ? Number(m[1].replace(/,/g, '')) : null;
@@ -223,6 +243,6 @@ const getPlaylistPage = unstable_cache(
       return null;
     }
   },
-  ['yt-playlist-page-v1'],
+  ['yt-playlist-page-v2'],
   { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] },
 );

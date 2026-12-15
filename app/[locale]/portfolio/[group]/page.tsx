@@ -50,7 +50,7 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
       client: m.clientName,
       completedAt: m.completedAt,
       subType: m.subType,
-      tags: m.tags ?? [],
+      tags: m.tags?.length ? m.tags : y?.tags ?? [],
       thumb: thumbUrl(m.videoId),
     };
   });
