@@ -28,7 +28,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
   const cms = await getSiteSettings();
   const thisYearIds = cms?.thisYearPlaylistId ? [cms.thisYearPlaylistId] : list(process.env.YOUTUBE_PLAYLIST_THIS_YEAR);
   const allIds = cms?.allPlaylistIds?.length ? cms.allPlaylistIds : list(process.env.YOUTUBE_PLAYLIST_ALL);
-  const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
+  const latestId = cms?.latestPlaylistId ?? (process.env.YOUTUBE_PLAYLIST_LATEST || siteConfig.latestPlaylistId || undefined);
   const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
 
   // 영상 수: CMS에 직접 입력한 숫자 → (API 키가 있으면) 재생목록 집계 → CMS 미설정 개발 환경에서만 예시값

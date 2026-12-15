@@ -49,7 +49,7 @@ export type CommissionType = {
 };
 
 // CMS가 없을 때 쓰는 시안 기본값
-const mockTypes: CommissionType[] = [
+export const mockTypes: CommissionType[] = [
   {
     _id: 'm-ssr', group: 'mvpv', name: { ko: 'SSR타입', ja: 'SSRタイプ' }, priceText: '350,000 ~ 원', perPersonFee: 20000, baseDays: 42,
     rushOptions: [{ label: { ko: '30일안으로', ja: '30日以内' }, extraFee: 100000 }, { label: { ko: '14일안으로', ja: '14日以内' }, extraFee: 140000 }],
@@ -74,7 +74,7 @@ export async function getCommissionTypes(group: string): Promise<CommissionType[
 }
 
 export type NoticeSection = { title: Localized; body: Localized };
-const mockSections: NoticeSection[] = [
+export const mockSections: NoticeSection[] = [
   { title: { ko: '기본 안내사항' }, body: { ko: '영상전달시 포맷은 **1920 X 1080 FHD** 로 전달됩니다\n작업에 들어가는 모든 영상은 **포트폴리오 및 샘플**로 사용됩니다\n의뢰시 레퍼런스는 **강서월**이 작업한 영상으로 가져와주세요\n~ 타 작업자의 영상은 반영이 일부분만 될 수 있습니다.\n수정횟수는 **최대 3회**까지 진행합니다' } },
   { title: { ko: '빠른마감 안내사항' }, body: { ko: '빠른마감 신청의 경우 **신청일 미포함**\n당일마감의 경우 **24시간 이내**\n7일 빠른마감에 경우 7일 후까지 전달\n~ 1일 신청시 8일까지 전달\n**2주 빠른마감까지 해당됩니다.**' } },
   { title: { ko: '환불규정' }, body: { ko: '## 작업이 들어가기 전 환불\n작업예정일이 되기 전 (입금 후 14일 이내) 100%환불\n작업예정일을 한차례 미룬이후 70%환불\n작업예정일을 두차례 미룬이후 30%환불\n## 작업이 들어간 이후 환불\n1차본 작업이 들어간 이후 70%환불\n1차본 작업후 피드백 과정중 30%환불\n1차 피드백 후 환불 불가' } },
@@ -128,7 +128,7 @@ export async function getVideoMetas(group: string): Promise<VideoMeta[]> {
 }
 
 export type NoticeItem = { _id: string; category: 'required' | 'notice' | 'event'; title: Localized; body: Localized; publishedAt: string };
-const mockNotices: NoticeItem[] = [
+export const mockNotices: NoticeItem[] = [
   { _id: 'n1', category: 'notice', title: { ko: '사이트 오픈', ja: 'サイトオープン' }, body: { ko: '이번 00년 00월 00일 개인 사이트를 오픈하게 되었습니다\n이번에 오픈하게 되면서 오픈 이벤트를 하니 많은 참고 부탁드립니다', ja: '個人サイトをオープンしました。' }, publishedAt: '2026-01-01' },
   { _id: 'n2', category: 'event', title: { ko: '사이트 오픈 이벤트', ja: 'サイトオープンイベント' }, body: { ko: '사이트 오픈일에 맞춰 오픈 이벤트를 시작합니다.\n사이트내에서 의뢰 신청이 가능하며\n사이트내에서 신청시 10% 할일이 들어갑니다\n많은 관심 부탁드립니다.' }, publishedAt: '2026-01-01' },
 ];

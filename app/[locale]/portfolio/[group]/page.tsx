@@ -35,7 +35,7 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
 
   const [metas, cms] = await Promise.all([getVideoMetas(g), getSiteSettings()]);
   const yt = await getVideosByIds(metas.map((m) => m.videoId));
-  const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
+  const latestId = cms?.latestPlaylistId ?? (process.env.YOUTUBE_PLAYLIST_LATEST || siteConfig.latestPlaylistId || undefined);
   const latest = (await getLatestVideos(latestId, 20)) ?? fallbackVideos;
   const years = (cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons).map((y) => ({ key: y.key, label: y.label }));
 

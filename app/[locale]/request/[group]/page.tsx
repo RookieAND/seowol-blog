@@ -21,7 +21,7 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
   const d = dictionaries[locale];
   const [types, metas, cms] = await Promise.all([getCommissionTypes(group), getVideoMetas(group), getSiteSettings()]);
   const won = t(T.request.won, locale);
-  const latestId = cms?.latestPlaylistId ?? process.env.YOUTUBE_PLAYLIST_LATEST;
+  const latestId = cms?.latestPlaylistId ?? (process.env.YOUTUBE_PLAYLIST_LATEST || siteConfig.latestPlaylistId || undefined);
   const videos = (await getLatestVideos(latestId, 20)) ?? fallbackVideos;
   const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
 
