@@ -273,3 +273,8 @@ button.tag.on { background: var(--accent); color: #14142a; }
   .card-client { grid-column: 1; }
   .card-kind { grid-column: 2; justify-self: end; white-space: nowrap; }
 }
+
+@media (max-width: 1023px) {
+  .card-body { grid-template-columns: minmax(0, 1fr) auto; }
+  .card-title, .card-client { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

@@ -89,7 +89,7 @@
   /* ---------- Main: cards ---------- */
   .container.featured { width: 1552u; max-width: none; margin: 0 auto; padding: 0 0 0; gap: 0; position: relative; }
   .featured-top { grid-template-columns: 735u 735u; gap: 82u; margin-left: 0; }
-  .featured-bottom { grid-template-columns: repeat(4, 342u); gap: 61u; margin-top: 62u; }
+  .featured-bottom { grid-template-columns: repeat(4, 342u); gap: 61u; margin-top: 32u; }
   .card { border: 1.5u solid rgba(150,148,215,0.55); border-radius: 38u; background: linear-gradient(180deg, rgba(34,34,58,0.9), rgba(24,24,44,0.9)); box-shadow: none; position: relative; }
   .card-thumb { aspect-ratio: 735 / 412; }
   .card-body { padding: 18u 28u 20u 24u; min-height: 128u; position: relative; }
@@ -459,4 +459,33 @@
 @media (min-width: 1024px) {
   /* 유튜브 해시태그처럼 긴 태그도 칩 안에서 말줄임 */
   .pitem .tag-chips span, .sample .tag-chips span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4u; }
+}
+
+@media (min-width: 1024px) {
+  /* 긴 유튜브 제목: 카드 안에서 말줄임 ("유튜브에서 재생"과 겹치지 않게) */
+  .card-body { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14u; }
+  .card-title, .card-client { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-title { padding: 10u 0; margin: -10u 0; } /* 글자 빛 번짐이 잘리지 않도록 여유 */
+}
+
+@media (min-width: 1024px) {
+  /* 메인: 대표작 아래 "더 많은 포트폴리오보기" 위치 시안 맞춤 */
+  .home > .section-title.container { margin-top: 170u; }
+  .home > .strip { margin-top: 133u; }
+}
+
+@media (min-width: 1024px) {
+  /* 카드 제목 줄 높이 시안 맞춤 (재생 글자 위치는 그대로) */
+  .card-title { margin-top: -23u; }
+  .pgrid .card-title { margin-top: -21u; }
+  /* 영상타입: 시안상 빛 번짐은 포트폴리오 카드에만 */
+  .card-kind { text-shadow: none; }
+  .pgrid .card-kind { text-shadow: 0 0 4u rgba(177,177,242,0.55); }
+  /* 태그 칩: 개수와 상관없이 6칸 기준 너비 */
+  .sample .tag-chips span { flex: 0 0 calc((100% - 5 * 12u) / 6); }
+  .pitem .tag-chips span { flex: 0 0 calc((100% - 5 * 5u) / 6); }
+}
+
+@media (min-width: 1024px) {
+  .card.small .card-title { margin-top: -15u; }
 }
