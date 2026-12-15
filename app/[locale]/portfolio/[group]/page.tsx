@@ -6,15 +6,10 @@ import Link from 'next/link';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
 import { getSiteSettings, getVideoMetas } from '@/lib/sanity';
-import { siteConfig } from '@/lib/site-config';
+import { siteConfig, SUBTYPES } from '@/lib/site-config';
 import { getLatestVideos, getVideosByIds, fallbackVideos, thumbUrl } from '@/lib/youtube';
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
-const SUBTYPES: Record<(typeof GROUPS)[number], string[]> = {
-  mvpv: ['SSR타입', 'S타입', 'A타입', 'B타입', 'C타입', '타입외'],
-  longform: ['방송화면', '라디오', '디스코드', '숏츠'],
-  etc: ['데뷔PV', '기타PV', '대기화면', '스팅어', '월페이퍼', '숏츠', '콘서트'],
-};
 const LABELS = {
   all: { ko: '전체', ja: 'すべて' },
   more: { ko: '더보기', ja: 'もっと見る' },
@@ -43,6 +38,7 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
   const items: PItem[] = metas.map((m) => {
     const y = yt[m.videoId];
     const title = locale === 'ja' ? y?.titleJa ?? y?.title ?? m.titleKo ?? m.videoId : m.titleKo ?? y?.title ?? m.videoId;
+    const tags = m.tags?.length ? m.tags : y?.tags ?? [];
     return {
       id: m.videoId,
       title,
@@ -50,7 +46,8 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
       client: m.clientName,
       completedAt: m.completedAt,
       subType: m.subType,
-      tags: m.tags?.length ? m.tags : y?.tags ?? [],
+      tags,
+      filterTags: g === 'longform' ? (m.editPoint ? [m.editPoint] : []) : tags, // 시안: 롱폼은 편집점 O/X로만 거른다
       thumb: thumbUrl(m.videoId),
     };
   });

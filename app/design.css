@@ -551,3 +551,53 @@
   .notice-card h2 + h3, .notice-card hr + h3 { margin-top: calc(46 * var(--u)); }
   .notice-card hr { margin-top: calc(78 * var(--u)); }
 }
+
+@media (min-width: 1024px) {
+  /* ---- 영상 카드 정보줄: 썸네일 아래선 기준 좌표 (시안 PDF 실측). 글자 길이·항목 유무와 무관하게 같은 자리 ---- */
+  .card-thumb::after { content: ''; position: absolute; inset: auto 0 0; height: calc(1.5 * var(--u)); background: var(--tx); opacity: 0.85; }
+  .card-title, .pgrid .card-title, .card.small .card-title { margin: 0; padding: calc(10 * var(--u)) 0; line-height: calc(50 * var(--u)); }
+  .card-client, .card-kind { position: absolute; grid-area: auto; align-self: auto; line-height: calc(24 * var(--u)); }
+
+  .card-body { padding: 0 calc(15 * var(--u)) 0 calc(31 * var(--u)); min-height: calc(128 * var(--u)); }
+  .card-title { font-size: calc(42 * var(--u)); margin-top: calc(-3 * var(--u)); }
+  .card-play { font-size: calc(21 * var(--u)); line-height: calc(26 * var(--u)); margin-top: calc(18 * var(--u)); }
+  .card-client { top: calc(61 * var(--u)); left: calc(72 * var(--u)); right: calc(200 * var(--u)); padding: 0; }
+  .card-kind { top: calc(86 * var(--u)); right: calc(34 * var(--u)); }
+
+  .pgrid .card-body { padding: 0 calc(10 * var(--u)) 0 calc(17 * var(--u)); min-height: calc(75 * var(--u)); }
+  .pgrid .card-title { margin-top: calc(-10 * var(--u)); line-height: calc(36 * var(--u)); }
+  .pgrid .card-title::before { margin-right: calc(5 * var(--u)); }
+  .pgrid .card-play { font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); margin-top: calc(10 * var(--u)); }
+  .pgrid .card-client { top: calc(34 * var(--u)); left: calc(40 * var(--u)); right: calc(90 * var(--u)); padding: 0; font-size: calc(11 * var(--u)); line-height: calc(16 * var(--u)); }
+  .pgrid .card-kind { top: calc(48 * var(--u)); right: calc(22 * var(--u)); font-size: calc(10 * var(--u)); line-height: calc(16 * var(--u)); }
+
+  .card.small .card-body { padding: 0 calc(8 * var(--u)) 0 calc(14 * var(--u)); min-height: calc(59 * var(--u)); }
+  .card.small .card-title { font-size: calc(34 * var(--u)); margin: calc(-4.5 * var(--u)) 0 calc(-10 * var(--u)); line-height: calc(42 * var(--u)); }
+  .card.small .card-play { line-height: calc(18 * var(--u)); margin-top: calc(4.5 * var(--u)); }
+
+  .sample .tag-chips { margin: calc(9 * var(--u)) 0 0 calc(5 * var(--u)); gap: calc(10 * var(--u)); }
+  .sample .tag-chips span { height: calc(40 * var(--u)); flex-basis: calc((100% - 5 * calc(10 * var(--u))) / 6); }
+  .pitem .tag-chips { margin: calc(5 * var(--u)) 0 0 calc(2 * var(--u)); }
+  .pgrid { row-gap: calc(22 * var(--u)); }
+}
+
+@media (min-width: 1024px) {
+  /* ---- 여백 보정 (시안 PDF 글자 좌표와 전수 비교) ---- */
+  .home > .section-title.container { margin-top: calc(175 * var(--u)); }
+  .request-detail .type:not(:last-of-type) { padding-bottom: calc(135 * var(--u)); }
+  .years.sites { margin-top: calc(145 * var(--u)); }
+  .pf-years { margin-top: calc(-4 * var(--u)); }
+  .notice-card:not(:has(h3)) p:has(strong) + .dim-line { margin-top: calc(-72 * var(--u)); padding-bottom: calc(31 * var(--u)); } /* 큰 강조 글자가 있는 줄 아래 */
+
+  /* 신청 폼 */
+  .container.apply-wrap:not(:has(.apply-done)) { padding-bottom: calc(90 * var(--u)); }
+  .apply-left { gap: calc(28.5 * var(--u)); }
+  .apply-right { gap: calc(25 * var(--u)); }
+  .choice small { margin-top: calc(4 * var(--u)); }
+  .choice-opts:has(.opt:nth-child(3)) .opt { padding: 0 calc(22 * var(--u)); }
+  .field.tall .row-label { padding-top: calc(19 * var(--u)); }
+  .field textarea { padding-top: calc(15 * var(--u)); }
+  .credit-list { padding-top: calc(14 * var(--u)); align-content: start; }
+  .credit-list label { height: calc(57 * var(--u)); }
+  .apply .years { padding-top: calc(135 * var(--u)); }
+}

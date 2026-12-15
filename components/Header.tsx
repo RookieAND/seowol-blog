@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Dict, Locale } from '@/lib/i18n';
 import LanguageMenu from './LanguageMenu';
+import { getSiteSettings } from '@/lib/sanity';
 import { siteConfig } from '@/lib/site-config';
 
 type Active = 'main' | 'request' | 'notice' | 'portfolio' | 'contact';
 
-export default function Header({ locale, dict, active = 'main' }: { locale: Locale; dict: Dict; active?: Active }) {
+export default async function Header({ locale, dict, active = 'main' }: { locale: Locale; dict: Dict; active?: Active }) {
+  const cms = await getSiteSettings();
   const p = (path: string) => `/${locale}${path}`;
   const cls = (k: Active) => `nav-item${active === k ? ' active' : ''}`;
   return (
@@ -35,9 +37,9 @@ export default function Header({ locale, dict, active = 'main' }: { locale: Loca
           <div className={cls('contact')}>
             <Link href={p('/contact')}>{dict.nav.contact}</Link>
             <div className="submenu">
-              <Link href={p('/contact')}>{dict.contactMenu.email}</Link>
-              <a href={siteConfig.kakaoUrl} target="_blank" rel="noopener noreferrer">{dict.contactMenu.kakao}</a>
-              <a href={siteConfig.discordUrl} target="_blank" rel="noopener noreferrer">{dict.contactMenu.discord}</a>
+              {cms?.email ? <a href={`mailto:${cms.email}`}>{dict.contactMenu.email}</a> : <Link href={p('/contact')}>{dict.contactMenu.email}</Link>}
+              <a href={cms?.kakaoUrl ?? siteConfig.kakaoUrl} target="_blank" rel="noopener noreferrer">{dict.contactMenu.kakao}</a>
+              <a href={cms?.discordUrl ?? siteConfig.discordUrl} target="_blank" rel="noopener noreferrer">{dict.contactMenu.discord}</a>
             </div>
           </div>
         </nav>

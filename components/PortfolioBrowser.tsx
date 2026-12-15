@@ -10,6 +10,7 @@ export type PItem = {
   completedAt?: string;
   subType?: string;
   tags: string[];
+  filterTags: string[];
   thumb: string;
 };
 
@@ -42,10 +43,10 @@ export default function PortfolioBrowser({
   const numericYears = years.map((y) => Number(y.key)).filter((n) => !Number.isNaN(n));
   const minYear = numericYears.length ? Math.min(...numericYears) : 0;
 
-  const tags = useMemo(() => Array.from(new Set(items.flatMap((i) => i.tags))), [items]);
+  const tags = useMemo(() => Array.from(new Set(items.flatMap((i) => i.filterTags))), [items]);
   const filtered = items.filter((i) => {
     if (sub && i.subType !== sub) return false;
-    if (tag && !i.tags.includes(tag)) return false;
+    if (tag && !i.filterTags.includes(tag)) return false;
     if (year) {
       const y = i.completedAt ? Number(i.completedAt.slice(0, 4)) : NaN;
       if (Number.isNaN(y)) return false;

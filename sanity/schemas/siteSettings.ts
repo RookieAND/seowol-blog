@@ -84,7 +84,7 @@ export const siteSettings = defineType({
     }),
     defineField({ name: 'kakaoUrl', title: '오픈카톡 링크', type: 'url' }),
     defineField({ name: 'discordUrl', title: '디스코드 서버 링크', type: 'url' }),
-    defineField({ name: 'email', title: '문의 이메일', type: 'string', description: '연락 방식에서 이메일을 뺄지 클라이언트 확인 중입니다.' }),
+    defineField({ name: 'email', title: '문의 이메일', type: 'string', description: '상단 Contact 메뉴의 "이메일"을 누르면 이 주소로 메일 쓰기가 열립니다. 비워 두면 연락 페이지로 이동합니다.' }),
   ],
   preview: { prepare: () => ({ title: '사이트 설정' }) },
 });

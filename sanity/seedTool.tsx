@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { definePlugin, useClient } from 'sanity';
 import { Box, Button, Card, Text } from '@sanity/ui';
 import { mockNotices, mockSections, mockTypes } from '@/lib/sanity';
-import { siteConfig } from '@/lib/site-config';
+import { siteConfig, SUBTYPES } from '@/lib/site-config';
 
 const key = (i: number) => `k${i}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -43,8 +43,15 @@ function buildDocs() {
       order: i + 1,
     });
   });
+  // 아래는 가격·날짜를 채워야 하므로 사이트에 보이지 않는 초안으로 만든다.
+  for (const [group, names] of Object.entries(SUBTYPES)) {
+    names.forEach((ko, i) => {
+      if (mockTypes.some((t) => t.group === group && t.name?.ko === ko)) return;
+      docs.push({ _id: `drafts.seed-commission-${group}-${i + 1}`, _type: 'commissionType', group, name: { ko }, order: i + 1 });
+    });
+  }
   mockNotices.forEach((n) => {
-    docs.push({ _id: `seed-notice-${n._id}`, _type: 'notice', category: n.category, title: n.title, body: n.body, publishedAt: n.publishedAt });
+    docs.push({ _id: `drafts.seed-notice-${n._id}`, _type: 'notice', category: n.category, title: n.title, body: n.body, publishedAt: n.publishedAt });
   });
   return docs;
 }
@@ -58,12 +65,19 @@ function SeedTool() {
     setState('running');
     try {
       const docs = buildDocs();
-      const existing = await client.fetch<string[]>('*[_id in $ids]._id', { ids: docs.map((d) => d._id as string) });
+      // 초안이든 게시본이든 한쪽이라도 있으면 건드리지 않는다.
+      const bare = (id: unknown) => String(id).replace(/^drafts\./, '');
+      const ids = docs.flatMap((d) => [bare(d._id), `drafts.${bare(d._id)}`]);
+      const existing = new Set((await client.fetch<string[]>('*[_id in $ids]._id', { ids }, { perspective: 'raw' })).map(bare));
+      // 직접 만든 의뢰 타입과 묶음·이름이 같으면 중복으로 만들지 않는다.
+      const typeKey = (group: unknown, name: unknown) => `${group}/${name}`;
+      const types = await client.fetch<{ group?: string; ko?: string }[]>('*[_type == "commissionType"]{group, "ko": name.ko}', {}, { perspective: 'raw' });
+      const taken = new Set(types.map((t) => typeKey(t.group, t.ko)));
+      const missing = docs.filter((d) => !existing.has(bare(d._id)) && !(d._type === 'commissionType' && taken.has(typeKey(d.group, (d.name as { ko?: string }).ko))));
       const tx = client.transaction();
-      docs.forEach((d) => tx.createIfNotExists(d as { _id: string; _type: string }));
-      await tx.commit();
-      const made = docs.length - existing.length;
-      setMsg(`새로 만든 문서 ${made}개, 이미 있어서 건드리지 않은 문서 ${existing.length}개. 1~2분 뒤 사이트에서 확인하세요.`);
+      missing.forEach((d) => tx.createIfNotExists(d as { _id: string; _type: string }));
+      if (missing.length) await tx.commit();
+      setMsg(`새로 만든 문서 ${missing.length}개, 이미 있어서 건드리지 않은 문서 ${docs.length - missing.length}개. 초안은 내용을 채운 뒤 게시해 주세요.`);
       setState('done');
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));
@@ -76,8 +90,9 @@ function SeedTool() {
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <Text size={3} weight="bold">시안 예시 내용 채우기</Text>
         <Text muted>
-          사이트 설정(재생목록·링크), 필독사항 안내문, 의뢰 타입 2개(SSR타입·S타입), 공지·이벤트 1건씩을 시안 내용으로 만듭니다.
-          이미 있는 문서는 덮어쓰지 않습니다. 만든 뒤 각 메뉴에서 실제 내용으로 고쳐 주세요.
+          바로 게시: 사이트 설정(재생목록·링크), 필독사항 안내 카드 6개, 의뢰 타입 2개(SSR타입·S타입).
+          초안으로 저장: 나머지 의뢰 타입(가격 입력 필요), 공지·이벤트 1건씩(날짜 입력 필요). 초안은 게시하기 전까지 사이트에 보이지 않습니다.
+          이미 있는 문서는 덮어쓰지 않습니다.
         </Text>
         <Button text={state === 'running' ? '채우는 중…' : '예시 내용 채우기'} tone="primary" disabled={state === 'running'} onClick={run} />
         {msg && (

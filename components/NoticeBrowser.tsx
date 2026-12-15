@@ -2,29 +2,11 @@
 
 import { useState, type ReactNode } from 'react';
 
-export type Section = { title: string; lines: string[] };
-export type Post = { id: string; category: 'notice' | 'event'; title: string; body: string; date: string };
+export type Section = { title: string; body: ReactNode; text: string }; // text: 검색용
+export type Post = { id: string; category: 'notice' | 'event'; title: string; body: ReactNode; text: string; date: string };
 type Tab = 'all' | 'required' | 'notice' | 'event';
 const CYCLE: Exclude<Tab, 'all'>[] = ['required', 'notice', 'event'];
 
-// 본문 서식: **강조**, 줄 맨 앞 "~ " 는 흐린 보조 문구, "---" 만 있는 줄은 구분선
-function renderLine(text: string): ReactNode {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
-  );
-}
-function Lines({ lines }: { lines: string[] }) {
-  return (
-    <>
-      {lines.map((line, j) =>
-        line.trim() === '---' ? <hr key={j} />
-        : line.startsWith('## ') ? <h3 key={j}>{line.slice(3)}</h3>
-        : line.startsWith('~ ') ? <p key={j} className="dim-line">{renderLine(line.slice(2))}</p>
-        : <p key={j}>{renderLine(line)}</p>,
-      )}
-    </>
-  );
-}
 const shortDate = (d: string) => (/^\d{4}-\d{2}-\d{2}/.test(d) ? `${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}` : d);
 
 export default function NoticeBrowser({
@@ -39,8 +21,8 @@ export default function NoticeBrowser({
 
   const query = q.trim().toLowerCase();
   const matches = (s: string) => s.toLowerCase().includes(query);
-  const visiblePosts = posts.map((p, i) => ({ p, i })).sort((a, b) => (b.p.date.localeCompare(a.p.date)) || (b.i - a.i)).map((x) => x.p).filter((p) => (tab === 'all' || p.category === tab) && (!query || matches(p.title) || matches(p.body)));
-  const visibleSections = sections.filter((s) => !query || matches(s.title) || s.lines.some(matches));
+  const visiblePosts = posts.map((p, i) => ({ p, i })).sort((a, b) => (b.p.date.localeCompare(a.p.date)) || (b.i - a.i)).map((x) => x.p).filter((p) => (tab === 'all' || p.category === tab) && (!query || matches(p.title) || matches(p.text)));
+  const visibleSections = sections.filter((s) => !query || matches(s.title) || matches(s.text));
   const showSections = tab === 'required';
   const showPosts = tab !== 'required';
 
@@ -66,13 +48,13 @@ export default function NoticeBrowser({
         {showSections && visibleSections.map((s, i) => (
           <section className="notice-card" key={`s${i}`}>
             <h2><span>{s.title}</span></h2>
-            <Lines lines={s.lines} />
+            {s.body}
           </section>
         ))}
         {showPosts && visiblePosts.map((p) => (
           <article className="notice-card post" key={p.id}>
             <h2><span>{p.title}</span><time>{shortDate(p.date)}</time></h2>
-            <Lines lines={p.body.split('\n').filter(Boolean)} />
+            {p.body}
           </article>
         ))}
         {((showSections && !visibleSections.length && !showPosts) || (showPosts && !visiblePosts.length && (!showSections || !visibleSections.length))) && (

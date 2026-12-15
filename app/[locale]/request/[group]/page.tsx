@@ -4,8 +4,8 @@ import PortfolioTeaser from '@/components/PortfolioTeaser';
 import VideoCard from '@/components/VideoCard';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
-import { getCommissionTypes, getSiteSettings, getVideoMetas, pick } from '@/lib/sanity';
-import { siteConfig } from '@/lib/site-config';
+import { getCommissionTypes, getSiteSettings, getVideoMetas, pick, type CommissionType, type VideoMeta } from '@/lib/sanity';
+import { siteConfig, youtubeId } from '@/lib/site-config';
 import { getLatestVideos, getVideosByIds, fallbackVideos, thumbUrl } from '@/lib/youtube';
 
 const GROUPS = ['mvpv', 'longform', 'etc'] as const;
@@ -25,8 +25,13 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
   const videos = (await getLatestVideos(latestId, 20)) ?? fallbackVideos;
   const yearButtons = cms?.yearButtons?.length ? cms.yearButtons : siteConfig.yearButtons;
   // 예시 영상 제목·해시태그는 유튜브에서 (CMS 제목·태그가 있으면 그쪽 우선)
-  const typeNames = new Set(types.map((ty) => ty.name?.ko));
-  const sampleIds = metas.filter((m) => typeNames.has(m.subType)).map((m) => m.videoId);
+  // 관리 화면에 넣은 예시 영상 주소 우선, 없으면 세부 분류가 같은 최근 영상
+  const samplesOf = (ty: CommissionType): VideoMeta[] => {
+    const ids = (ty.embedUrls ?? []).map(youtubeId).filter((id) => id != null);
+    const list = ids.length ? ids.map((id) => metas.find((m) => m.videoId === id) ?? { videoId: id }) : metas.filter((m) => m.subType === ty.name?.ko);
+    return list.slice(0, 2);
+  };
+  const sampleIds = [...new Set(types.flatMap(samplesOf).map((m) => m.videoId))];
   const yt = await getVideosByIds(sampleIds);
 
   return (
@@ -36,12 +41,13 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
         <PortfolioTeaser locale={locale} dict={d} videos={videos} yearButtons={yearButtons} />
         {types.length === 0 && <p className="empty">{t(T.request.empty, locale)}</p>}
         {types.map((ty) => {
-          const samples = metas.filter((m) => m.subType === ty.name?.ko).slice(0, 2);
+          const samples = samplesOf(ty);
+          const price = (locale === 'ja' && ty.priceTextJa) || ty.priceText;
           return (
             <section className="type" key={ty._id}>
               <div className="section-title container"><h2 className="big">{pick(ty.name, locale)}</h2></div>
               <p className="type-meta container">
-                {ty.priceText && <span>{ty.priceText}</span>}
+                {price && <span>{price}</span>}
                 {ty.perPersonFee != null && <span>{t(T.request.perPerson, locale)} {nf.format(ty.perPersonFee)}{won}</span>}
                 {ty.baseDays != null && <span>{ty.baseDays}{t(T.request.days, locale)}</span>}
               </p>
@@ -65,7 +71,7 @@ export default async function RequestGroupPage({ params }: { params: Promise<{ l
                         video={{ id: m.videoId, title: m.titleKo ?? yt[m.videoId]?.title ?? m.videoId, thumbnail: thumbUrl(m.videoId), publishedAt: m.completedAt ?? '' }}
                         playLabel={d.watchOnYoutube}
                         client={m.clientName}
-                        kind={m.subType}
+                        kind={m.subType ?? pick(ty.name, locale)}
                       />
                       {(() => {
                         const tags = m.tags?.length ? m.tags : yt[m.videoId]?.tags ?? [];

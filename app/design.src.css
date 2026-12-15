@@ -550,3 +550,53 @@
   .notice-card h2 + h3, .notice-card hr + h3 { margin-top: 46u; }
   .notice-card hr { margin-top: 78u; }
 }
+
+@media (min-width: 1024px) {
+  /* ---- 영상 카드 정보줄: 썸네일 아래선 기준 좌표 (시안 PDF 실측). 글자 길이·항목 유무와 무관하게 같은 자리 ---- */
+  .card-thumb::after { content: ''; position: absolute; inset: auto 0 0; height: 1.5u; background: var(--tx); opacity: 0.85; }
+  .card-title, .pgrid .card-title, .card.small .card-title { margin: 0; padding: 10u 0; line-height: 50u; }
+  .card-client, .card-kind { position: absolute; grid-area: auto; align-self: auto; line-height: 24u; }
+
+  .card-body { padding: 0 15u 0 31u; min-height: 128u; }
+  .card-title { font-size: 42u; margin-top: -3u; }
+  .card-play { font-size: 21u; line-height: 26u; margin-top: 18u; }
+  .card-client { top: 61u; left: 72u; right: 200u; padding: 0; }
+  .card-kind { top: 86u; right: 34u; }
+
+  .pgrid .card-body { padding: 0 10u 0 17u; min-height: 75u; }
+  .pgrid .card-title { margin-top: -10u; line-height: 36u; }
+  .pgrid .card-title::before { margin-right: 5u; }
+  .pgrid .card-play { font-size: 12u; line-height: 16u; margin-top: 10u; }
+  .pgrid .card-client { top: 34u; left: 40u; right: 90u; padding: 0; font-size: 11u; line-height: 16u; }
+  .pgrid .card-kind { top: 48u; right: 22u; font-size: 10u; line-height: 16u; }
+
+  .card.small .card-body { padding: 0 8u 0 14u; min-height: 59u; }
+  .card.small .card-title { font-size: 34u; margin: -4.5u 0 -10u; line-height: 42u; }
+  .card.small .card-play { line-height: 18u; margin-top: 4.5u; }
+
+  .sample .tag-chips { margin: 9u 0 0 5u; gap: 10u; }
+  .sample .tag-chips span { height: 40u; flex-basis: calc((100% - 5 * 10u) / 6); }
+  .pitem .tag-chips { margin: 5u 0 0 2u; }
+  .pgrid { row-gap: 22u; }
+}
+
+@media (min-width: 1024px) {
+  /* ---- 여백 보정 (시안 PDF 글자 좌표와 전수 비교) ---- */
+  .home > .section-title.container { margin-top: 175u; }
+  .request-detail .type:not(:last-of-type) { padding-bottom: 135u; }
+  .years.sites { margin-top: 145u; }
+  .pf-years { margin-top: -4u; }
+  .notice-card:not(:has(h3)) p:has(strong) + .dim-line { margin-top: -72u; padding-bottom: 31u; } /* 큰 강조 글자가 있는 줄 아래 */
+
+  /* 신청 폼 */
+  .container.apply-wrap:not(:has(.apply-done)) { padding-bottom: 90u; }
+  .apply-left { gap: 28.5u; }
+  .apply-right { gap: 25u; }
+  .choice small { margin-top: 4u; }
+  .choice-opts:has(.opt:nth-child(3)) .opt { padding: 0 22u; }
+  .field.tall .row-label { padding-top: 19u; }
+  .field textarea { padding-top: 15u; }
+  .credit-list { padding-top: 14u; align-content: start; }
+  .credit-list label { height: 57u; }
+  .apply .years { padding-top: 135u; }
+}

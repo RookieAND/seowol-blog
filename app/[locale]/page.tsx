@@ -59,7 +59,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
     featured = cms.featured.map((f) => {
       const y = info[f.videoId];
       const title = locale === 'ja' ? y?.titleJa ?? y?.title ?? f.titleKo : f.titleKo ?? y?.title;
-      return { id: f.videoId, title: title ?? f.videoId, thumbnail: thumbUrl(f.videoId), publishedAt: '', client: f.clientName, kind: f.subType };
+      return { id: f.videoId, title: title ?? f.videoId, thumbnail: thumbUrl(f.videoId), publishedAt: '', client: f.clientName, kind: [f.subType, f.note].filter(Boolean).join(' / ') };
     });
   }
 

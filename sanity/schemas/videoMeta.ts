@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { SUBTYPES, type Group } from '../../lib/site-config';
 
 // 유튜브 영상 ID 기준으로 "덮어쓸 정보"만 등록한다.
 // 등록하지 않은 영상은 유튜브 제목/설명이 그대로 사용된다.
@@ -17,7 +18,7 @@ export const videoMeta = defineType({
     defineField({ name: 'titleKo', title: '제목 (한국어 덮어쓰기)', type: 'string', description: '비워 두면 유튜브 제목을 사용합니다. 일본어 페이지는 항상 유튜브 일본어 제목을 사용합니다.' }),
     defineField({ name: 'descriptionKo', title: '제목 아래 설명 (한국어)', type: 'text', rows: 3 }),
     defineField({ name: 'clientName', title: '클라이언트 이름', type: 'string' }),
-    defineField({ name: 'completedAt', title: '제작 완료일', type: 'date', description: '업로드일과 다를 수 있어 직접 입력합니다.' }),
+    defineField({ name: 'completedAt', title: '제작 완료일', type: 'date', description: '포트폴리오 연도 버튼(~2025, 2026 등)의 기준입니다. 업로드일과 다를 수 있어 직접 입력합니다.', validation: (r) => r.required() }),
     defineField({
       name: 'category',
       title: '영상 타입',
@@ -28,10 +29,33 @@ export const videoMeta = defineType({
           { title: '롱폼', value: 'longform' },
           { title: '기타', value: 'etc' },
         ],
+        layout: 'radio',
       },
+      validation: (r) => r.required(),
     }),
-    defineField({ name: 'subType', title: '세부 분류', type: 'string', description: '예: SSR타입, S타입, 데뷔PV, 방송화면, 숏츠 등' }),
-    defineField({ name: 'tags', title: '태그', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' }, validation: (r) => r.max(6) }),
+    defineField({
+      name: 'subType',
+      title: '세부 분류',
+      type: 'string',
+      description: '포트폴리오 화면의 분류 버튼과 같습니다. MV & PV: SSR~C타입·타입외 / 롱폼: 방송화면·라디오·디스코드·숏츠 / 기타: 데뷔PV~콘서트',
+      options: { list: [...new Set(Object.values(SUBTYPES).flat())] },
+      validation: (r) =>
+        r.required().custom((v, ctx) => {
+          const category = (ctx.document as { category?: Group } | undefined)?.category;
+          if (!v || !category || SUBTYPES[category].includes(v)) return true;
+          return `선택한 영상 타입에서는 ${SUBTYPES[category].join(', ')} 중 하나를 골라 주세요`;
+        }),
+    }),
+    defineField({
+      name: 'editPoint',
+      title: '편집점',
+      type: 'string',
+      description: '롱폼 포트폴리오의 "편집점 O / 편집점 X" 버튼에 쓰입니다.',
+      options: { list: ['편집점 O', '편집점 X'], layout: 'radio' },
+      hidden: ({ document }) => document?.category !== 'longform',
+    }),
+    defineField({ name: 'note', title: '특이사항', type: 'string', description: '메인 대표작 큰 카드에 "영상타입 / 특이사항"으로 표시됩니다.' }),
+    defineField({ name: 'tags', title: '태그', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' }, description: '카드 아래에 최대 6개 표시됩니다. 비워 두면 유튜브 제목의 해시태그를 사용합니다.', validation: (r) => r.max(6) }),
   ],
   preview: { select: { title: 'titleKo', subtitle: 'videoId' }, prepare: ({ title, subtitle }) => ({ title: title || subtitle, subtitle }) },
 });

@@ -26,6 +26,18 @@ export const siteConfig = {
   ],
 } as const;
 
+// 포트폴리오 세부 분류 버튼. 관리 화면의 "세부 분류" 선택지와 같은 목록을 쓴다.
+export const SUBTYPES = {
+  mvpv: ['SSR타입', 'S타입', 'A타입', 'B타입', 'C타입', '타입외'],
+  longform: ['방송화면', '라디오', '디스코드', '숏츠'],
+  etc: ['데뷔PV', '기타PV', '대기화면', '스팅어', '월페이퍼', '숏츠', '콘서트'],
+};
+export type Group = keyof typeof SUBTYPES;
+
+/** 유튜브 주소(watch·youtu.be·shorts·live·embed)에서 11자리 영상 ID */
+export const youtubeId = (url: string) =>
+  url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/)?.[1];
+
 export function careerDuration(start: string, now = new Date()) {
   const s = new Date(start);
   let months = (now.getFullYear() - s.getFullYear()) * 12 + (now.getMonth() - s.getMonth());
