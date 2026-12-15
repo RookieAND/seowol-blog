@@ -21,6 +21,7 @@ export default defineConfig({
     structureTool({
       structure: (S) =>
         S.list()
+          .id('root') // 한글 제목에서는 id가 자동으로 만들어지지 않아 직접 지정
           .title('관리')
           .items([
             S.listItem().title('사이트 설정').id('siteSettings').child(S.document().schemaType('siteSettings').documentId('siteSettings')),
