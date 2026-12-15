@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Dict, Locale } from '@/lib/i18n';
 import LanguageMenu from './LanguageMenu';
+import { siteConfig } from '@/lib/site-config';
 
 type Active = 'main' | 'request' | 'notice' | 'portfolio' | 'contact';
 
@@ -21,9 +22,9 @@ export default function Header({ locale, dict, active = 'main' }: { locale: Loca
           <div className={cls('request')}>
             <Link href={p('/request')}>{dict.nav.request}</Link>
             <div className="submenu">
-              <Link href={p('/request?type=mvpv')}>{dict.requestMenu.mvpv}</Link>
-              <Link href={p('/request?type=longform')}>{dict.requestMenu.longform}</Link>
-              <Link href={p('/request?type=etc')}>{dict.requestMenu.etc}</Link>
+              <Link href={p('/request/mvpv')}>{dict.requestMenu.mvpv}</Link>
+              <Link href={p('/request/longform')}>{dict.requestMenu.longform}</Link>
+              <Link href={p('/request/etc')}>{dict.requestMenu.etc}</Link>
             </div>
           </div>
           <span className="nav-sep">/</span>
@@ -34,9 +35,9 @@ export default function Header({ locale, dict, active = 'main' }: { locale: Loca
           <div className={cls('contact')}>
             <Link href={p('/contact')}>{dict.nav.contact}</Link>
             <div className="submenu">
-              <Link href={p('/contact?via=email')}>{dict.contactMenu.email}</Link>
-              <Link href={p('/contact?via=kakao')}>{dict.contactMenu.kakao}</Link>
-              <Link href={p('/contact?via=discord')}>{dict.contactMenu.discord}</Link>
+              <Link href={p('/contact')}>{dict.contactMenu.email}</Link>
+              <a href={siteConfig.kakaoUrl} target="_blank" rel="noopener noreferrer">{dict.contactMenu.kakao}</a>
+              <a href={siteConfig.discordUrl} target="_blank" rel="noopener noreferrer">{dict.contactMenu.discord}</a>
             </div>
           </div>
         </nav>

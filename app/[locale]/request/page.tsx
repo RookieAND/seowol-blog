@@ -4,19 +4,14 @@ import Header from '@/components/Header';
 import { dictionaries, isLocale } from '@/lib/i18n';
 import { T, t } from '@/lib/page-text';
 import { getSiteSettings } from '@/lib/sanity';
-
-const defaultSites = [
-  { name: '크몽', url: '#' },
-  { name: '아트머그', url: '#' },
-  { name: '크레페', url: '#' },
-];
+import { siteConfig } from '@/lib/site-config';
 
 export default async function RequestPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const d = dictionaries[locale];
   const cms = await getSiteSettings();
-  const sites = cms?.otherSites?.length ? cms.otherSites : defaultSites;
+  const sites = cms?.otherSites?.length ? cms.otherSites : siteConfig.otherSites;
   const groups = ['mvpv', 'longform', 'etc'] as const;
 
   return (

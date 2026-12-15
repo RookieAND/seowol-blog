@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export type PItem = {
   id: string;
@@ -32,6 +32,12 @@ export default function PortfolioBrowser({
   );
   const [tag, setTag] = useState<string | null>(null);
   const [count, setCount] = useState(PAGE);
+
+  // ?year=2026 처럼 연도 버튼으로 들어오면 해당 연도 선택
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('year');
+    if (q && years.some((y) => y.key === q)) setYear(q);
+  }, [years]);
 
   const numericYears = years.map((y) => Number(y.key)).filter((n) => !Number.isNaN(n));
   const minYear = numericYears.length ? Math.min(...numericYears) : 0;

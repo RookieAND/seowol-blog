@@ -24,7 +24,7 @@ export default function PortfolioTeaser({
         {yearButtons.map((y) => (
           <Link
             key={y.key}
-            href={`/${locale}/portfolio?year=${y.key}`}
+            href={`/${locale}/portfolio/mvpv?year=${y.key}`}
             className={`year-btn${y.key === String(siteConfig.currentYear) ? ' active' : ''}`}
           >
             {y.label}

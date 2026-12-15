@@ -10,6 +10,14 @@ export const siteConfig = {
     { key: '2027', label: '2027', href: '/portfolio?year=2027' },
   ],
   currentYear: 2026,
+  // 외부 링크 (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
+  kakaoUrl: 'https://open.kakao.com/o/sVvsJ6uc',
+  discordUrl: 'https://discord.gg/2ZZCSwhedv',
+  otherSites: [
+    { name: '크몽', url: 'https://kmong.com/gig/450696' },
+    { name: '아트머그', url: 'https://artmug.kr/index.php?channel=view&uid=16115' },
+    { name: '크레페', url: 'https://crepe.cm/ko/@seowol_0416/4k2705t1' },
+  ],
 } as const;
 
 export function careerDuration(start: string, now = new Date()) {
