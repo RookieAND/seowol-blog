@@ -16,9 +16,9 @@ function buildDocs() {
       _id: 'siteSettings',
       _type: 'siteSettings',
       careerStart: siteConfig.careerStart,
-      totalCount: 800,
       latestPlaylistId: siteConfig.latestPlaylistId,
       thisYearPlaylistId: siteConfig.thisYearPlaylistId,
+      allPlaylistIds: [...siteConfig.allPlaylistIds],
       yearButtons: siteConfig.yearButtons.map((y, i) => ({ _key: key(i), key: y.key, label: y.label })),
       otherSites: siteConfig.otherSites.map((s, i) => ({ _key: key(i), name: s.name, url: s.url })),
       kakaoUrl: siteConfig.kakaoUrl,
@@ -76,7 +76,7 @@ function SeedTool() {
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <Text size={3} weight="bold">시안 예시 내용 채우기</Text>
         <Text muted>
-          사이트 설정, 필독사항 안내문, 의뢰 타입 2개(SSR타입·S타입), 공지·이벤트 1건씩을 시안 내용으로 만듭니다.
+          사이트 설정(재생목록·링크), 필독사항 안내문, 의뢰 타입 2개(SSR타입·S타입), 공지·이벤트 1건씩을 시안 내용으로 만듭니다.
           이미 있는 문서는 덮어쓰지 않습니다. 만든 뒤 각 메뉴에서 실제 내용으로 고쳐 주세요.
         </Text>
         <Button text={state === 'running' ? '채우는 중…' : '예시 내용 채우기'} tone="primary" disabled={state === 'running'} onClick={run} />

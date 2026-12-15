@@ -14,6 +14,8 @@ export const siteConfig = {
   latestPlaylistId: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT', // 2026년 작업물
   // "올해 작업한 영상" 자동 집계용 재생목록 (CMS에 숫자를 직접 넣으면 그 숫자가 우선)
   thisYearPlaylistId: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT',
+  // "지금까지 작업한 영상" 자동 집계용 재생목록들 (2019~2025 + 2026, 영상 수 합산)
+  allPlaylistIds: ['PL7B0qVNsf59w95kRAojyzzKBGAiOYVlV8', 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT'],
   // 외부 링크 (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
   kakaoUrl: 'https://open.kakao.com/o/sVvsJ6uc',
   discordUrl: 'https://discord.gg/2ZZCSwhedv',
