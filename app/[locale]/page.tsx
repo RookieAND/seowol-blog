@@ -15,6 +15,7 @@ import {
   getPlaylistCount,
   mockCounts,
   fallbackVideos,
+  type Video,
 } from '@/lib/youtube';
 
 const list = (v?: string) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : []);
@@ -51,14 +52,14 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
   const nf = new Intl.NumberFormat(locale);
   const p = (path: string) => `/${locale}${path}`;
   // 대표작: CMS에서 고른 영상이 있으면 그것을, 없으면 최신 영상 앞 6개를 사용
-  let featured = videos.slice(0, 6);
+  let featured: (Video & { client?: string; kind?: string })[] = videos.slice(0, 6);
   if (cms?.featured?.length) {
     const ids = cms.featured.map((f) => f.videoId);
     const info = await getVideosByIds(ids);
     featured = cms.featured.map((f) => {
       const y = info[f.videoId];
       const title = locale === 'ja' ? y?.titleJa ?? y?.title ?? f.titleKo : f.titleKo ?? y?.title;
-      return { id: f.videoId, title: title ?? f.videoId, thumbnail: thumbUrl(f.videoId), publishedAt: '' };
+      return { id: f.videoId, title: title ?? f.videoId, thumbnail: thumbUrl(f.videoId), publishedAt: '', client: f.clientName, kind: f.subType };
     });
   }
 
@@ -106,7 +107,7 @@ export default async function MainPage({ params }: { params: Promise<{ locale: s
       <section className="container featured">
         <div className="featured-top">
           {featured.slice(0, 2).map((v) => (
-            <VideoCard key={v.id} video={v} playLabel={d.watchOnYoutube} />
+            <VideoCard key={v.id} video={v} playLabel={d.watchOnYoutube} client={v.client} kind={v.kind} />
           ))}
         </div>
         <div className="featured-bottom">

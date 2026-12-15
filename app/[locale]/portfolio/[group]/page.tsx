@@ -58,7 +58,7 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
   return (
     <>
       <Header locale={locale} dict={d} active="portfolio" />
-      <main className="pf">
+      <main className={`pf pf-${g}`}>
         <PortfolioTeaser locale={locale} dict={d} videos={latest} yearButtons={years} noYears />
         <PortfolioBrowser
           items={items}

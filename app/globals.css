@@ -129,12 +129,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- Notice ---------- */
 .notice-head { display: flex; align-items: center; justify-content: space-between; padding: 90px 0 50px; gap: 20px; flex-wrap: wrap; }
 .notice-head h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; }
-.search { background: var(--bg); border: 1px solid rgba(170,170,255,0.6); box-shadow: var(--glow); color: #fff; padding: 10px 14px; min-width: 240px; }
+.search { font-family: inherit; background: var(--bg); border: 1px solid rgba(170,170,255,0.6); box-shadow: var(--glow); color: #fff; padding: 10px 14px; min-width: 240px; }
 .notice-cards { display: grid; gap: 36px; padding-bottom: 120px; }
 .notice-card { border: 1px solid rgba(170,170,255,0.55); border-radius: 22px; padding: 36px 28px 40px; text-align: center; background: linear-gradient(180deg, rgba(20,20,42,0.85), rgba(60,60,94,0.6)); box-shadow: var(--glow); }
 .notice-card h2 { font-size: 2rem; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.35); }
 .notice-card h3 { font-size: 1.1rem; margin: 22px 0 8px; }
 .notice-card p { margin: 10px 0; font-size: 1.05rem; }
+.notice-card hr { border: 0; height: 1px; margin: 24px 0; background: #b1b1f2; }
 
 @media (max-width: 760px) { .groups { grid-template-columns: 1fr; } .group { border-left: 0; border-top: 1px solid rgba(255,255,255,0.25); } .stats.rush { grid-template-columns: 1fr; } }
 

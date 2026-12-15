@@ -17,7 +17,7 @@ export const requiredNotice = defineType({
           type: 'object',
           fields: [
             defineField({ name: 'title', title: '카드 제목', type: 'localizedString', description: '예: 환불규정' }),
-            defineField({ name: 'body', title: '내용', type: 'localizedText', description: '한 줄이 한 문단으로 표시됩니다. 줄 앞에 "## "를 붙이면 소제목이 됩니다.' }),
+            defineField({ name: 'body', title: '내용', type: 'localizedText', description: '한 줄이 한 문단으로 표시됩니다. 줄 앞에 "## "를 붙이면 소제목, "---"만 적은 줄은 구분선이 됩니다.' }),
           ],
           preview: { select: { title: 'title.ko' } },
         },

@@ -11,7 +11,7 @@ export type SiteSettings = {
   allPlaylistIds?: string[];
   latestPlaylistId?: string;
   yearButtons?: { key: string; label: string }[];
-  featured?: { videoId: string; titleKo?: string }[];
+  featured?: { videoId: string; titleKo?: string; clientName?: string; subType?: string }[];
   otherSites?: { name: string; url: string }[];
   kakaoUrl?: string;
   discordUrl?: string;
@@ -24,7 +24,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     return await client.fetch<SiteSettings>(
       `*[_type == "siteSettings"][0]{
         careerStart, thisYearCount, totalCount, thisYearPlaylistId, allPlaylistIds, latestPlaylistId, yearButtons, otherSites, kakaoUrl, discordUrl,
-        "featured": featured[]->{videoId, titleKo}
+        "featured": featured[]->{videoId, titleKo, clientName, subType}
       }`,
       {},
       { next: { revalidate: 3600, tags: ['sanity'] } },

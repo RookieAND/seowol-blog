@@ -7,7 +7,7 @@ export type Post = { id: string; category: 'notice' | 'event'; title: string; bo
 type Tab = 'all' | 'required' | 'notice' | 'event';
 const CYCLE: Exclude<Tab, 'all'>[] = ['required', 'notice', 'event'];
 
-// 본문 서식: **강조**, 줄 맨 앞 "~ " 는 흐린 보조 문구
+// 본문 서식: **강조**, 줄 맨 앞 "~ " 는 흐린 보조 문구, "---" 만 있는 줄은 구분선
 function renderLine(text: string): ReactNode {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
@@ -17,7 +17,8 @@ function Lines({ lines }: { lines: string[] }) {
   return (
     <>
       {lines.map((line, j) =>
-        line.startsWith('## ') ? <h3 key={j}>{line.slice(3)}</h3>
+        line.trim() === '---' ? <hr key={j} />
+        : line.startsWith('## ') ? <h3 key={j}>{line.slice(3)}</h3>
         : line.startsWith('~ ') ? <p key={j} className="dim-line">{renderLine(line.slice(2))}</p>
         : <p key={j}>{renderLine(line)}</p>,
       )}
@@ -64,13 +65,13 @@ export default function NoticeBrowser({
       <div className={`notice-cards tab-${tab}`}>
         {showSections && visibleSections.map((s, i) => (
           <section className="notice-card" key={`s${i}`}>
-            <h2>{s.title}</h2>
+            <h2><span>{s.title}</span></h2>
             <Lines lines={s.lines} />
           </section>
         ))}
         {showPosts && visiblePosts.map((p) => (
           <article className="notice-card post" key={p.id}>
-            <h2>{p.title}<time>{shortDate(p.date)}</time></h2>
+            <h2><span>{p.title}</span><time>{shortDate(p.date)}</time></h2>
             <Lines lines={p.body.split('\n').filter(Boolean)} />
           </article>
         ))}
