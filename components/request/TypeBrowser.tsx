@@ -84,7 +84,7 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
               <div className="mt-10 grid gap-3.5 sm:grid-cols-3">
                 {rush.map((r, i) => (
                   <div key={i} className={`flex flex-col gap-3 rounded-2xl border px-6 py-5.5 ${i ? 'border-white/8 bg-white/3' : 'border-tint/40 bg-tint/12'}`}>
-                    <span className="flex items-center gap-2 text-[15px] font-extrabold"><Icon name="clock" size={15} className="text-mvpv" />{r.label}</span>
+                    <span className="text-[15px] font-extrabold">{r.label}</span>
                     <span className="mt-auto text-2xl font-black tabular-nums">+{won(r.fee.n)}{r.fee.unit}</span>
                   </div>
                 ))}
