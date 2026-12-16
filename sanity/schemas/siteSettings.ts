@@ -37,11 +37,11 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'featured',
-      title: '메인 대표작 (2개)',
+      title: '메인 대표작 (6개)',
       type: 'array',
-      description: '메인 화면 "02 포트폴리오" 맨 위에 크게 나오는 영상입니다. "영상 정보"에 등록한 영상을 제목으로 검색해 고르고, 끌어서 순서를 바꿀 수 있습니다. 1개만 고르면 나머지 칸은, 비워 두면 두 칸 모두 최신 영상으로 채워집니다.',
+      description: '메인 화면 "02 포트폴리오" 맨 위에 나오는 영상입니다. 앞의 2개는 윗줄에 크게, 나머지 4개는 아랫줄에 작게 나옵니다. "영상 정보"에 등록한 영상을 제목으로 검색해 고르고, 끌어서 순서를 바꿀 수 있습니다. 6개보다 적게 고르면 남는 칸은 최신 영상으로 채워집니다.',
       of: [{ type: 'reference', to: [{ type: 'videoMeta' }] }],
-      validation: (r) => r.max(2).unique(),
+      validation: (r) => r.max(6).unique(),
     }),
     defineField({
       name: 'otherSites',

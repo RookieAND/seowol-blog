@@ -33,10 +33,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const career = careerDuration(site.careerStart);
   const since = site.careerStart.slice(0, 4);
   const latestWorks = latest.map((v): Work => ({ id: v.id, title: v.title, thumb: v.thumbnail, tags: v.tags ?? [], date: v.publishedAt || undefined, years: [] }));
-  // 관리 화면에서 고른 대표작 2개는 크게(빈 칸은 최신 영상), 나머지는 아래 "최근 작업"에
+  // 관리 화면에서 고른 대표작 6개(빈 칸은 최신 영상)는 위에 크게 2개·아래 4개, 나머지는 아래 "최근 작업"에
   const pool = works.length ? works : latestWorks;
   const picked = site.featured.flatMap((id) => pool.find((w) => w.id === id) ?? []);
-  const featured = [...new Set([...picked, ...pool])].slice(0, 2);
+  const featured = [...new Set([...picked, ...pool])].slice(0, 6);
   const rest = pool.filter((w) => !featured.includes(w));
   const recent = new Set([rest.slice(0, 6), ...GROUPS.map((g) => rest.filter((w) => w.group === g).slice(0, 6))].flat());
 
@@ -157,7 +157,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <SectionTitle no="02" label="PORTFOLIO" title={t('포트폴리오', 'ポートフォリオ')} />
           {featured.length > 0 && (
-            <div className="mb-14 grid gap-5 md:grid-cols-2 lg:mb-18">{featured.map((w) => <WorkCard key={w.id} work={w} locale={locale} size="lg" />)}</div>
+            <div className="mb-14 grid gap-5 sm:grid-cols-2 lg:mb-18 lg:grid-cols-4">
+              {featured.map((w, i) => <div key={w.id} className={`grid min-w-0 ${i < 2 ? 'sm:max-md:col-span-2 lg:col-span-2' : ''}`}><WorkCard work={w} locale={locale} size={i < 2 ? 'lg' : 'sm'} /></div>)}
+            </div>
           )}
           <HomeWorks works={[...recent]} counts={countBy(works)} locale={locale} />
           <Link href={p('/portfolio')} className="reveal group mt-12 flex items-center justify-between gap-6 rounded-[22px] border border-white/8 bg-card p-6 transition-colors hover:border-tint/60 sm:px-10 sm:py-8 lg:mt-16">
