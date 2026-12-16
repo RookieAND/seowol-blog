@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import NoticeSummary from '@/components/notice/NoticeSummary';
 import TypeBrowser, { type TypeView } from '@/components/request/TypeBrowser';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { band, btnLine, btnPri, Dot, Empty } from '@/components/ui/ui';
+import { band, btnFill, btnLine, Dot, Empty } from '@/components/ui/ui';
 import { money, parsePrice } from '@/lib/format';
 import { groupLabel, isLocale, tx } from '@/lib/i18n';
 import { type CommissionType, getCommissionTypes, getVideoMetas, pick } from '@/lib/sanity';
@@ -100,11 +100,11 @@ export default async function RequestPage({ params }: { params: Params }) {
       <NoticeSummary locale={locale} />
 
       <section className="wrap pt-18 pb-20 lg:pb-28">
-        <div className={`reveal ${band}`}>
-          <span><b className="block text-xl font-extrabold">{t('어떤 타입이 맞을지 모르겠다면', 'どのタイプが合うか迷ったら')}</b><span className="mt-1.5 block text-[15px] text-mute">{t('원하는 분위기나 참고 영상을 보내주시면 맞는 타입과 견적을 안내드려요.', 'ご希望の雰囲気や参考映像をお送りいただければ、合うタイプとお見積りをご案内します。')}</span></span>
+        <div className={`reveal ${band} border-pri/35 bg-[#15141e] bg-[linear-gradient(90deg,rgb(14_14_22/.72),rgb(14_14_22/.25)_55%,transparent),url(/images/stars.webp)] bg-cover bg-center sm:p-9`}>
+          <span><b className="block text-[22px] font-extrabold">{t('어떤 타입이 맞을지 모르겠다면', 'どのタイプが合うか迷ったら')}</b><span className="mt-1.5 block text-[15px] text-mute">{t('원하는 분위기나 참고 영상을 보내주시면 맞는 타입과 견적을 안내드려요.', 'ご希望の雰囲気や参考映像をお送りいただければ、合うタイプとお見積りをご案内します。')}</span></span>
           <span className="flex shrink-0 flex-wrap gap-2.5">
-            <Link href={`${apply}?type=${g}`} className={btnPri}>{t('신청서 작성하기', '申込書を作成する')}</Link>
-            <a href={site.kakaoUrl} target="_blank" rel="noopener noreferrer" className={btnLine}>{t('오픈카톡 문의', 'オープンカカオで相談')}</a>
+            <Link href={`${apply}?type=${g}`} className={btnFill}>{t('신청서 작성하기', '申込書を作成する')}</Link>
+            <a href={site.kakaoUrl} target="_blank" rel="noopener noreferrer" className={`${btnLine} bg-[#0e0e16]/45`}>{t('오픈카톡 문의', 'オープンカカオで相談')}</a>
           </span>
         </div>
       </section>

@@ -8,7 +8,7 @@
 | 주소 | 위에서부터의 구성 | 데이터 |
 |---|---|---|
 | `/` | 첫 화면(SEOWOL + 별) → 흐르는 최근 작업 → 작업 현황 숫자 → 01 영상 종류 카드 3장 → 02 포트폴리오(최신 2개 크게, `HomeWorks`, 전체 보기) → 문의 → 다른 사이트 | `getSite` `getCounts` `getLatest` `getWorks` `getCommissionTypes` |
-| `/request/[group]` | `PageHero` → 종류 탭 3개 → `TypeBrowser`(왼쪽 타입 목록, 오른쪽 가격·일정·예시) → 추가 옵션 → `NoticeSummary` → 신청 띠 | `getCommissionTypes` `getVideoMetas` `getVideosByIds` |
+| `/request/[group]` | `PageHero` → 종류 탭 3개 → `TypeBrowser`(왼쪽 타입 목록, 오른쪽 가격·일정·예시) → 추가 옵션 → `NoticeSummary` → 밤하늘 배경 신청 띠(`stars.webp`) | `getCommissionTypes` `getVideoMetas` `getVideosByIds` |
 | `/portfolio` | `PageHero`(총 편수) → `WorksBrowser`(연도·검색·분류·세부 타입·태그 → 카드 8개씩 더 보기) | `getWorks` `getCounts` `getYears` |
 | `/notice` | `PageHero` → `NoticeTabs` → 번호 붙은 안내 카드 → 신청 띠 | `getRequiredNotice` |
 | `/notice/board` | `PageHero` → `NoticeTabs` → `NoticeBoard`(분류·검색·펼침, `#글ID`로 바로 열기) | `getNotices` |
@@ -32,7 +32,7 @@
 | `btnPri` `btnFill` `btnLine` | 버튼: 밝은 강조 / 흰 글자 강조 / 테두리 |
 | `pill(on)` `band` `Dot` `Empty` | 둥근 필터 버튼 / 안내 띠 / 분류 색 점 / 빈 목록 안내 |
 
-메인 화면 전용: `SectionTitle`(01·02 번호 제목), `CountUp`(올라가는 숫자), `Stars`.
+메인 화면 전용: `SectionTitle`(01·02 번호 제목), `CountUp`(올라가는 숫자), `BreathingTitle`(굵기가 변하는 SEOWOL), `Stars`.
 
 ## 색 (`app/site.css`의 `@theme`)
 | 이름 | 쓰임 |
@@ -52,6 +52,7 @@
 - 모서리: 큰 카드 `rounded-[22px]`, 작은 카드 `rounded-[18px]`, 버튼 `rounded-xl`~`rounded-[14px]`.
 - 제목: 화면 제목 `clamp(36px,6vw,56px)`, 섹션 제목 `clamp(28px,5vw,44px)`, 둘 다 `font-extrabold tracking-[-0.03em]`.
 - `intro`: 화면을 열 때 자식이 차례로 나타남. `reveal`: 스크롤하면 나타남(`overflow-hidden` 안쪽에서는 쓰지 않는다). `stagger`: 한 줄 항목을 조금씩 늦게. `lift`: 카드가 떠오름. `nudge`: 화살표가 밀림.
+- 계속 반복되는 애니메이션은 `opacity`와 `transform`만 움직인다. `font-weight`나 `width`처럼 배치를 바꾸는 속성은 휴대폰에서 끊긴다.
 - `prefers-reduced-motion`이면 CSS 애니메이션은 모두 꺼진다. JS로 움직이는 것은 직접 확인해야 한다.
 
 ## 글꼴과 이미지

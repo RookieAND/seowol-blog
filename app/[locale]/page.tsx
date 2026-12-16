@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import BreathingTitle from '@/components/home/BreathingTitle';
 import CountUp from '@/components/home/CountUp';
 import HomeWorks from '@/components/home/HomeWorks';
 import Stars, { STARS, TITLE_STARS } from '@/components/home/Stars';
@@ -65,7 +66,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="intro wrap relative pt-24 pb-20 lg:pt-42.5 lg:pb-35">
           <p className="text-sm font-bold tracking-[0.16em] text-acc lg:text-base">VIDEO WORKS · SINCE {since}</p>
           <div className="relative inline-block">
-            <h1 className="mt-4 -ml-1 animate-breathe bg-linear-100 from-white from-15% via-[#dce3f1] to-[#9fb2da] to-85% bg-clip-text pr-2 text-[clamp(72px,16vw,240px)] leading-[0.9] font-light tracking-[-0.05em] text-transparent lg:-ml-2">SEOWOL</h1>
+            <BreathingTitle className="mt-4 -ml-1 text-[min(18.4vw,clamp(72px,16vw,240px))] lg:-ml-2" />
             <div aria-hidden="true">
               <Stars list={TITLE_STARS} />
             </div>

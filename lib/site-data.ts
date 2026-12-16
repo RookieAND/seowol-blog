@@ -70,7 +70,7 @@ export async function getLatest(locale: Locale) {
 
 /**
  * 포트폴리오 목록: CMS에 등록한 영상 + 유튜브 재생목록 공개 영상 전부.
- * 등록하지 않은 영상은 분류가 없어 "전체"에만 나오고, 등록한 영상 뒤에 놓인다.
+ * 등록하지 않은 영상은 "기타"로 넣고, 등록한 영상 뒤에 놓는다.
  */
 export async function getWorks(locale: Locale): Promise<Work[]> {
   const [metas, lists] = await Promise.all([
@@ -110,7 +110,7 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
     for (const v of unregistered) {
       const date = v.publishedAt || undefined;
       out.set(v.id, {
-        id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, tags: v.tags ?? [], date,
+        id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, group: 'etc', tags: v.tags ?? [], date,
         years: yearsOf(v.id),
       });
     }
