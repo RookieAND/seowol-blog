@@ -192,7 +192,8 @@
   .pf .section-title.container { margin-top: 210u; }
   .pf-browser { width: 100%; max-width: none; margin: 0; }
   .pf-years { display: flex; justify-content: center; gap: 63u; padding: 89u 0 0; }
-  .pf-all { display: flex; justify-content: flex-start; margin: 96u 0 0 120u; }
+  .pf-all { display: flex; justify-content: space-between; align-items: center; gap: 24u; margin: 96u 120u 0 120u; }
+  .pf-search { flex: none; width: 475u; height: 58u; min-width: 0; padding: 0 22u; font-size: 20u; background: #17172c; border: 2u solid #8886d8; border-radius: 4u; box-shadow: 0 0 18u rgba(150,148,255,0.6); }
   .all-btn { width: auto; padding: 0 34u; }
   .pf-subs { justify-content: flex-start; gap: 30u; margin: 32u 0 0 120u; }
   .sub-btn { width: 132u; height: 58u; padding: 0; font-size: 24u; font-weight: 300; color: #c9c9e4; background: #14142a; border: 2u solid #7e7cc8; border-radius: 3u; box-shadow: 0 0 16u rgba(150,148,255,0.55); }
@@ -358,7 +359,7 @@
 }
 
 @media (min-width: 1024px) {
-  .notice-hero .search { background: var(--btn-dark); background-origin: border-box; border-color: var(--ac); box-shadow: var(--glow); color: #ffffff; }
+  .notice-hero .search, .pf-search { background: var(--btn-dark); background-origin: border-box; border-color: var(--ac); box-shadow: var(--glow); color: #ffffff; }
   .notice-card { background: var(--row); border: 2u solid var(--ac); }
   .notice-card h2 time { color: var(--tx); -webkit-text-fill-color: var(--tx); }
   .notice-card p { color: var(--tx); }
@@ -495,7 +496,7 @@
 @media (min-width: 1024px) {
   /* ---- 시안 대조 보정 (PDF 실측) ---- */
   /* 어두운 버튼: 1px 반투명 테두리 + 회색 글자 */
-  .year-btn, .sub-btn, .notice-toggle, .lang-btn, .apply .pill-row:first-child .pill, .notice-hero .search { border: 1px solid rgba(177,177,242,0.5); }
+  .year-btn, .sub-btn, .notice-toggle, .lang-btn, .apply .pill-row:first-child .pill, .notice-hero .search, .pf-search { border: 1px solid rgba(177,177,242,0.5); }
   .year-btn, .sub-btn, .notice-toggle, .apply .pill-row:first-child .pill { color: var(--sub); font-weight: 300; }
   .year-btn.active, .sub-btn.on, .apply .pill-row:first-child .pill.on { color: #43435b; font-weight: 300; }
   .lang-btn { font-weight: 300; }

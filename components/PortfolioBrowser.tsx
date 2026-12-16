@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { matches } from '@/lib/search';
 
 export type PItem = {
   id: string;
@@ -23,7 +24,7 @@ export default function PortfolioBrowser({
   items: PItem[];
   subTypes: string[];
   years: YearBtn[];
-  labels: { all: string; more: string; play: string; empty: string; tags: string };
+  labels: { all: string; more: string; play: string; empty: string; tags: string; search: string; noResult: string };
 }) {
   const nowYear = String(new Date().getFullYear());
   const [sub, setSub] = useState<string | null>(subTypes[0] ?? null);
@@ -33,6 +34,7 @@ export default function PortfolioBrowser({
   );
   const [tag, setTag] = useState<string | null>(null);
   const [count, setCount] = useState(PAGE);
+  const [q, setQ] = useState('');
 
   // ?year=2026 처럼 연도 버튼으로 들어오면 해당 연도 선택
   useEffect(() => {
@@ -45,6 +47,7 @@ export default function PortfolioBrowser({
 
   const tags = useMemo(() => Array.from(new Set(items.flatMap((i) => i.filterTags))), [items]);
   const filtered = items.filter((i) => {
+    if (!matches(q, [i.title, i.client, i.subType, i.description, ...i.tags])) return false;
     if (sub && i.subType !== sub) return false;
     if (tag && !i.filterTags.includes(tag)) return false;
     if (year) {
@@ -66,6 +69,7 @@ export default function PortfolioBrowser({
       </div>
       <div className="pf-all">
         <button type="button" className={`sub-btn all-btn${!sub && !tag ? ' on' : ''}`} onClick={() => { setSub(null); setTag(null); reset(); }}>{labels.all}</button>
+        <input className="search pf-search" type="search" value={q} onChange={(e) => { setQ(e.target.value); reset(); }} placeholder={labels.search} aria-label={labels.search} />
       </div>
       <div className="pf-subs">
         {subTypes.map((s) => (
@@ -81,7 +85,7 @@ export default function PortfolioBrowser({
       )}
 
       {filtered.length === 0 ? (
-        <p className="empty">{labels.empty}</p>
+        <p className="empty">{q.trim() ? labels.noResult : labels.empty}</p>
       ) : (
         <div className="pgrid">
           {filtered.slice(0, count).map((v) => (

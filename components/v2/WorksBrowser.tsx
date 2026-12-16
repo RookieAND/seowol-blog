@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Locale } from '@/lib/i18n';
 import { SUBTYPES, type Group } from '@/lib/site-config';
 import { groupLabel, tx, type Work } from '@/lib/v2';
+import { matches } from '@/lib/search';
 import { countBy, Empty, GroupTabs, Icon, pill, WorkCard } from './ui';
 
 const PAGE = 8;
@@ -14,10 +15,12 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
   const [sub, setSub] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [count, setCount] = useState(PAGE);
+  const [q, setQ] = useState('');
   const t = tx(locale);
 
   const firstYear = Math.min(...years.map((y) => Number(y.key)).filter((n) => n > 0));
-  const inYear = works.filter((w) => !year || (year === 'before' ? w.year < firstYear : w.year === Number(year)));
+  const found = works.filter((w) => matches(q, [w.title, w.client, w.subType, w.group && groupLabel(w.group, locale), ...w.tags]));
+  const inYear = found.filter((w) => !year || (year === 'before' ? w.year < firstYear : w.year === Number(year)));
   const inGroup = inYear.filter((w) => !group || w.group === group);
   const shown = inGroup.filter((w) => (!sub || w.subType === sub) && (!tag || w.tags.includes(tag)));
 
@@ -31,14 +34,21 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
   }, [works]);
 
   const change = (fn: () => void) => () => { fn(); setCount(PAGE); };
-  const reset = change(() => { setYear(null); setGroup(null); setSub(null); setTag(null); });
-  const summary = [years.find((y) => y.key === year)?.label, group && groupLabel(group, locale), sub, tag].filter(Boolean).join(' · ');
+  const reset = change(() => { setYear(null); setGroup(null); setSub(null); setTag(null); setQ(''); });
+  const summary = [q.trim() && `“${q.trim()}”`, years.find((y) => y.key === year)?.label, group && groupLabel(group, locale), sub, tag].filter(Boolean).join(' · ');
 
   return (
     <>
       <section className="wrap pt-10">
-        <div role="group" aria-label={t('연도', '年')} className="flex flex-wrap gap-2">
-          {years.map((y) => <button key={y.key} type="button" aria-pressed={year === y.key} onClick={change(() => setYear(year === y.key ? null : y.key))} className={`h-10 px-4 text-sm ${pill(year === y.key)}`}>{y.label}</button>)}
+        <div className="flex flex-col-reverse gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div role="group" aria-label={t('연도', '年')} className="flex flex-wrap gap-2">
+            {years.map((y) => <button key={y.key} type="button" aria-pressed={year === y.key} onClick={change(() => setYear(year === y.key ? null : y.key))} className={`h-10 px-4 text-sm ${pill(year === y.key)}`}>{y.label}</button>)}
+          </div>
+          <label className="relative block w-full lg:w-[360px]">
+            <span className="sr-only">{t('포트폴리오 검색', 'ポートフォリオ検索')}</span>
+            <Icon name="search" size={18} stroke={2.2} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-dim" />
+            <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setCount(PAGE); }} placeholder={t('제목·채널·태그 검색', 'タイトル・チャンネル・タグで検索')} className="h-12 w-full rounded-[12px] border border-white/12 bg-white/4 pr-4 pl-11 text-[15px] text-fg outline-none transition-colors placeholder:text-dim focus:border-pri focus:bg-white/6" />
+          </label>
         </div>
         <div className="mt-7 border-b border-white/10">
           <GroupTabs locale={locale} value={group} counts={countBy(inYear)} onChange={(g) => change(() => { setGroup(g); setSub(null); })()} className="h-14 text-lg" />
@@ -69,8 +79,8 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
           {summary && <button type="button" onClick={reset} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-white/12 px-3.5 text-sm font-bold text-mute transition-colors hover:border-white/30"><Icon name="reset" size={14} stroke={2.2} />{t('필터 초기화', 'リセット')}</button>}
         </div>
         {shown.length
-          ? <div key={[year, group, sub, tag].join()} className="grid animate-fade-up gap-5 sm:grid-cols-2 lg:grid-cols-4">{shown.slice(0, count).map((w) => <WorkCard key={w.id} work={w} locale={locale} size="sm" />)}</div>
-          : <Empty>{t('조건에 맞는 작업이 없습니다', '条件に合う作品がありません')}</Empty>}
+          ? <div key={[q, year, group, sub, tag].join()} className="grid animate-fade-up gap-5 sm:grid-cols-2 lg:grid-cols-4">{shown.slice(0, count).map((w) => <WorkCard key={w.id} work={w} locale={locale} size="sm" />)}</div>
+          : <Empty>{q.trim() ? t('검색 결과가 없습니다', '検索結果がありません') : t('조건에 맞는 작업이 없습니다', '条件に合う作品がありません')}</Empty>}
         {shown.length > count && (
           <div className="mt-12 flex justify-center">
             <button type="button" onClick={() => setCount(count + PAGE)} className="inline-flex h-14 items-center gap-2.5 rounded-[14px] border border-white/20 bg-white/3 px-8 font-extrabold transition-colors hover:border-lav hover:text-lav">

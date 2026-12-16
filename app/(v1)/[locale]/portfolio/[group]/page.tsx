@@ -16,6 +16,8 @@ const LABELS = {
   play: { ko: '유튜브에서 재생', ja: 'YouTubeで再生' },
   empty: { ko: '등록된 작업이 없습니다', ja: '登録された作品がありません' },
   tags: { ko: '태그', ja: 'タグ' },
+  search: { ko: '제목·채널·태그 검색', ja: 'タイトル・チャンネル・タグで検索' },
+  noResult: { ko: '검색 결과가 없습니다', ja: '検索結果がありません' },
 };
 
 export function generateStaticParams() {
@@ -61,7 +63,7 @@ export default async function PortfolioGroup({ params }: { params: Promise<{ loc
           items={items}
           subTypes={SUBTYPES[g]}
           years={years}
-          labels={{ all: t(LABELS.all, locale), more: t(LABELS.more, locale), play: t(LABELS.play, locale), empty: t(LABELS.empty, locale), tags: t(LABELS.tags, locale) }}
+          labels={{ all: t(LABELS.all, locale), more: t(LABELS.more, locale), play: t(LABELS.play, locale), empty: t(LABELS.empty, locale), tags: t(LABELS.tags, locale), search: t(LABELS.search, locale), noResult: t(LABELS.noResult, locale) }}
         />
         <div className="section-title container"><h2>{t(T.request.apply, locale)}</h2></div>
         <div className="years container sites">
