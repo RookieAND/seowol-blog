@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { applyEmbed, size } from '../lib/apply-embed.ts';
 import { formatDate, isDeadline } from '../lib/deadline.ts';
 import { upgradeBody } from '../lib/rich-text.ts';
-import { countWorks, labelYear, money, parsePrice, withRo } from '../lib/format.ts';
+import { labelYear, money, parsePrice, withRo } from '../lib/format.ts';
 import { youtubePlaylistId } from '../lib/site-config.ts';
 
 assert.equal(parsePrice('350,000'), 350000);
@@ -28,10 +28,6 @@ for (const bad of ['2026-12-15', '2027-02-30', '2027-13-01', '2027-1-1', '1월 3
 assert.deepEqual(['2026', '~ 2025', '2019 ~ 2025', '기타'].map(labelYear), [2026, 2025, 2025, 0]);
 assert.equal(youtubePlaylistId('https://www.youtube.com/playlist?list=PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT&si=x'), 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT');
 assert.equal(youtubePlaylistId('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), undefined);
-assert.deepEqual(
-  countWorks([{ to: 2026, ids: ['a', 'b'] }, { to: 2025, ids: ['b', 'c', 'c'] }], [{ videoId: 'a', completedAt: '2026-01-01' }, { videoId: 'x', completedAt: '2026-02-01' }, { videoId: 'y', completedAt: '2025-02-01' }]),
-  { thisYear: 3, total: 5 }, // 겹치는 a·b·c는 한 번만
-);
 assert.deepEqual(money('ja', 350000, 38000), { n: 38000, unit: '円' });
 assert.deepEqual(money('ja', 20000), { n: 20000, unit: 'ウォン' }); // 엔화 미입력
 assert.deepEqual(money('ko', 350000, 38000), { n: 350000, unit: '원' });

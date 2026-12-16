@@ -9,7 +9,7 @@
 |---|---|---|
 | `/` | 첫 화면(SEOWOL + 별) → 흐르는 최근 작업 → 작업 현황 숫자 → 01 영상 종류 카드 3장 → 02 포트폴리오(최신 2개 크게, `HomeWorks`, 전체 보기) → 문의 → 다른 사이트 | `getSite` `getCounts` `getLatest` `getWorks` `getCommissionTypes` |
 | `/request/[group]` | `PageHero` → 종류 탭 3개 → `TypeBrowser`(왼쪽 타입 목록, 오른쪽 가격·일정·예시) → 추가 옵션 → `NoticeSummary` → 밤하늘 배경 신청 띠(`stars.webp`) | `getCommissionTypes` `getVideoMetas` `getVideosByIds` |
-| `/portfolio` | `PageHero`(총 편수) → `WorksBrowser`(연도·검색·분류·세부 타입·태그 → 카드 8개씩 더 보기) | `getWorks` `getCounts` `getYears` |
+| `/portfolio` | `PageHero`(총 편수) → `WorksBrowser`(연도·검색·분류·세부 타입·태그 → 카드 8개씩 더 보기) | `getWorks` `getYears` |
 | `/notice` | `PageHero` → `NoticeTabs` → 번호 붙은 안내 카드 → 신청 띠 | `getRequiredNotice` |
 | `/notice/board` | `PageHero` → `NoticeTabs` → `NoticeBoard`(분류·검색·펼침, `#글ID`로 바로 열기) | `getNotices` |
 | `/apply` | `ApplyFlow` 3단계(종류 → 내용 → 옵션·확인), 옆에 진행 현황, 보낸 뒤 완료 화면 | `getSite`, 전송은 `/api/apply` |

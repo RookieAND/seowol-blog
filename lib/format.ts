@@ -23,11 +23,3 @@ export const withRo = (name: string) => {
 
 /** 연도 버튼 라벨의 마지막 연도: "2026" → 2026, "~ 2025" → 2025. 가장 큰 값이 올해 재생목록이 된다 */
 export const labelYear = (label: string) => Number(label.match(/\d{4}/g)?.at(-1) ?? 0);
-
-/** 영상 수: 재생목록과 관리 화면에 함께 있는 영상은 한 번만 센다. lists는 최신 연도 먼저 */
-export function countWorks(lists: { to: number; ids: string[] }[], registered: { videoId: string; completedAt?: string }[]) {
-  const listed = new Set(lists.flatMap((l) => l.ids));
-  const extra = new Map(registered.filter((m) => !listed.has(m.videoId)).map((m) => [m.videoId, m.completedAt]));
-  const thisYear = [...extra.values()].filter((d) => d?.startsWith(String(lists[0].to))).length;
-  return { thisYear: new Set(lists.filter((l) => l.to === lists[0].to).flatMap((l) => l.ids)).size + thisYear, total: listed.size + extra.size };
-}
