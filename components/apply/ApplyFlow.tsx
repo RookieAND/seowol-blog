@@ -361,11 +361,10 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
           </ol>
           <div className="mt-6 flex items-center justify-between border-t border-white/8 pt-4.5">
             <span className="text-sm text-dim">{t('간단한 문의', '簡単なお問い合わせ')}</span>
-            <span className="flex gap-2">
+            <span className="-mr-2.5 flex">
               {[[kakaoUrl, t('오픈카톡으로 문의', 'オープンカカオで問い合わせ'), 'openkakao'], [discordUrl, t('디스코드로 문의', 'ディスコードで問い合わせ'), 'discord']].map(([url, name, icon]) => (
-                <a key={icon} href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="flex size-11 items-center justify-center rounded-xl border border-white/14 bg-white/3 transition-colors hover:border-lav">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/${icon}.svg`} alt="" className="size-6.5 rounded-md" />
+                <a key={icon} href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="flex size-11 items-center justify-center text-sub transition-colors hover:text-lav">
+                  <span aria-hidden="true" className="size-6 bg-current" style={{ mask: `url(/images/mark-${icon}.svg) center / contain no-repeat` }} />
                 </a>
               ))}
             </span>
