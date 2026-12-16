@@ -14,3 +14,13 @@ export function toBlocks(text: string): PortableTextBlock[] {
     return { _type: 'block', _key, style, markDefs: [], children };
   });
 }
+
+/** 서식 편집기 도입 전(문자열)에 저장된 본문을 지금 형식으로 바꾼다. 바꿀 것이 없으면 null */
+export function upgradeBody(body: unknown): Record<string, unknown> | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  if (b._type !== 'localizedText' && typeof b.ko !== 'string' && typeof b.ja !== 'string') return null;
+  const next: Record<string, unknown> = { ...b, _type: 'localizedRichText' };
+  for (const k of ['ko', 'ja']) if (typeof b[k] === 'string') next[k] = toBlocks(b[k]);
+  return next;
+}

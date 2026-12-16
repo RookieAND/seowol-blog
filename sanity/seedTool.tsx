@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { definePlugin, useClient } from 'sanity';
 import { Box, Button, Card, Text } from '@sanity/ui';
+import { upgradeBody } from '@/lib/rich-text';
 import { mockNotices, mockSections, mockTypes } from '@/lib/sanity';
 import { siteConfig, SUBTYPES } from '@/lib/site-config';
 
@@ -85,6 +86,35 @@ function SeedTool() {
     }
   };
 
+  // 예전 형식으로 저장된 공지·필독사항 본문을 서식 편집기 형식으로 바꾼다. (초안·게시본 모두, 글 내용은 그대로)
+  const convert = async () => {
+    setState('running');
+    try {
+      type Old = { _id: string; _rev: string; body?: unknown; sections?: { _key: string; body?: unknown }[] };
+      const docs = await client.fetch<Old[]>('*[_type in ["notice", "requiredNotice"]]{_id, _rev, body, sections}', {}, { perspective: 'raw' });
+      const tx = client.transaction();
+      let n = 0;
+      for (const d of docs) {
+        const set: Record<string, unknown> = {};
+        const body = upgradeBody(d.body);
+        if (body) set.body = body;
+        for (const s of d.sections ?? []) {
+          const b = upgradeBody(s.body);
+          if (b) set[`sections[_key=="${s._key}"].body`] = b;
+        }
+        if (!Object.keys(set).length) continue;
+        tx.patch(d._id, (p) => p.ifRevisionId(d._rev).set(set)); // 그 사이 누가 고쳤으면 덮어쓰지 않고 실패한다
+        n++;
+      }
+      if (n) await tx.commit();
+      setMsg(n ? `본문 ${n}건을 새 형식으로 바꿨습니다. (초안과 게시본은 따로 셉니다)` : '바꿀 본문이 없습니다.');
+      setState('done');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+      setState('error');
+    }
+  };
+
   return (
     <Box style={{ padding: 32, maxWidth: 640 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -95,6 +125,9 @@ function SeedTool() {
           이미 있는 문서는 덮어쓰지 않습니다.
         </Text>
         <Button text={state === 'running' ? '채우는 중…' : '예시 내용 채우기'} tone="primary" disabled={state === 'running'} onClick={run} />
+        <Text size={3} weight="bold">예전 본문 변환</Text>
+        <Text muted>공지나 필독사항 본문에 "Invalid property value"가 뜰 때 누르세요. 글 내용은 그대로 두고 저장 형식만 바꿉니다.</Text>
+        <Button text={state === 'running' ? '처리 중…' : '예전 본문 변환하기'} mode="ghost" disabled={state === 'running'} onClick={convert} />
         {msg && (
           <Card padding={3} radius={2} tone={state === 'error' ? 'critical' : 'positive'}>
             <Text>{msg}</Text>
