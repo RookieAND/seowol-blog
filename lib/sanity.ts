@@ -8,6 +8,8 @@ const client = createClient({ projectId, dataset, apiVersion, useCdn: false });
 export type SiteSettings = {
   careerStart?: string;
   playlists?: { label?: string; url?: string }[];
+  /** 메인 대표작의 유튜브 영상 ID */
+  featured?: string[];
   otherSites?: { name: string; url: string }[];
   kakaoUrl?: string;
   discordUrl?: string;
@@ -19,7 +21,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     return await client.fetch<SiteSettings>(
       `*[_type == "siteSettings"][0]{
-        careerStart, playlists[]{label, url}, otherSites, kakaoUrl, discordUrl
+        careerStart, playlists[]{label, url}, otherSites, kakaoUrl, discordUrl,
+        "featured": featured[]->videoId
       }`,
       {},
       { next: { revalidate: 3600, tags: ['sanity'] } },

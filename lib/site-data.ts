@@ -31,6 +31,7 @@ export async function getSite() {
     discordUrl: cms?.discordUrl ?? siteConfig.discordUrl,
     otherSites: cms?.otherSites?.length ? cms.otherSites : siteConfig.otherSites,
     careerStart: cms?.careerStart ?? siteConfig.careerStart,
+    featured: cms?.featured ?? [],
   };
 }
 
@@ -70,7 +71,8 @@ export async function getLatest(locale: Locale) {
 
 /**
  * 포트폴리오 목록: CMS에 등록한 영상 + 유튜브 재생목록 공개 영상 전부.
- * 등록하지 않은 영상은 "기타"로 넣고, 등록한 영상 뒤에 놓는다.
+ * 등록하지 않은 영상은 대부분 MV라 "MV & PV · 타입외"로 넣는다. 다른 분류면 관리 화면 "영상 정보"에 등록한다.
+ * 최신순이며, 날짜를 모르는 영상은 맨 뒤.
  */
 export async function getWorks(locale: Locale): Promise<Work[]> {
   const [metas, lists] = await Promise.all([
@@ -89,7 +91,7 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
   };
   const avatars = await getChannelAvatars([...new Set(metas.map(clientChannel).filter((c) => c != null))].sort());
   const out = new Map<string, Work>();
-  for (const m of metas.sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))) {
+  for (const m of metas) {
     const y = yt[m.videoId];
     out.set(m.videoId, {
       id: m.videoId,
@@ -110,10 +112,10 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
     for (const v of unregistered) {
       const date = v.publishedAt || undefined;
       out.set(v.id, {
-        id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, group: 'etc', tags: v.tags ?? [], date,
+        id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, group: 'mvpv', subType: '타입외', tags: v.tags ?? [], date,
         years: yearsOf(v.id),
       });
     }
   }
-  return [...out.values()];
+  return [...out.values()].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 }

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import BreathingTitle from '@/components/home/BreathingTitle';
 import CountUp from '@/components/home/CountUp';
 import HomeWorks from '@/components/home/HomeWorks';
 import Stars, { STARS, TITLE_STARS } from '@/components/home/Stars';
@@ -34,10 +33,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const career = careerDuration(site.careerStart);
   const since = site.careerStart.slice(0, 4);
   const latestWorks = latest.map((v): Work => ({ id: v.id, title: v.title, thumb: v.thumbnail, tags: v.tags ?? [], date: v.publishedAt || undefined, years: [] }));
-  // 최신 2개는 크게, 나머지는 아래 "최근 작업"에
+  // 관리 화면에서 고른 대표작 2개는 크게(빈 칸은 최신 영상), 나머지는 아래 "최근 작업"에
   const pool = works.length ? works : latestWorks;
-  const newest = pool.slice(0, 2);
-  const rest = pool.slice(2);
+  const picked = site.featured.flatMap((id) => pool.find((w) => w.id === id) ?? []);
+  const featured = [...new Set([...picked, ...pool])].slice(0, 2);
+  const rest = pool.filter((w) => !featured.includes(w));
   const recent = new Set([rest.slice(0, 6), ...GROUPS.map((g) => rest.filter((w) => w.group === g).slice(0, 6))].flat());
 
   const stats: { icon: IconName; label: string; value: [number, string][] }[] = [
@@ -66,7 +66,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="intro wrap relative pt-24 pb-20 lg:pt-42.5 lg:pb-35">
           <p className="text-sm font-bold tracking-[0.16em] text-acc lg:text-base">VIDEO WORKS · SINCE {since}</p>
           <div className="relative inline-block">
-            <BreathingTitle className="mt-4 -ml-1 text-[min(18.4vw,clamp(72px,16vw,240px))] lg:-ml-2" />
+            <h1 className="mt-4 -ml-1 bg-linear-100 from-white from-15% via-[#dce3f1] to-[#9fb2da] to-85% bg-clip-text pr-2 text-[min(18.4vw,clamp(72px,16vw,240px))] leading-[0.9] font-extrabold tracking-[-0.05em] text-transparent lg:-ml-2">SEOWOL</h1>
             <div aria-hidden="true">
               <Stars list={TITLE_STARS} />
             </div>
@@ -156,8 +156,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section id="works" className="border-y border-white/6 bg-[#1a1924] py-20 lg:py-28">
         <div className="wrap">
           <SectionTitle no="02" label="PORTFOLIO" title={t('포트폴리오', 'ポートフォリオ')} />
-          {newest.length > 0 && (
-            <div className="mb-14 grid gap-5 md:grid-cols-2 lg:mb-18">{newest.map((w) => <WorkCard key={w.id} work={w} locale={locale} size="lg" />)}</div>
+          {featured.length > 0 && (
+            <div className="mb-14 grid gap-5 md:grid-cols-2 lg:mb-18">{featured.map((w) => <WorkCard key={w.id} work={w} locale={locale} size="lg" />)}</div>
           )}
           <HomeWorks works={[...recent]} counts={countBy(works)} locale={locale} />
           <Link href={p('/portfolio')} className="reveal group mt-12 flex items-center justify-between gap-6 rounded-[22px] border border-white/8 bg-card p-6 transition-colors hover:border-tint/60 sm:px-10 sm:py-8 lg:mt-16">
