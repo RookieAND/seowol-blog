@@ -30,10 +30,11 @@ export default function CountUp({ value }: { value: number }) {
   }, [value]);
 
   // 최종 값이 자리를 잡고 있어 자릿수가 늘어도 옆 글자가 밀리지 않는다
+  // 중간 값이 최종 값보다 넓으면(1이 연달아 오면 자간이 넓다) 끝자리가 다음 줄로 떨어지므로 줄바꿈을 막는다
   return (
     <span ref={box} className="relative inline-block">
       <span className={n == null ? '' : 'opacity-0'}>{won(value)}</span>
-      {n != null && <span aria-hidden="true" className="absolute inset-0 text-right">{won(n)}</span>}
+      {n != null && <span aria-hidden="true" className="absolute top-0 right-0 whitespace-nowrap">{won(n)}</span>}
     </span>
   );
 }
