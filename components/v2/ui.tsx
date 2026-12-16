@@ -157,7 +157,12 @@ export function WorkCard({ work: w, locale, size = 'md' }: { work: Work; locale:
             </span>
             {w.client && (
               <span className="inline-flex max-w-1/2 shrink-0 items-center gap-2 text-mute">
-                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/14 bg-[#2b2a39] text-sub"><Icon name="person" stroke={1.8} /></span>
+                <span aria-hidden="true" className="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/14 bg-[#2b2a39] text-sub">
+                  <Icon name="person" stroke={1.8} />
+                  {/* 사진을 못 불러오면 뒤의 아이콘이 그대로 보인다 */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {w.avatar && <img src={w.avatar} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+                </span>
                 <span className="truncate">{w.client}</span>
               </span>
             )}

@@ -134,19 +134,36 @@ export const mockVideos: Video[] = Array.from({ length: 12 }, (_, i) => ({
 export const mockCounts = { thisYear: 183, total: 800 };
 
 /** 영상 ID 목록의 제목(ko 원본)과 일본어 localizations를 한 번에 조회 (50개씩 나눠 호출). */
-export async function getVideosByIds(ids: string[]): Promise<Record<string, { title: string; titleJa?: string; tags?: string[] }>> {
-  const out: Record<string, { title: string; titleJa?: string; tags?: string[] }> = {};
+export async function getVideosByIds(ids: string[]): Promise<Record<string, { title: string; titleJa?: string; tags?: string[]; channelId?: string }>> {
+  const out: Record<string, { title: string; titleJa?: string; tags?: string[]; channelId?: string }> = {};
   if (ids.length === 0) return out;
   if (!key()) return getTitlesOembed(ids);
   for (let i = 0; i < ids.length; i += 50) {
     try {
       const data = await yt<{
-        items: { id: string; snippet: { title: string }; localizations?: Record<string, { title: string }> }[];
+        items: { id: string; snippet: { title: string; channelId: string }; localizations?: Record<string, { title: string }> }[];
       }>('videos', { part: 'snippet,localizations', id: ids.slice(i, i + 50).join(',') });
       for (const v of data.items) {
         const sp = splitHashtags(v.snippet.title);
-        out[v.id] = { title: sp.title, tags: sp.tags, titleJa: v.localizations?.ja?.title ? splitHashtags(v.localizations.ja.title).title : undefined };
+        out[v.id] = { title: sp.title, tags: sp.tags, channelId: v.snippet.channelId, titleJa: v.localizations?.ja?.title ? splitHashtags(v.localizations.ja.title).title : undefined };
       }
+    } catch {
+      /* 일부 실패해도 나머지는 표시 */
+    }
+  }
+  return out;
+}
+
+/** 채널 ID → 프로필 사진 주소 (50개씩 나눠 호출). 키가 없거나 실패하면 빠진다. */
+export async function getChannelAvatars(ids: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  if (!key()) return out;
+  for (let i = 0; i < ids.length; i += 50) {
+    try {
+      const data = await yt<{ items: { id: string; snippet: { thumbnails?: { default?: { url: string } } } }[] }>('channels', {
+        part: 'snippet', id: ids.slice(i, i + 50).join(','), maxResults: '50',
+      });
+      for (const c of data.items) if (c.snippet.thumbnails?.default) out[c.id] = c.snippet.thumbnails.default.url;
     } catch {
       /* 일부 실패해도 나머지는 표시 */
     }

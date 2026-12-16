@@ -2,7 +2,7 @@ import type { Locale } from './i18n';
 import { getSiteSettings, getVideoMetas } from './sanity';
 import { siteConfig } from './site-config';
 import { GROUPS, type Work } from './v2';
-import { fallbackVideos, getLatestVideos, getLocalizedTitles, getPlaylistCount, getVideosByIds, mockCounts, thumbUrl } from './youtube';
+import { fallbackVideos, getChannelAvatars, getLatestVideos, getLocalizedTitles, getPlaylistCount, getVideosByIds, mockCounts, thumbUrl } from './youtube';
 import { sanityConfigured } from '@/sanity/env';
 
 const env = (k: string) => process.env[k]?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
@@ -52,6 +52,11 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
     Promise.all([...new Set([...thisYearIds, ...allIds])].map(async (pid) => ({ pid, videos: (await getLatestVideos(pid, 100)) ?? [] }))),
   ]);
   const yt = await getVideosByIds(metas.map((m) => m.videoId));
+  const clientChannel = (m: (typeof metas)[number]) => {
+    const ch = yt[m.videoId]?.channelId;
+    return m.clientName && ch && !siteConfig.ownChannelIds.includes(ch) ? ch : undefined;
+  };
+  const avatars = await getChannelAvatars([...new Set(metas.map(clientChannel).filter((c) => c != null))].sort());
   const out = new Map<string, Work>();
   for (const m of metas.sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))) {
     const y = yt[m.videoId];
@@ -62,6 +67,7 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
       group: m.category,
       subType: m.subType,
       client: m.clientName,
+      avatar: avatars[clientChannel(m) ?? ''],
       tags: m.tags?.length ? m.tags : y?.tags ?? [],
       date: m.completedAt,
       year: Number(m.completedAt?.slice(0, 4) ?? 0),

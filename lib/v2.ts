@@ -27,6 +27,8 @@ export type Work = {
   group?: Group;
   subType?: string;
   client?: string;
+  /** 영상이 올라간 채널의 프로필 사진 */
+  avatar?: string;
   tags: string[];
   /** 완료일·공개일. 유튜브 재생목록만으로는 알 수 없어 비어 있을 수 있다. */
   date?: string;

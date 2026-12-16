@@ -183,8 +183,8 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
   return (
     <>
       <PageHero locale={locale} image="moon-sea" title={t('작업 신청하기', '制作を申し込む')} desc={t('신청서를 보내주시면 확인 후 2 ~ 3일 안에 연락드려요.', '申込書をお送りいただければ、確認後2~3日以内にご連絡します。')} />
-      <div ref={top} className="wrap grid scroll-mt-20 items-start gap-10 pt-12 pb-20 lg:grid-cols-[minmax(0,1fr)_300px] lg:pb-30 min-[87.5rem]:max-w-none min-[87.5rem]:grid-cols-[minmax(0,1fr)_minmax(0,720px)_minmax(0,1fr)]">
-        <form noValidate className="min-w-0 min-[87.5rem]:col-start-2" onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else if (confirming) submit(); else { setMessage(''); setConfirming(true); } }}>
+      <div ref={top} className="wrap grid scroll-mt-20 items-start gap-10 pt-12 pb-20 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12 lg:pb-30">
+        <form noValidate className="min-w-0" onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else if (confirming) submit(); else { setMessage(''); setConfirming(true); } }}>
           <div key={step} className="animate-fade-up">
             <div className="mb-7">
               <div className="text-[15px] font-extrabold text-lav">STEP {step} / 3</div>
@@ -334,7 +334,7 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
           )}
         </form>
 
-        <aside aria-label={t('신청 진행 현황', '申し込みの進行状況')} className="rounded-[22px] border border-white/8 bg-card p-6 lg:sticky lg:top-24 min-[87.5rem]:w-full min-[87.5rem]:max-w-75 min-[87.5rem]:justify-self-end">
+        <aside aria-label={t('신청 진행 현황', '申し込みの進行状況')} className="rounded-[22px] border border-white/8 bg-card p-6 lg:sticky lg:top-24">
           <div className="flex items-baseline justify-between"><span className="text-lg font-extrabold">{t('진행 현황', '進行状況')}</span><span className="text-[15px] font-extrabold text-lav">{step} / 3</span></div>
           <div role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={3} aria-label={t('신청 진행', '進行')} className="mt-3.5 mb-6 h-1.5 overflow-hidden rounded-full bg-white/8"><div className="h-full rounded-full bg-fill transition-[width] duration-300" style={{ width: `${(step / 3) * 100}%` }} /></div>
           <ol>

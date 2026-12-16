@@ -16,6 +16,8 @@ export const siteConfig = {
   thisYearPlaylistId: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT',
   // "지금까지 작업한 영상" 자동 집계용 재생목록들 (2019~2025 + 2026, 영상 수 합산)
   allPlaylistIds: ['PL7B0qVNsf59w95kRAojyzzKBGAiOYVlV8', 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT'],
+  // 강서월 채널들. 여기 올라간 영상은 채널 사진이 클라이언트 얼굴이 아니므로 카드에 쓰지 않는다
+  ownChannelIds: ['UCqMr5uV6bfHAVR-Nbx3LzaA', 'UCjXEeTTQtBlaWkpd68SL0Ag'] as string[], // 강서월, 강서월 다시보기 채널
   // 외부 링크 (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
   kakaoUrl: 'https://open.kakao.com/o/sVvsJ6uc',
   discordUrl: 'https://discord.gg/2ZZCSwhedv',
