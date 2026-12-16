@@ -33,7 +33,10 @@ export default async function NoticePage({ params }: { params: Promise<{ locale:
           {!sections.length && <Empty>{t('필독사항을 준비하고 있습니다', '必読事項を準備中です')}</Empty>}
         </div>
         <div className={`reveal ${band} mt-8`}>
-          <b>{t('다 읽으셨다면 신청서를 작성해 주세요.', 'お読みいただけましたら、申込書をご記入ください。')}</b>
+          <div>
+            <b className="block">{t('필독사항을 모두 읽으셨나요?', '必読事項はすべてお読みいただけましたか？')}</b>
+            <span className="mt-1.5 block text-[15px] text-sub">{t('다 읽으셨다면 신청서를 작성해 주세요.', 'お読みいただけましたら、申込書をご記入ください。')}</span>
+          </div>
           <Link href={`/${locale}/apply`} className={`${btnPri} shrink-0`}>{t('신청서 작성하기', '申込書を作成する')}</Link>
         </div>
       </section>
