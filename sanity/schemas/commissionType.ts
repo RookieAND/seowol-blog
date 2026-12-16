@@ -12,6 +12,7 @@ const option = (name: string) =>
         fields: [
           defineField({ name: 'label', title: '문구', type: 'localizedString', description: '예: 14일안으로' }),
           defineField({ name: 'extraFee', title: '추가금 (원)', type: 'number', validation: (r) => r.min(0) }),
+          defineField({ name: 'extraFeeJa', title: '추가금 (엔)', type: 'number', description: '일본어 화면에 표시됩니다. 비워 두면 일본어 화면에도 원화로 표시됩니다.', validation: (r) => r.min(0) }),
         ],
         preview: { select: { title: 'label.ko', subtitle: 'extraFee' } },
       },
@@ -34,8 +35,9 @@ export const commissionType = defineType({
     defineField({ name: 'badge', title: '라벨', type: 'localizedString', description: '타입 이름 옆에 붙는 짧은 문구. 예: 추천. 비워 두면 표시하지 않습니다.' }),
     defineField({ name: 'description', title: '타입 설명', type: 'localizedString', description: '어떤 영상에 어울리는지 한두 문장.' }),
     defineField({ name: 'priceText', title: '가격 문구', type: 'string', description: '예: 350,000 ~ 원' }),
-    defineField({ name: 'priceTextJa', title: '가격 문구 (일본어)', type: 'string', description: '예: 350,000ウォン~. 비워 두면 위 문구가 그대로 표시됩니다.' }),
+    defineField({ name: 'priceTextJa', title: '가격 (엔)', type: 'string', description: '일본어 화면에 표시됩니다. 엔화 금액만 입력하세요. 예: 38,000. 비워 두면 일본어 화면에도 원화로 표시됩니다.' }),
     defineField({ name: 'perPersonFee', title: '인당 추가금 (원)', type: 'number' }),
+    defineField({ name: 'perPersonFeeJa', title: '인당 추가금 (엔)', type: 'number', description: '일본어 화면에 표시됩니다. 비워 두면 일본어 화면에도 원화로 표시됩니다.', validation: (r) => r.min(0) }),
     defineField({ name: 'baseDays', title: '기본 제작 기간 (일)', type: 'number' }),
     option('rushOptions'),
     defineField({

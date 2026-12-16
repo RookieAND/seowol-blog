@@ -4,11 +4,11 @@ import type { CommissionType, NoticeItem, NoticeSection, VideoMeta } from './san
 // CMS가 없을 때 쓰는 시안 기본값
 export const mockTypes: CommissionType[] = [
   {
-    _id: 'm-ssr', group: 'mvpv', name: { ko: 'SSR타입', ja: 'SSRタイプ' }, priceText: '350,000 ~ 원', perPersonFee: 20000, baseDays: 42,
+    _id: 'm-ssr', group: 'mvpv', name: { ko: 'SSR타입', ja: 'SSRタイプ' }, priceText: '350,000 ~ 원', priceTextJa: '38,000', perPersonFee: 20000, baseDays: 42,
     rushOptions: [{ label: { ko: '30일안으로', ja: '30日以内' }, extraFee: 100000 }, { label: { ko: '14일안으로', ja: '14日以内' }, extraFee: 140000 }],
   },
   {
-    _id: 'm-s', group: 'mvpv', name: { ko: 'S타입', ja: 'Sタイプ' }, priceText: '250,000 원', perPersonFee: 20000, baseDays: 28,
+    _id: 'm-s', group: 'mvpv', name: { ko: 'S타입', ja: 'Sタイプ' }, priceText: '250,000 원', priceTextJa: '28,000', perPersonFee: 20000, baseDays: 28,
     rushOptions: [{ label: { ko: '14일안으로', ja: '14日以内' }, extraFee: 100000 }, { label: { ko: '24시간안으로', ja: '24時間以内' }, extraFee: 200000 }],
   },
 ];

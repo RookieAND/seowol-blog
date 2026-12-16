@@ -3,20 +3,12 @@
 export const siteConfig = {
   // 경력 시작일 (개월 단위 자동 계산)
   careerStart: '2019-10-01',
-  // 연도 버튼 (추가 가능)
-  yearButtons: [
-    { key: 'before', label: '~ 2025', href: '/portfolio?year=before' },
-    { key: '2026', label: '2026', href: '/portfolio?year=2026' },
-    { key: '2027', label: '2027', href: '/portfolio?year=2027' },
+  // 작업물 재생목록 (최신 먼저). 평소에는 채널에서 제목으로 찾고, 유튜브 API를 못 쓸 때만 이 값을 쓴다
+  workPlaylists: [
+    { id: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT', from: 2026, to: 2026 },
+    { id: 'PL7B0qVNsf59w95kRAojyzzKBGAiOYVlV8', from: 2019, to: 2025 },
   ],
-  currentYear: 2026,
-  // 최신 영상 띠 재생목록 ID (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
-  latestPlaylistId: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT', // 2026년 작업물
-  // "올해 작업한 영상" 자동 집계용 재생목록 (CMS에 숫자를 직접 넣으면 그 숫자가 우선)
-  thisYearPlaylistId: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT',
-  // "지금까지 작업한 영상" 자동 집계용 재생목록들 (2019~2025 + 2026, 영상 수 합산)
-  allPlaylistIds: ['PL7B0qVNsf59w95kRAojyzzKBGAiOYVlV8', 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT'],
-  // 강서월 채널들. 여기 올라간 영상은 채널 사진이 클라이언트 얼굴이 아니므로 카드에 쓰지 않는다
+  // 강서월 채널들 (첫 번째가 작업물 재생목록이 있는 채널). 여기 올라간 영상은 채널 사진이 클라이언트 얼굴이 아니므로 카드에 쓰지 않는다
   ownChannelIds: ['UCqMr5uV6bfHAVR-Nbx3LzaA', 'UCjXEeTTQtBlaWkpd68SL0Ag'] as string[], // 강서월, 강서월 다시보기 채널
   // 외부 링크 (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
   kakaoUrl: 'https://open.kakao.com/o/sVvsJ6uc',

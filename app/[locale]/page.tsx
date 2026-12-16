@@ -7,14 +7,14 @@ import { SectionTitle } from '@/components/home/SectionTitle';
 import { countBy } from '@/components/ui/GroupTabs';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Thumb, WorkCard } from '@/components/ui/WorkCard';
-import { parsePrice, won } from '@/lib/format';
+import { money, parsePrice, won } from '@/lib/format';
 import { groupLabel, isLocale, tx } from '@/lib/i18n';
 import { getCommissionTypes } from '@/lib/sanity';
 import { metadataFor, siteJsonLd } from '@/lib/seo';
 import { careerDuration, GROUPS, youtubeWatchUrl } from '@/lib/site-config';
-import { getCounts, getLatest, getSite, getWorks, seoulYear, type Work } from '@/lib/site-data';
+import { getCounts, getLatest, getSite, getWorks, type Work } from '@/lib/site-data';
 
-const SITE_ICONS: Record<string, string> = { 'kmong.com': '/images/kmong.png', 'artmug.kr': '/images/artmug.png', 'crepe.cm': '/images/crepe.svg' };
+const SITE_ICONS: Record<string, string> = { 'kmong.com': '/images/kmong.webp', 'artmug.kr': '/images/artmug.webp', 'crepe.cm': '/images/crepe.svg' };
 const siteIcon = (url: string) => Object.entries(SITE_ICONS).find(([host]) => url.includes(host))?.[1];
 
 export const generateMetadata = metadataFor('');
@@ -32,17 +32,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const career = careerDuration(site.careerStart);
   const since = site.careerStart.slice(0, 4);
-  const latestWorks = latest.map((v): Work => ({ id: v.id, title: v.title, thumb: v.thumbnail, tags: v.tags ?? [], date: v.publishedAt || undefined, year: seoulYear() }));
-  const pool = [...works, ...latestWorks];
-  // 대표작: CMS에서 고른 영상, 없으면 목록 앞쪽 2개
-  const picked = (site.cms?.featured ?? []).map((f) => pool.find((w) => w.id === f.videoId)).filter((w) => w != null);
-  const featured = (picked.length ? picked : pool).slice(0, 2);
-  const rest = (works.length ? works : latestWorks).filter((w) => !featured.includes(w));
+  const latestWorks = latest.map((v): Work => ({ id: v.id, title: v.title, thumb: v.thumbnail, tags: v.tags ?? [], date: v.publishedAt || undefined, year: counts.year }));
+  // 최신 2개는 크게, 나머지는 아래 "최근 작업"에
+  const pool = works.length ? works : latestWorks;
+  const newest = pool.slice(0, 2);
+  const rest = pool.slice(2);
   const recent = new Set([rest.slice(0, 6), ...GROUPS.map((g) => rest.filter((w) => w.group === g).slice(0, 6))].flat());
 
   const stats: { icon: IconName; label: string; value: [number, string][] }[] = [
     { icon: 'calendar', label: t('영상 제작 경력', '映像制作歴'), value: [[career.years, t('년', '年')], [career.months, t('개월', 'ヶ月')]] },
-    { icon: 'video', label: t(`${seoulYear()}년 작업한 영상`, `${seoulYear()}年に制作した映像`), value: [[counts.thisYear, t('편', '本')]] },
+    { icon: 'video', label: t(`${counts.year}년 작업한 영상`, `${counts.year}年に制作した映像`), value: [[counts.thisYear, t('편', '本')]] },
     { icon: 'stack', label: t('지금까지 작업한 영상', 'これまでに制作した映像'), value: [[counts.total, t('편', '本')]] },
   ];
   const services: { icon: IconName; desc: [string, string]; chips: string[] }[] = [
@@ -58,7 +57,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 첫 화면 */}
       <section className="relative overflow-hidden border-b border-white/6 lg:min-h-205">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/crescent.jpg" alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[70%_40%]" />
+        <img src="/images/crescent.webp" alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[70%_40%]" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(22,21,31,.96)_0%,rgba(22,21,31,.75)_38%,rgba(22,21,31,.1)_70%),linear-gradient(0deg,#16151f_0%,rgba(22,21,31,0)_35%)]" />
         <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
           <Stars list={STARS} />
@@ -126,7 +125,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {services.map((s, i) => {
             const g = GROUPS[i];
             const main = g === 'longform'; // 시안에서 강조된 카드
-            const prices = types[i].map((ty) => parsePrice(ty.priceText)).filter((n) => n != null);
+            const prices = types[i].map((ty) => money(locale, parsePrice(ty.priceText), parsePrice(ty.priceTextJa))).filter((m) => m != null);
+            // 원화와 엔화는 크기를 비교할 수 없으니 엔화가 있으면 엔화끼리만
+            const start = (prices.some((m) => m.unit === '円') ? prices.filter((m) => m.unit === '円') : prices).sort((a, b) => a.n - b.n)[0];
             return (
               <article key={g} className={`reveal stagger lift group flex flex-col rounded-[22px] border-[1.5px] bg-card bg-linear-165 p-6 sm:p-8 ${main ? 'border-pri from-tint/24 to-tint/2 to-60%' : 'border-white/8 from-tint/13 to-tint/0 to-55% hover:border-tint/60'}`}>
                 <span className="flex size-11 items-center justify-center rounded-xl bg-tint/14 text-lav transition-colors duration-300 group-hover:bg-fill group-hover:text-white"><Icon name={s.icon} size={22} stroke={1.8} /></span>
@@ -138,8 +139,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div className="mt-auto border-t border-white/8 pt-6">
                   <div className="text-[13px] font-semibold text-dim">{t('시작 가격', '開始価格')}</div>
                   <div className="mt-1.5 flex h-13.5 items-baseline gap-1">
-                    {prices.length
-                      ? <><span className="text-4xl font-black tracking-[-0.03em] tabular-nums">{won(Math.min(...prices))}</span><span className="text-[17px] font-bold text-sub">{t('원', 'ウォン')}~</span></>
+                    {start
+                      ? <><span className="text-4xl font-black tracking-[-0.03em] tabular-nums">{won(start.n)}</span><span className="text-[17px] font-bold text-sub">{start.unit}~</span></>
                       : <span className="text-[26px] leading-[54px] font-extrabold text-sub">{t('별도 문의', '要問い合わせ')}</span>}
                   </div>
                 </div>
@@ -154,8 +155,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section id="works" className="border-y border-white/6 bg-[#1a1924] py-20 lg:py-28">
         <div className="wrap">
           <SectionTitle no="02" label="PORTFOLIO" title={t('포트폴리오', 'ポートフォリオ')} />
-          {featured.length > 0 && (
-            <div className="mb-14 grid gap-5 md:grid-cols-2 lg:mb-18">{featured.map((w) => <WorkCard key={w.id} work={w} locale={locale} size="lg" />)}</div>
+          {newest.length > 0 && (
+            <div className="mb-14 grid gap-5 md:grid-cols-2 lg:mb-18">{newest.map((w) => <WorkCard key={w.id} work={w} locale={locale} size="lg" />)}</div>
           )}
           <HomeWorks works={[...recent]} counts={countBy(works)} locale={locale} />
           <Link href={p('/portfolio')} className="reveal group mt-12 flex items-center justify-between gap-6 rounded-[22px] border border-white/8 bg-card p-6 transition-colors hover:border-tint/60 sm:px-10 sm:py-8 lg:mt-16">
@@ -177,7 +178,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section id="contact" className="wrap pt-16 pb-16 lg:pt-24 lg:pb-24">
         <div className="reveal relative flex flex-col items-start gap-9 overflow-hidden rounded-[32px] border border-pri/22 bg-[#15141e] px-[clamp(24px,5vw,72px)] pt-16 pb-20 lg:pt-20 lg:pb-24">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/hills.jpg" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[center_60%]" />
+          <img src="/images/hills.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[center_60%]" />
           <div aria-hidden="true" className="absolute inset-0 bg-linear-90 from-night/75 via-night/35 via-45% to-night/0 to-70% max-sm:bg-night/50" />
           <div className="relative max-w-155">
             <h2 className="text-[clamp(28px,5vw,44px)] leading-[1.2] font-extrabold tracking-[-0.03em] text-white">{t('작업을 의뢰하고 싶으신가요?', '制作を依頼しませんか？')}</h2>
@@ -194,7 +195,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 다른 사이트 */}
       <section className="wrap pb-20 lg:pb-24">
-        <div className="reveal flex flex-wrap items-center justify-between gap-6 rounded-[20px] border border-pri/25 bg-[#1a1925] bg-[url(/images/dusk.jpg)] bg-cover bg-bottom p-6 sm:p-9">
+        <div className="reveal flex flex-wrap items-center justify-between gap-6 rounded-[20px] border border-pri/25 bg-[#1a1925] bg-[url(/images/dusk.webp)] bg-cover bg-bottom p-6 sm:p-9">
           <div>
             <h2 className="text-xl font-extrabold">{t('다른 사이트에서도 신청할 수 있어요', '他のサイトからもお申し込みいただけます')}</h2>
             <p className="mt-1.5 text-[15px] text-sub">{t('이용하시는 플랫폼에서 편하게 의뢰하세요.', 'ご利用のプラットフォームからお気軽にどうぞ。')}</p>

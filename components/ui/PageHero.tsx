@@ -11,7 +11,7 @@ export function PageHero({ locale, image, title, desc, children, aside }: { loca
   return (
     <section className="relative overflow-hidden border-b border-white/6">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/images/${image}.jpg`} alt="" className={`absolute inset-0 size-full object-cover ${HERO_POS[image]}`} />
+      <img src={`/images/${image}.webp`} alt="" className={`absolute inset-0 size-full object-cover ${HERO_POS[image]}`} />
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(22,21,31,.94)_0%,rgba(22,21,31,.7)_45%,rgba(22,21,31,.15)_80%),linear-gradient(0deg,#16151f_0%,rgba(22,21,31,0)_45%)]" />
       <div className="wrap relative flex flex-wrap items-end justify-between gap-8 pt-16 pb-12 lg:pt-26 lg:pb-18">
         <div className="intro">

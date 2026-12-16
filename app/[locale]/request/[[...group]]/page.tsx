@@ -5,7 +5,7 @@ import NoticeSummary from '@/components/notice/NoticeSummary';
 import TypeBrowser, { type TypeView } from '@/components/request/TypeBrowser';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { band, btnLine, btnPri, Dot, Empty } from '@/components/ui/ui';
-import { parsePrice } from '@/lib/format';
+import { money, parsePrice } from '@/lib/format';
 import { groupLabel, isLocale, tx } from '@/lib/i18n';
 import { type CommissionType, getCommissionTypes, getVideoMetas, pick } from '@/lib/sanity';
 import { type Group, GROUPS, isGroup, youtubeId } from '@/lib/site-config';
@@ -43,12 +43,11 @@ export default async function RequestPage({ params }: { params: Params }) {
     return (locale === 'ja' ? yt[id]?.titleJa ?? yt[id]?.title ?? ko : ko ?? yt[id]?.title) ?? id;
   };
   const views = types.map((ty): TypeView => {
-    const price = parsePrice(ty.priceText);
     return {
       id: ty._id, key: ty.name?.ko ?? '', name: pick(ty.name, locale), badge: pick(ty.badge, locale), description: pick(ty.description, locale),
-      price, priceText: ty.priceText || t('별도 문의', '要問い合わせ'),
-      fee: ty.perPersonFee ?? undefined, days: ty.baseDays ?? undefined,
-      rush: (ty.rushOptions ?? []).map((r) => ({ label: pick(r.label, locale), fee: r.extraFee ?? 0 })).sort((a, b) => a.fee - b.fee),
+      price: money(locale, parsePrice(ty.priceText), parsePrice(ty.priceTextJa)), priceText: ty.priceText || t('별도 문의', '要問い合わせ'),
+      fee: money(locale, ty.perPersonFee, ty.perPersonFeeJa), days: ty.baseDays ?? undefined,
+      rush: [...(ty.rushOptions ?? [])].sort((a, b) => (a.extraFee ?? 0) - (b.extraFee ?? 0)).map((r) => ({ label: pick(r.label, locale), fee: money(locale, r.extraFee ?? 0, r.extraFeeJa)! })),
       samples: sampleIds(ty).map((id) => ({ id, title: title(id), thumb: thumbUrl(id) })),
     };
   });

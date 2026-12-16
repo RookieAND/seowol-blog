@@ -54,7 +54,7 @@ export const videoMeta = defineType({
       options: { list: ['편집점 O', '편집점 X'], layout: 'radio' },
       hidden: ({ document }) => document?.category !== 'longform',
     }),
-    defineField({ name: 'note', title: '특이사항', type: 'string', description: '메인 대표작 큰 카드에 "영상타입 / 특이사항"으로 표시됩니다.' }),
+    defineField({ name: 'note', title: '특이사항', type: 'string', description: '메모용입니다. 사이트에는 표시되지 않습니다.' }),
     defineField({ name: 'tags', title: '태그', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' }, description: '카드 아래에 최대 6개 표시됩니다. 비워 두면 유튜브 제목의 해시태그를 사용합니다.', validation: (r) => r.max(6) }),
   ],
   preview: { select: { title: 'titleKo', subtitle: 'videoId' }, prepare: ({ title, subtitle }) => ({ title: title || subtitle, subtitle }) },

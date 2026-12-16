@@ -1,8 +1,9 @@
-// node scripts/check.mjs — 가격 읽기, 조사(로/으로), 예전 본문 변환, 마감일 확인
+// pnpm check — 가격 읽기, 조사(로/으로), 예전 본문 변환, 마감일, 재생목록 제목, 신청 알림 확인
 import assert from 'node:assert';
+import { applyEmbed, size } from '../lib/apply-embed.ts';
 import { formatDate, isDeadline } from '../lib/deadline.ts';
 import { upgradeBody } from '../lib/rich-text.ts';
-import { parsePrice, withRo } from '../lib/format.ts';
+import { countWorks, money, parsePrice, parseWorkTitle, withRo } from '../lib/format.ts';
 
 assert.equal(parsePrice('350,000'), 350000);
 assert.equal(parsePrice('350,000원~'), 350000);
@@ -23,4 +24,19 @@ assert.equal(formatDate('2026-12-'), '2026-12'); // 지우기가 막히지 않�
 assert.equal(formatDate('２０２６１'), '2026-1');
 assert.ok(isDeadline('2026-12-16', '2026-12-16'));
 for (const bad of ['2026-12-15', '2027-02-30', '2027-13-01', '2027-1-1', '1월 3일']) assert.equal(isDeadline(bad, '2026-12-16'), false, bad);
+assert.deepEqual(parseWorkTitle('2026 Pv Seowol Work'), { from: 2026, to: 2026 });
+assert.deepEqual(parseWorkTitle('2019 ~ 2025 Pv Seowol Work'), { from: 2019, to: 2025 });
+assert.equal(parseWorkTitle('『Seowol cover』'), null);
+assert.deepEqual(
+  countWorks([{ to: 2026, ids: ['a', 'b'] }, { to: 2025, ids: ['b', 'c', 'c'] }], [{ videoId: 'a', completedAt: '2026-01-01' }, { videoId: 'x', completedAt: '2026-02-01' }, { videoId: 'y', completedAt: '2025-02-01' }]),
+  { thisYear: 3, total: 5 }, // 겹치는 a·b·c는 한 번만
+);
+assert.deepEqual(money('ja', 350000, 38000), { n: 38000, unit: '円' });
+assert.deepEqual(money('ja', 20000), { n: 20000, unit: 'ウォン' }); // 엔화 미입력
+assert.deepEqual(money('ko', 350000, 38000), { n: 350000, unit: '원' });
+const embed = (rows) => applyEmbed({ type: 'mvpv', typeLabel: 'MV & PV', subtype: 'S타입', locale: 'ko', today: '2026-12-16', rows });
+const e = embed([{ key: 'name', label: '이름', kind: 'text', text: '_a_' }, { key: 'contact', label: '연락처', kind: 'text', text: 'https://x.com/a_b_' }, { key: 'deadline', label: '마감일', kind: 'date', text: '2026-12-26' }, { key: 'shorts', label: '숏츠', kind: 'choice', side: 'right', text: '신청안함' }]);
+assert.deepEqual(e.fields.map((f) => f.value), ['\\_a\\_', 'https://x.com/a_b_', '2026-12-26 (D-10)']);
+const long = embed([...['name', 'contact', 'song', 'headcount', 'subLang', 'etc'].map((key) => ({ key, label: key, kind: 'text', text: '_'.repeat(500) })), { key: 'credits', label: 'c', kind: 'credits', text: '_'.repeat(1030) }, { key: 'lyrics', label: 'l', kind: 'textarea', text: '_'.repeat(1500) }]);
+assert.ok(size(long) <= 6000 && long.fields.every((f) => f.value.length <= 1024));
 console.log('ok');

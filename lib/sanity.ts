@@ -7,17 +7,9 @@ const client = createClient({ projectId, dataset, apiVersion, useCdn: false });
 
 export type SiteSettings = {
   careerStart?: string;
-  thisYearCount?: number;
-  totalCount?: number;
-  thisYearPlaylistId?: string;
-  allPlaylistIds?: string[];
-  latestPlaylistId?: string;
-  yearButtons?: { key: string; label: string }[];
-  featured?: { videoId: string; titleKo?: string; clientName?: string; subType?: string; note?: string }[];
   otherSites?: { name: string; url: string }[];
   kakaoUrl?: string;
   discordUrl?: string;
-  email?: string;
 } | null;
 
 /** Sanity 미설정/오류 시 null → 호출부에서 env·목 데이터로 대체 */
@@ -26,8 +18,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     return await client.fetch<SiteSettings>(
       `*[_type == "siteSettings"][0]{
-        careerStart, thisYearCount, totalCount, thisYearPlaylistId, allPlaylistIds, latestPlaylistId, yearButtons, otherSites, kakaoUrl, discordUrl, email,
-        "featured": featured[]->{videoId, titleKo, clientName, subType, note}
+        careerStart, otherSites, kakaoUrl, discordUrl
       }`,
       {},
       { next: { revalidate: 3600, tags: ['sanity'] } },
@@ -53,8 +44,9 @@ export type CommissionType = {
   name: Localized;
   priceText?: string;
   perPersonFee?: number;
+  perPersonFeeJa?: number;
   baseDays?: number;
-  rushOptions?: { label: Localized; extraFee?: number }[];
+  rushOptions?: { label: Localized; extraFee?: number; extraFeeJa?: number }[];
   priceTextJa?: string;
   embedUrls?: string[];
   badge?: Localized;
@@ -65,7 +57,7 @@ export async function getCommissionTypes(group: string): Promise<CommissionType[
   if (!sanityConfigured) return mockTypes.filter((t) => t.group === group);
   try {
     return await client.fetch<CommissionType[]>(
-      `*[_type == "commissionType" && group == $group] | order(order asc){_id, group, name, priceText, perPersonFee, baseDays, rushOptions, priceTextJa, embedUrls, badge, description}`,
+      `*[_type == "commissionType" && group == $group] | order(order asc){_id, group, name, priceText, perPersonFee, perPersonFeeJa, baseDays, rushOptions, priceTextJa, embedUrls, badge, description}`,
       { group },
       { next: { revalidate: 3600, tags: ['sanity'] } },
     );

@@ -1,6 +1,7 @@
 import type { Locale } from './i18n';
 import { unstable_cache } from 'next/cache';
-import { youtubeWatchUrl } from './site-config';
+import { parseWorkTitle } from './format';
+import { siteConfig, youtubeWatchUrl } from './site-config';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Video = {
@@ -32,30 +33,48 @@ const REVALIDATE = 3600; // 초
 
 const key = () => process.env.YOUTUBE_API_KEY;
 
-async function yt<T>(path: string, params: Record<string, string>): Promise<T> {
+async function yt<T>(path: string, params: Record<string, string>, cache: RequestInit = { next: { revalidate: REVALIDATE } }): Promise<T> {
   const qs = new URLSearchParams({ ...params, key: key()! });
-  const res = await fetch(`${API}/${path}?${qs}`, {
-    next: { revalidate: REVALIDATE },
-  });
+  const res = await fetch(`${API}/${path}?${qs}`, cache);
   if (!res.ok) throw new Error(`YouTube API ${path} failed: ${res.status}`);
   return res.json() as Promise<T>;
 }
 
-/** 재생목록 영상 개수 (여러 개면 합산). 같은 영상이 중복되면 이중 집계되므로 확인 필요. */
-export async function getPlaylistCount(playlistIds: string[]): Promise<number | null> {
-  if (playlistIds.length === 0) return null;
-  if (!key()) {
-    const pages = await Promise.all(playlistIds.map((id) => getPlaylistPage(id)));
-    if (pages.some((p) => p?.count == null)) return null;
-    return pages.reduce((sum, p) => sum + (p!.count as number), 0);
+export type WorkPlaylist = { id: string; from: number; to: number; count: number | null };
+
+/** 채널에서 작업물 재생목록을 찾는다 (최신 연도 먼저). 새해 재생목록을 같은 제목 규칙으로 만들면 사이트가 알아서 따라간다 */
+export async function getWorkPlaylists(): Promise<WorkPlaylist[]> {
+  if (key()) {
+    try {
+      const data = await yt<{ items: { id: string; snippet: { title: string }; contentDetails: { itemCount: number } }[] }>('playlists', {
+        part: 'snippet,contentDetails', channelId: siteConfig.ownChannelIds[0], maxResults: '50',
+      });
+      const found = data.items.flatMap((p) => {
+        const years = parseWorkTitle(p.snippet.title);
+        return years && p.contentDetails.itemCount ? [{ id: p.id, ...years, count: p.contentDetails.itemCount }] : [];
+      });
+      if (found.length) return found.sort((a, b) => b.to - a.to);
+    } catch {
+      /* 아래 기본 목록으로 */
+    }
   }
+  return Promise.all(siteConfig.workPlaylists.map(async (p) => ({ ...p, count: (await getPlaylistPage(p.id))?.count ?? null })));
+}
+
+/** 재생목록에 든 영상 ID 전부 (비공개 영상 포함, 50개씩 넘겨 읽음). 키가 없거나 중간에 실패하면 null */
+export async function getPlaylistIds(playlistId: string): Promise<string[] | null> {
+  if (!key()) return null;
+  const ids: string[] = [];
   try {
-    const data = await yt<{ items: { contentDetails: { itemCount: number } }[] }>('playlists', {
-      part: 'contentDetails',
-      id: playlistIds.join(','),
-      maxResults: '50',
-    });
-    return data.items.reduce((sum, p) => sum + p.contentDetails.itemCount, 0);
+    let pageToken: string | undefined;
+    do {
+      const data = await yt<{ items: { contentDetails: { videoId: string } }[]; nextPageToken?: string }>('playlistItems', {
+        part: 'contentDetails', playlistId, maxResults: '50', ...(pageToken && { pageToken }),
+      }, { cache: 'no-store' }); // 센 결과만 저장한다 (site-data.ts countUnique)
+      ids.push(...data.items.map((i) => i.contentDetails.videoId));
+      pageToken = data.nextPageToken;
+    } while (pageToken);
+    return ids;
   } catch {
     return null;
   }

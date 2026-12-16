@@ -3,7 +3,7 @@ import WorksBrowser from '@/components/portfolio/WorksBrowser';
 import { PageHero } from '@/components/ui/PageHero';
 import { won } from '@/lib/format';
 import { isLocale, tx } from '@/lib/i18n';
-import { getCounts, getSite, getWorks } from '@/lib/site-data';
+import { getCounts, getWorks, getYears } from '@/lib/site-data';
 import { metadataFor } from '@/lib/seo';
 
 export const generateMetadata = metadataFor('/portfolio');
@@ -12,7 +12,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = tx(locale);
-  const [site, counts, works] = await Promise.all([getSite(), getCounts(), getWorks(locale)]);
+  const [years, counts, works] = await Promise.all([getYears(), getCounts(), getWorks(locale)]);
   return (
     <>
       <PageHero
@@ -27,7 +27,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
           </div>
         )}
       />
-      <WorksBrowser works={works} years={site.years} locale={locale} />
+      <WorksBrowser works={works} years={years} locale={locale} />
     </>
   );
 }

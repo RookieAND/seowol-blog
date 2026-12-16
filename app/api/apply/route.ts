@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CREDIT_KEYS, FORMS, FORM_LABELS, FORM_TYPES, MAX_LEN, type FormType } from '@/lib/apply-forms';
-import { isDeadline } from '@/lib/deadline';
+import { applyEmbed, type Row } from '@/lib/apply-embed';
+import { isDeadline, seoulToday } from '@/lib/deadline';
+import { SITE_URL } from '@/lib/seo';
 
 // 간단한 IP별 호출 제한 (서버리스에서는 인스턴스 단위로만 유효. 필요하면 외부 저장소로 교체)
 const hits = new Map<string, number[]>();
@@ -11,8 +13,6 @@ function limited(ip: string) {
   hits.set(ip, recent);
   return recent.length > 5;
 }
-
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   if (!def.subtypes.includes(subtype)) return NextResponse.json({ ok: false, error: 'bad_subtype' }, { status: 400 });
 
   const errors: string[] = [];
-  const fields: { name: string; value: string; inline?: boolean }[] = [];
+  const rows: Row[] = [];
 
   for (const f of def.fields) {
     const raw = values[f.key];
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       if (f.kind === 'date' && text && !isDeadline(text)) errors.push(f.key);
     }
     if (f.required && !text) errors.push(f.key);
-    if (text) fields.push({ name: f.label, value: clip(text, 1000), inline: text.length < 40 && f.kind !== 'textarea' });
+    if (text) rows.push({ key: f.key, label: f.label, kind: f.kind, side: f.side, text });
   }
   if (errors.length) return NextResponse.json({ ok: false, error: 'invalid', fields: errors }, { status: 422 });
 
@@ -67,15 +67,10 @@ export async function POST(req: NextRequest) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      username: '강서월 신청서',
+      avatar_url: `${SITE_URL}/logo.png`,
       allowed_mentions: { parse: [] }, // 입력값 안의 @멘션이 실제 알림이 되지 않도록 차단
-      embeds: [
-        {
-          title: `새 의뢰 신청 · ${FORM_LABELS[type]} / ${subtype}`,
-          color: 0xa9a8f0,
-          fields: fields.slice(0, 25),
-          timestamp: new Date().toISOString(),
-        },
-      ],
+      embeds: [{ ...applyEmbed({ type, typeLabel: FORM_LABELS[type], subtype, locale: body.locale === 'ja' ? 'ja' : 'ko', rows, today: seoulToday() }), timestamp: new Date().toISOString() }],
     }),
   });
   if (!res.ok) return NextResponse.json({ ok: false, error: 'discord_failed' }, { status: 502 });

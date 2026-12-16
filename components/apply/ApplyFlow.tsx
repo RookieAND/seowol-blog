@@ -111,7 +111,7 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
       const res = await fetch('/api/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, subtype, values: filled, website: honeypot.current?.value ?? '' }),
+        body: JSON.stringify({ type, subtype, locale, values: filled, website: honeypot.current?.value ?? '' }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -142,7 +142,7 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
     return (
       <section className="relative overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/nebula.jpg" alt="" className="absolute inset-0 size-full object-cover object-[50%_40%] opacity-85" />
+        <img src="/images/nebula.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_40%] opacity-85" />
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(45%_55%_at_50%_30%,rgba(22,21,31,.35),rgba(22,21,31,.85)_75%),linear-gradient(0deg,#16151f_0%,rgba(22,21,31,0)_40%)]" />
         <div className="intro wrap relative flex flex-col items-center pt-20 pb-24 text-center lg:pt-30 lg:pb-35">
           <span className="flex size-22 items-center justify-center rounded-full border-[1.5px] border-pri bg-tint/18 text-soft"><Icon name="check" size={40} stroke={2.2} /></span>
@@ -365,7 +365,7 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
               {[[kakaoUrl, t('오픈카톡으로 문의', 'オープンカカオで問い合わせ'), 'openkakao'], [discordUrl, t('디스코드로 문의', 'ディスコードで問い合わせ'), 'discord']].map(([url, name, icon]) => (
                 <a key={icon} href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="flex size-11 items-center justify-center rounded-xl border border-white/14 bg-white/3 transition-colors hover:border-lav">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/${icon}.png`} alt="" className="size-6.5 rounded-md" />
+                  <img src={`/images/${icon}.webp`} alt="" className="size-6.5 rounded-md" />
                 </a>
               ))}
             </span>
