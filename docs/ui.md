@@ -23,6 +23,7 @@
 
 | 부품 | 쓰임 |
 |---|---|
+| `Link` | 사이트 안 링크. `next/link` 대신 쓴다(누르기 직전에만 다음 화면을 미리 받아 Vercel 요청 수를 아낌) |
 | `PageHero` | 하위 화면 맨 위. 배경 `crescent` `nebula` `moonrise` `moon-sea` 중 선택, `aside`에 오른쪽 상자 |
 | `WorkCard` | 영상 카드. `size` `lg` `md` `sm` |
 | `Thumb`, `PlayBadge` | 썸네일(마우스를 올리면 미리보기 재생), 재생 표시 |
@@ -56,5 +57,5 @@
 - `prefers-reduced-motion`이면 CSS 애니메이션은 모두 꺼진다. JS로 움직이는 것은 직접 확인해야 한다.
 
 ## 글꼴과 이미지
-- 글꼴은 SUITE를 조각낸 `Seowol Sans`(`app/fonts/`)와 일본어 Noto Sans JP. 문구를 바꿔도 글꼴을 다시 만들 필요는 없다.
-- 배경 이미지는 WebP로 `public/images/`에 둔다. 유튜브 썸네일은 `<img>`로 바로 부른다(Vercel 이미지 변환을 쓰지 않는다).
+- 글꼴은 SUITE를 조각낸 `Seowol Sans`(`app/fonts/`)와 일본어 Noto Sans JP(Google 서버에서 받음). 문구를 바꿔도 글꼴을 다시 만들 필요는 없다.
+- 배경 이미지는 WebP로 `public/images/`에 둔다. 브라우저가 30일 동안 저장하므로 그림을 바꾸면 파일 이름도 바꾼다. 유튜브 썸네일은 `<img>`로 바로 부른다(Vercel 이미지 변환을 쓰지 않는다).

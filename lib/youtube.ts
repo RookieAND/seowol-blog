@@ -1,6 +1,6 @@
 import type { Locale } from './i18n';
 import { unstable_cache } from 'next/cache';
-import { youtubeWatchUrl } from './site-config';
+import { REVALIDATE, youtubeWatchUrl } from './site-config';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Video = {
@@ -28,7 +28,6 @@ const withTags = (v: Video): Video => {
 };
 
 const API = 'https://www.googleapis.com/youtube/v3';
-const REVALIDATE = 3600; // 초
 
 const key = () => process.env.YOUTUBE_API_KEY;
 
@@ -225,7 +224,7 @@ export const fallbackVideos: Video[] = sanityConfigured ? [] : mockVideos;
 /**
  * 재생목록 공개 웹페이지에서 영상 목록(앞쪽 약 100개)과 전체 영상 수를 읽는다. (키 불필요)
  * 서버에서 유튜브 RSS가 막히는 경우가 있어 이 방식을 먼저 쓴다.
- * 페이지가 2MB를 넘어 fetch 캐시에 안 들어가므로, 추출한 결과만 1시간 캐시한다.
+ * 페이지가 2MB를 넘어 fetch 캐시에 안 들어가므로, 추출한 결과만 캐시한다.
  */
 const getPlaylistPage = unstable_cache(
   async (playlistId: string): Promise<{ videos: Video[]; count: number | null } | null> => {

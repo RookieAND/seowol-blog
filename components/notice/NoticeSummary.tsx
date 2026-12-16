@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { toPlainText } from 'next-sanity';
 import { sortNotices } from './NoticeLabel';
 import RecentNotices from './RecentNotices';

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import RequestApplyLink from '@/components/request/RequestApplyLink';
 import { PageHero } from '@/components/ui/PageHero';
 import { btnLine } from '@/components/ui/ui';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import { type Locale, tx } from '@/lib/i18n';

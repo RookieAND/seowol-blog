@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { LangSwitch, Nav } from './Nav';
 import { type Locale, tx } from '@/lib/i18n';
 import { getSite } from '@/lib/site-data';

@@ -3,7 +3,7 @@
 @source '../components';
 
 @theme inline {
-  --font-sans: var(--font-core), 'Seowol Sans', var(--font-jp), 'Apple SD Gothic Neo', sans-serif;
+  --font-sans: var(--font-core), 'Seowol Sans', 'Noto Sans JP', 'Apple SD Gothic Neo', sans-serif;
 }
 
 @theme {

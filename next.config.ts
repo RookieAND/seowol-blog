@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   // Tailwind는 사이트 CSS에만 적용 (관리 화면 /studio 제외)
   turbopack: { rules: { 'site.css': { loaders: ['@tailwindcss/turbopack'] } } },
+  // public 파일은 기본값이 '매번 다시 확인'이라 재방문마다 요청이 나간다. 이미지를 바꿀 때는 파일 이름도 바꾼다
+  headers: async () => [{ source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] }],
   // 폐기한 예전 화면과 검토용 /v2 주소를 지금 주소로 보낸다
   redirects: async () => [
     // 언어가 없는 주소는 한국어로. proxy.ts로 하면 모든 요청마다 함수가 실행되어 여기서 처리한다

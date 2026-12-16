@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { notFound } from 'next/navigation';
 import CountUp from '@/components/home/CountUp';
 import HomeWorks from '@/components/home/HomeWorks';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { notFound } from 'next/navigation';
 import NoticeTabs, { prose } from '@/components/notice/NoticeTabs';
 import RichText from '@/components/ui/RichText';

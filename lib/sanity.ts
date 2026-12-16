@@ -2,6 +2,7 @@ import { createClient, type PortableTextBlock } from 'next-sanity';
 import { apiVersion, dataset, projectId, sanityConfigured } from '@/sanity/env';
 import { mockMeta, mockNotices, mockSections, mockTypes } from './mock';
 import { toBlocks } from './rich-text';
+import { REVALIDATE } from './site-config';
 
 const client = createClient({ projectId, dataset, apiVersion, useCdn: false });
 
@@ -25,7 +26,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         "featured": featured[]->videoId
       }`,
       {},
-      { next: { revalidate: 3600, tags: ['sanity'] } },
+      { next: { revalidate: REVALIDATE, tags: ['sanity'] } },
     );
   } catch {
     return null;
@@ -63,7 +64,7 @@ export async function getCommissionTypes(group: string): Promise<CommissionType[
     return await client.fetch<CommissionType[]>(
       `*[_type == "commissionType" && group == $group] | order(order asc){_id, group, name, priceText, perPersonFee, perPersonFeeJa, baseDays, rushOptions, priceTextJa, embedUrls, badge, description}`,
       { group },
-      { next: { revalidate: 3600, tags: ['sanity'] } },
+      { next: { revalidate: REVALIDATE, tags: ['sanity'] } },
     );
   } catch {
     return [];
@@ -76,7 +77,7 @@ export async function getRequiredNotice(): Promise<NoticeSection[]> {
   if (!sanityConfigured) return mockSections;
   try {
     const r = await client.fetch<{ sections?: NoticeSection[] } | null>(
-      `*[_type == "requiredNotice"][0]{sections}`, {}, { next: { revalidate: 3600, tags: ['sanity'] } },
+      `*[_type == "requiredNotice"][0]{sections}`, {}, { next: { revalidate: REVALIDATE, tags: ['sanity'] } },
     );
     return r?.sections ?? [];
   } catch {
@@ -102,7 +103,7 @@ export async function getVideoMetas(group: string): Promise<VideoMeta[]> {
     return await client.fetch<VideoMeta[]>(
       `*[_type == "videoMeta" && category == $group] | order(completedAt desc){videoId, titleKo, descriptionKo, clientName, completedAt, category, subType, editPoint, tags}`,
       { group },
-      { next: { revalidate: 3600, tags: ['sanity'] } },
+      { next: { revalidate: REVALIDATE, tags: ['sanity'] } },
     );
   } catch {
     return [];
@@ -117,7 +118,7 @@ export async function getNotices(): Promise<NoticeItem[]> {
     return await client.fetch<NoticeItem[]>(
       `*[_type == "notice" && category != "required"] | order(publishedAt desc){_id, category, title, body, publishedAt, pinned}`,
       {},
-      { next: { revalidate: 3600, tags: ['sanity'] } },
+      { next: { revalidate: REVALIDATE, tags: ['sanity'] } },
     );
   } catch {
     return [];

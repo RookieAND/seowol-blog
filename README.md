@@ -21,3 +21,11 @@ pnpm dev
 - Sanity 프로젝트 ID `cygqea4y`, 데이터셋 `production` (CORS: 배포 도메인 + localhost:3333, 웹훅: 게시 시 `/api/revalidate` 호출)
 - Vercel 환경변수: `DISCORD_WEBHOOK_URL`(신청 알림), `YOUTUBE_API_KEY`, `REVALIDATE_SECRET`, `NEXT_PUBLIC_SANITY_*`
 - 연도 버튼은 관리 화면 "사이트 설정 → 연도별 재생목록"에 라벨과 재생목록 주소로 넣는다. 영상 수와 최근 작업도 이 재생목록으로 계산한다. 새해에는 항목을 하나 추가하고 게시한다
+
+## 다른 Vercel 계정으로 옮기기
+1. 새 프로젝트에 위 환경변수를 모두 넣고 배포한다. 저장소가 비공개이면 Hobby 계정은 **계정 주인의 커밋만** 배포한다(Pro는 팀원이면 된다).
+2. Sanity 관리 페이지(manage) → API: CORS에 새 주소를 "Allow credentials"로 추가하고, 웹훅 주소를 `https://<새 주소>/api/revalidate?secret=<REVALIDATE_SECRET>`으로 바꾼다. 빠뜨리면 관리 화면 로그인이 안 되거나 게시한 내용이 최대 3시간 늦게 나온다.
+3. 관리 화면 로그인, 글 게시 후 바로 반영되는지, 신청서 알림을 확인한다.
+4. 예전 프로젝트는 새 주소로 넘기거나 내린다. 둘 다 켜 두면 유튜브 API 할당량을 두 배로 쓴다.
+
+사용량을 아끼는 설정: 재검증 간격 `REVALIDATE`(`lib/site-config.ts`), 링크 미리 받기를 줄인 `components/ui/Link.tsx`, 이미지 브라우저 저장(`next.config.ts`의 `headers`).
