@@ -11,7 +11,6 @@ export async function POST(req: NextRequest) {
   }
   revalidateTag('sanity', 'max');
   revalidateTag(YOUTUBE_TAG, 'max');
-  revalidatePath('/(v1)/[locale]', 'layout');
-  revalidatePath('/(v2)/[locale]', 'layout');
+  revalidatePath('/[locale]', 'layout');
   return NextResponse.json({ ok: true, at: Date.now() });
 }
