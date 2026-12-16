@@ -3,7 +3,7 @@ import WorksBrowser from '@/components/portfolio/WorksBrowser';
 import { PageHero } from '@/components/ui/PageHero';
 import { won } from '@/lib/format';
 import { isLocale, tx } from '@/lib/i18n';
-import { getWorks, getYears } from '@/lib/site-data';
+import { getCounts, getWorks, getYears } from '@/lib/site-data';
 import { metadataFor } from '@/lib/seo';
 
 export const generateMetadata = metadataFor('/portfolio');
@@ -12,7 +12,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = tx(locale);
-  const [years, works] = await Promise.all([getYears(), getWorks(locale)]);
+  const [years, works, { total }] = await Promise.all([getYears(), getWorks(locale), getCounts()]);
   return (
     <>
       <PageHero
@@ -20,10 +20,10 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
         image="nebula"
         title={t('포트폴리오', 'ポートフォリオ')}
         desc={t('작업한 영상을 연도와 분류별로 모아 두었어요.', '制作した映像を年や分類ごとにまとめました。')}
-        aside={works.length > 0 && (
+        aside={total > 0 && (
           <div className="flex flex-col gap-1.5 rounded-[20px] border border-white/10 bg-night/55 px-8 py-6 backdrop-blur-sm sm:items-end">
             <span className="text-sm font-bold text-sub">{t('지금까지 작업한 영상', 'これまでに制作した映像')}</span>
-            <span className="flex items-baseline gap-1.5"><span className="text-[clamp(44px,6vw,64px)] leading-none font-black tracking-[-0.04em] tabular-nums">{won(works.length)}</span><span className="text-[22px] font-bold text-sub">{t('편', '本')}</span></span>
+            <span className="flex items-baseline gap-1.5"><span className="text-[clamp(44px,6vw,64px)] leading-none font-black tracking-[-0.04em] tabular-nums">{won(total)}</span><span className="text-[22px] font-bold text-sub">{t('편', '本')}</span></span>
           </div>
         )}
       />

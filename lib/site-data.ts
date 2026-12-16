@@ -1,8 +1,8 @@
-import { countWorks, labelYear } from './format';
+import { countWorks, guessType, labelYear } from './format';
 import type { Locale } from './i18n';
 import { getSiteSettings, getVideoMetas } from './sanity';
 import { GROUPS, siteConfig, youtubePlaylistId, type Group } from './site-config';
-import { fallbackVideos, getChannelAvatars, getLocalizedTitles, getPlaylist, getVideosByIds, mockCounts, thumbUrl } from './youtube';
+import { fallbackVideos, getChannelAvatars, getLocalizedTitles, getPlaylist, getVerticalIds, getVideosByIds, mockCounts, thumbUrl } from './youtube';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Work = {
@@ -46,7 +46,7 @@ async function getPlaylists() {
 }
 const newestFirst = <T extends { to: number }>(l: T[]) => [...l].sort((a, b) => b.to - a.to);
 
-/** 메인의 작업한 영상 수: 재생목록 + 재생목록에 없는 등록 영상, 겹치면 한 번만. 의뢰자가 내린 영상도 작업한 것이므로 비공개·삭제도 센다. 올해 숫자는 라벨의 연도가 가장 큰 재생목록 기준 */
+/** 메인과 포트폴리오 상단의 작업한 영상 수: 재생목록 + 재생목록에 없는 등록 영상, 겹치면 한 번만. 의뢰자가 내린 영상도 작업한 것이므로 비공개·삭제도 센다. 올해 숫자는 라벨의 연도가 가장 큰 재생목록 기준 */
 export async function getCounts() {
   const [lists, metas] = await Promise.all([
     getPlaylists().then((l) => Promise.all(newestFirst(l).map(async (p) => ({ to: p.to, data: await getPlaylist(p.id) })))),
@@ -71,7 +71,7 @@ export async function getLatest(locale: Locale) {
 
 /**
  * 포트폴리오 목록: CMS에 등록한 영상 + 유튜브 재생목록 공개 영상 전부.
- * 등록하지 않은 영상은 대부분 MV라 "MV & PV · 타입외"로 넣는다. 다른 분류면 관리 화면 "영상 정보"에 등록한다.
+ * 등록하지 않은 영상은 세로 여부와 제목으로 분류를 추측한다(guessType). 틀리면 관리 화면 "영상 정보"에 등록한다.
  * 최신순이며, 날짜를 모르는 영상은 맨 뒤.
  */
 export async function getWorks(locale: Locale): Promise<Work[]> {
@@ -108,11 +108,12 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
   }
   for (const { videos } of lists) {
     const unregistered = videos.filter((v) => !out.has(v.id));
-    const ja = await getLocalizedTitles(unregistered.map((v) => v.id), locale);
+    const ids = unregistered.map((v) => v.id);
+    const [ja, vertical] = await Promise.all([getLocalizedTitles(ids, locale), getVerticalIds(ids)]);
     for (const v of unregistered) {
       const date = v.publishedAt || undefined;
       out.set(v.id, {
-        id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, group: 'mvpv', subType: '타입외', tags: v.tags ?? [], date,
+        id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, ...guessType(v.title, vertical.has(v.id)), tags: v.tags ?? [], date,
         years: yearsOf(v.id),
       });
     }

@@ -138,6 +138,22 @@ export async function getVideosByIds(ids: string[]): Promise<Record<string, { ti
   return out;
 }
 
+/** 세로로 긴 영상(숏츠)의 ID. 키가 없거나 실패하면 빠진다 */
+export async function getVerticalIds(ids: string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (!key()) return out;
+  for (let i = 0; i < ids.length; i += 50) {
+    try {
+      // maxHeight를 줘야 실제 비율의 embedWidth·embedHeight가 온다
+      const data = await yt<{ items: { id: string; player: { embedWidth?: string; embedHeight?: string } }[] }>('videos', { part: 'player', maxHeight: '720', id: ids.slice(i, i + 50).join(',') });
+      for (const v of data.items) if (Number(v.player.embedHeight) > Number(v.player.embedWidth)) out.add(v.id);
+    } catch {
+      /* 일부 실패해도 나머지는 표시 */
+    }
+  }
+  return out;
+}
+
 /** 채널 ID → 프로필 사진 주소 (50개씩 나눠 호출). 키가 없거나 실패하면 빠진다. */
 export async function getChannelAvatars(ids: string[]): Promise<Record<string, string>> {
   const out: Record<string, string> = {};

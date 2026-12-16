@@ -31,3 +31,16 @@ export function countWorks(lists: { to: number; ids: string[] }[], registered: {
   const thisYear = [...extra.values()].filter((d) => d?.startsWith(String(lists[0].to))).length;
   return { thisYear: new Set(lists.filter((l) => l.to === lists[0].to).flatMap((l) => l.ids)).size + thisYear, total: listed.size + extra.size };
 }
+
+/** 관리 화면에 등록하지 않은 영상의 분류 추측. 세로 영상은 숏츠, 나머지는 제목으로 보고, 모르면 대부분인 MV로 둔다 */
+export function guessType(title: string, vertical: boolean) {
+  if (vertical) return { group: 'etc', subType: '숏츠' } as const;
+  if (!/cover|커버/i.test(title)) {
+    if (/대기\s*화면/.test(title)) return { group: 'etc', subType: '대기화면' } as const;
+    if (/화면\s*전환|스팅어/.test(title)) return { group: 'etc', subType: '스팅어' } as const;
+    if (/데뷔|debut/i.test(title)) return { group: 'etc', subType: '데뷔PV' } as const;
+    if (/^\[?pv\]/i.test(title)) return { group: 'etc', subType: '기타PV' } as const;
+    if (/라디오|\d화\s*:/.test(title)) return { group: 'longform', subType: '라디오' } as const;
+  }
+  return { group: 'mvpv', subType: '타입외' } as const;
+}
