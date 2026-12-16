@@ -42,10 +42,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   return (
     <footer className="border-t border-white/6">
       <div className="wrap flex flex-col gap-7 pt-10 pb-12 text-sm text-dim lg:flex-row lg:items-center lg:justify-between">
-        <div className="leading-relaxed">
-          <p><span className="font-extrabold text-fg">{t('강서월', 'カンソウォル')}</span> · {t('작업 의뢰 통합 사이트', '制作依頼 統合サイト')}</p>
-          <p>© {t('강서월', 'カンソウォル')}</p>
-        </div>
+        <p className="flex items-baseline gap-3"><span className="font-extrabold text-fg">{t('강서월', 'カンソウォル')}</span><span className="tabular-nums">© {new Date().getFullYear()}</span></p>
         <nav aria-label={t('연락처', 'お問い合わせ先')}>
           <ul className="flex flex-wrap gap-2">
             {links.map((l) => {
