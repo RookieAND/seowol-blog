@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PlayBadge, Thumb } from '@/components/ui/WorkCard';
-import { btnPri } from '@/components/ui/ui';
 import { type Money, money, withRo, won } from '@/lib/format';
 import { type Locale, tx } from '@/lib/i18n';
 import { youtubeWatchUrl } from '@/lib/site-config';
@@ -106,10 +105,7 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
             </>
           )}
 
-          <div className="mt-9 flex flex-col justify-between gap-5 border-t border-white/8 pt-7 sm:flex-row sm:items-center">
-            <span className="text-[15px] text-sub">{t('추가 옵션(썸네일 · 숏츠 · 자막)은 아래에서 확인하세요.', '追加オプション（サムネイル · ショート · 字幕）は下でご確認ください。')}</span>
-            <Link href={`/${locale}/apply?type=${applyType}&sub=${encodeURIComponent(ty.key)}`} className={`${btnPri} shrink-0`}>{t(`${withRo(ty.name)} 신청하기`, `${ty.name}で申し込む`)}</Link>
-          </div>
+          <Link href={`/${locale}/apply?type=${applyType}&sub=${encodeURIComponent(ty.key)}`} className="mt-9 flex h-16 w-full items-center justify-center rounded-2xl bg-fill text-lg font-extrabold text-white transition-colors hover:bg-lav hover:text-night">{t(`${withRo(ty.name)} 신청하기`, `${ty.name}で申し込む`)}</Link>
         </div>
       </article>
     </div>
