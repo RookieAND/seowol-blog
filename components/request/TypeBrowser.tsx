@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PlayBadge, Thumb } from '@/components/ui/WorkCard';
 import { btnPri } from '@/components/ui/ui';
-import { type Money, money, withRo, won } from '@/lib/format';
+import { type Money, withRo, won } from '@/lib/format';
 import { type Locale, tx } from '@/lib/i18n';
 import { youtubeWatchUrl } from '@/lib/site-config';
 
@@ -33,7 +33,6 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
   const boxes: { icon: IconName; label: string; value: string; unit: string; note: string }[] = [];
   if (ty.fee) boxes.push({ icon: 'people', label: t('인원 추가', '人数追加'), value: `+${won(ty.fee.n)}`, unit: ty.fee.unit, note: t('1인당', '1名あたり') });
   if (ty.days != null) boxes.push({ icon: 'clock', label: t('기본 작업 기간', '基本制作期間'), value: String(ty.days), unit: t('일', '日'), note: t('신청서 확정 후', '申込書の確定後') });
-  const rush = [{ label: t('기본 일정', '基本日程'), fee: money(locale, 0, 0)! }, ...ty.rush];
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[260px_1fr]">
@@ -77,20 +76,6 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
                 </div>
               ))}
             </div>
-          )}
-
-          {ty.rush.length > 0 && (
-            <>
-              <h4 className="mt-10 mb-3.5 text-lg font-extrabold">{t('일정이 급하다면', 'お急ぎの場合')}</h4>
-              <div className="grid gap-3.5 sm:grid-cols-3">
-                {rush.map((r, i) => (
-                  <div key={i} className={`flex flex-col gap-3 rounded-2xl border px-6 py-5.5 ${i ? 'border-white/8 bg-white/3' : 'border-tint/40 bg-tint/12'}`}>
-                    <span className="flex items-center gap-2 text-[15px] font-extrabold"><Icon name="clock" size={15} className="text-mvpv" />{r.label}</span>
-                    <span className="mt-auto text-2xl font-black tabular-nums">+{won(r.fee.n)}{r.fee.unit}</span>
-                  </div>
-                ))}
-              </div>
-            </>
           )}
 
           {ty.samples.length > 0 && (
