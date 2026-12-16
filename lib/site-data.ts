@@ -72,13 +72,13 @@ export async function getLatest(locale: Locale) {
 }
 
 /**
- * 포트폴리오 목록: CMS에 등록한 영상 + 유튜브 재생목록 영상(분류 없음).
- * ponytail: 재생목록마다 앞쪽 100개까지(API 키가 있으면 50개)만 읽는다. 전부 필요해지면 getLatestVideos에 페이지 넘김을 추가.
+ * 포트폴리오 목록: CMS에 등록한 영상 + 유튜브 재생목록 공개 영상 전부.
+ * 등록하지 않은 영상은 분류가 없어 "전체"에만 나오고, 등록한 영상 뒤에 놓인다.
  */
 export async function getWorks(locale: Locale): Promise<Work[]> {
   const [metas, lists] = await Promise.all([
     Promise.all(GROUPS.map(getVideoMetas)).then((l) => l.flat()),
-    getWorkPlaylists().then((l) => Promise.all(l.map(async (p) => ({ ...p, videos: (await getLatestVideos(p.id, 100)) ?? [] })))),
+    getWorkPlaylists().then((l) => Promise.all(l.map(async (p) => ({ ...p, videos: (await getLatestVideos(p.id, Infinity)) ?? [] })))),
   ]);
   const yt = await getVideosByIds(metas.map((m) => m.videoId));
   const clientChannel = (m: (typeof metas)[number]) => {
@@ -103,9 +103,9 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
     });
   }
   for (const { from, to, videos } of lists) {
-    const ja = await getLocalizedTitles(videos.slice(0, 50).map((v) => v.id), locale);
-    for (const v of videos) {
-      if (out.has(v.id)) continue;
+    const unregistered = videos.filter((v) => !out.has(v.id));
+    const ja = await getLocalizedTitles(unregistered.map((v) => v.id), locale);
+    for (const v of unregistered) {
       const date = v.publishedAt || undefined;
       out.set(v.id, {
         id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, tags: v.tags ?? [], date,

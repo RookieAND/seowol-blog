@@ -28,8 +28,8 @@ export function Header({ locale }: { locale: Locale }) {
 
 // 주소로 알아보는 연락처. 아이콘은 로고 모양만 딴 단색 그림이라 글자색을 따라간다
 const CONTACTS = [
-  { host: 'open.kakao.com', mark: 'openkakao.webp', name: ['오픈카톡', 'オープンカカオ'] },
-  { host: 'discord.gg', mark: 'discord.webp', name: ['디스코드', 'ディスコード'] },
+  { host: 'open.kakao.com', mark: 'openkakao.svg', name: ['오픈카톡', 'オープンカカオ'] },
+  { host: 'discord.gg', mark: 'discord.svg', name: ['디스코드', 'ディスコード'] },
   { host: 'kmong.com', mark: 'kmong.webp', name: ['크몽', 'クモン'] },
   { host: 'artmug.kr', mark: 'artmug.webp', name: ['아트머그', 'アートマグ'] },
   { host: 'crepe.cm', mark: 'crepe.svg', name: ['크레페', 'クレペ'] },

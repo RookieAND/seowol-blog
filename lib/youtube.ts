@@ -88,9 +88,10 @@ type PlaylistItem = {
     thumbnails?: Record<string, { url: string }>;
   };
   status?: { privacyStatus: string };
+  contentDetails?: { videoPublishedAt?: string };
 };
 
-/** 재생목록 최신 영상 N개. 비공개/삭제 영상은 제외. */
+/** 재생목록 앞쪽 영상 N개 (50개씩 넘겨 읽음, Infinity면 전부). 비공개/삭제 영상은 제외. */
 export async function getLatestVideos(playlistId: string | undefined, limit = 20): Promise<Video[] | null> {
   if (!playlistId) return null;
   if (!key()) {
@@ -98,47 +99,48 @@ export async function getLatestVideos(playlistId: string | undefined, limit = 20
     if (page?.videos.length) return page.videos.slice(0, limit);
     return getLatestVideosRss(playlistId, limit);
   }
+  const videos: Video[] = [];
   try {
-    const data = await yt<{ items: PlaylistItem[] }>('playlistItems', {
-      part: 'snippet,status',
-      playlistId,
-      maxResults: String(Math.min(50, limit * 2)),
-    });
-    return data.items
-      .filter((i) => i.status?.privacyStatus === 'public' && i.snippet.title !== 'Private video')
-      .slice(0, limit)
-      .map((i) => withTags({
-        id: i.snippet.resourceId.videoId,
-        title: i.snippet.title,
-        thumbnail:
-          i.snippet.thumbnails?.maxres?.url ??
-          i.snippet.thumbnails?.high?.url ??
-          i.snippet.thumbnails?.medium?.url ??
-          null,
-        publishedAt: i.snippet.publishedAt,
-      }));
+    let pageToken: string | undefined;
+    do {
+      const data = await yt<{ items: PlaylistItem[]; nextPageToken?: string }>('playlistItems', {
+        part: 'snippet,status,contentDetails', playlistId, maxResults: String(Math.min(50, limit * 2)), ...(pageToken && { pageToken }),
+      });
+      for (const i of data.items) {
+        if (i.status?.privacyStatus !== 'public' || i.snippet.title === 'Private video') continue;
+        const th = i.snippet.thumbnails;
+        videos.push(withTags({
+          id: i.snippet.resourceId.videoId,
+          title: i.snippet.title,
+          thumbnail: th?.maxres?.url ?? th?.high?.url ?? th?.medium?.url ?? null,
+          // snippet.publishedAt은 재생목록에 넣은 날이라 영상 공개일을 먼저 쓴다
+          publishedAt: i.contentDetails?.videoPublishedAt ?? i.snippet.publishedAt,
+        }));
+      }
+      pageToken = data.nextPageToken;
+    } while (pageToken && videos.length < limit);
   } catch {
-    return null;
+    if (!videos.length) return null; // 중간에 실패하면 읽은 데까지 표시
   }
+  return videos.slice(0, limit);
 }
 
 /** 일본어 제목: 업로더가 localizations.ja를 등록한 경우에만 존재. 없으면 원본 제목 사용. */
 export async function getLocalizedTitles(ids: string[], locale: Locale): Promise<Record<string, string>> {
   if (locale === 'ko' || !key() || ids.length === 0) return {};
-  try {
-    const data = await yt<{ items: { id: string; localizations?: Record<string, { title: string }> }[] }>(
-      'videos',
-      { part: 'localizations', id: ids.join(',') },
-    );
-    const out: Record<string, string> = {};
-    for (const v of data.items) {
-      const t = v.localizations?.[locale]?.title;
-      if (t) out[v.id] = splitHashtags(t).title;
+  const out: Record<string, string> = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    try {
+      const data = await yt<{ items: { id: string; localizations?: Record<string, { title: string }> }[] }>('videos', { part: 'localizations', id: ids.slice(i, i + 50).join(',') });
+      for (const v of data.items) {
+        const t = v.localizations?.[locale]?.title;
+        if (t) out[v.id] = splitHashtags(t).title;
+      }
+    } catch {
+      /* 일부 실패해도 나머지는 표시 */
     }
-    return out;
-  } catch {
-    return {};
   }
+  return out;
 }
 
 /* ---------- 키가 없을 때 쓰는 목 데이터 ---------- */

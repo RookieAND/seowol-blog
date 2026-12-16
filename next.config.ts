@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
     // 언어가 없는 주소는 한국어로. proxy.ts로 하면 모든 요청마다 함수가 실행되어 여기서 처리한다
     { source: '/', destination: '/ko', permanent: false },
     { source: '/:path((?!(?:ko|ja|api|studio)(?:/|$)|_|.*\\..*).+)', destination: '/ko/:path', permanent: false },
+    // 배포 전에 열어 둔 화면이 부르는 예전 이미지 주소
+    { source: '/images/:name(discord|openkakao).png', destination: '/images/:name.svg', permanent: true },
+    { source: '/images/:name(discord|openkakao).webp', destination: '/images/:name.svg', permanent: true },
+    { source: '/images/:name(kmong|artmug).png', destination: '/images/:name.webp', permanent: true },
+    { source: '/images/:name(crescent|dusk|hills|moon-sea|moonrise|nebula).jpg', destination: '/images/:name.webp', permanent: true },
     { source: '/:locale(ko|ja)/v2/:path*', destination: '/:locale/:path*', permanent: true },
     { source: '/:locale(ko|ja)/contact/:path*', destination: '/:locale/apply', permanent: true },
     { source: '/:locale(ko|ja)/portfolio/:group(mvpv|longform|etc)', destination: '/:locale/portfolio', permanent: true },

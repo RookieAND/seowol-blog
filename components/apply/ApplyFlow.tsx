@@ -365,7 +365,7 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
               {[[kakaoUrl, t('오픈카톡으로 문의', 'オープンカカオで問い合わせ'), 'openkakao'], [discordUrl, t('디스코드로 문의', 'ディスコードで問い合わせ'), 'discord']].map(([url, name, icon]) => (
                 <a key={icon} href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="flex size-11 items-center justify-center rounded-xl border border-white/14 bg-white/3 transition-colors hover:border-lav">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/${icon}.webp`} alt="" className="size-6.5 rounded-md" />
+                  <img src={`/images/${icon}.svg`} alt="" className="size-6.5 rounded-md" />
                 </a>
               ))}
             </span>
