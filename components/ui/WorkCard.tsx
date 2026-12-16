@@ -36,6 +36,7 @@ export function WorkCard({ work: w, locale, size = 'md' }: { work: Work; locale:
         {w.group && (
           <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.75 rounded-full border border-white/14 bg-night/72 px-2.5 py-1.25 text-xs font-extrabold backdrop-blur-sm">
             <Dot group={w.group} glow />{groupLabel(w.group, locale)}
+            {w.subType && <><span aria-hidden="true" className="h-2.5 w-px bg-white/25" /><span className="font-bold text-soft">{w.subType}</span></>}
           </span>
         )}
         {size === 'lg' && <PlayBadge />}
