@@ -37,12 +37,12 @@ export default async function NoticeSummary({ locale }: { locale: Locale }) {
         )}
         <Link href={p('/notice')} className={linkRow}>
           <span className="flex items-center gap-4"><span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-fill text-white"><Icon name="book" size={22} /></span><span><b className="block text-lg font-extrabold">{t('필독사항 전체 읽기', '必読事項をすべて読む')}</b><span className="text-sm text-sub">{t('의뢰 전에 꼭 확인할 내용을 한곳에 모아 두었어요.', '依頼前に必ず確認していただきたい内容をまとめました。')}</span></span></span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-extrabold text-lav">{t('읽어보기', '読む')}<Icon name="arrow" stroke={2.2} /></span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-extrabold text-lav">{t('읽어보기', '読む')}</span>
         </Link>
         <RecentNotices locale={locale} items={board.map((n) => ({ id: n._id, category: n.category, pinned: n.pinned, title: pick(n.title, locale), date: n.publishedAt }))} />
         <Link href={p('/notice/board')} className={linkRow}>
           <span className="flex items-center gap-4"><span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-fill text-white"><Icon name="horn" size={22} /></span><span><b className="block text-lg font-extrabold">{t('공지 · 이벤트 전체 보기', 'お知らせ · イベントをすべて見る')}</b><span className="text-sm text-sub">{t('지난 공지와 진행 중인 이벤트를 한곳에서 확인하세요.', '過去のお知らせと開催中のイベントをまとめてご確認ください。')}</span></span></span>
-          <span className="inline-flex shrink-0 items-center gap-3"><span className="rounded-full bg-tint/22 px-2.5 py-1 text-[13px] font-extrabold text-soft">{board.length}{t('건', '件')}</span><span className="inline-flex items-center gap-1.5 text-[15px] font-extrabold text-lav">{t('전체 보기', 'すべて見る')}<Icon name="arrow" stroke={2.2} /></span></span>
+          <span className="inline-flex shrink-0 items-center gap-3"><span className="rounded-full bg-tint/22 px-2.5 py-1 text-[13px] font-extrabold text-soft">{board.length}{t('건', '件')}</span><span className="inline-flex items-center gap-1.5 text-[15px] font-extrabold text-lav">{t('전체 보기', 'すべて見る')}</span></span>
         </Link>
       </div>
     </section>

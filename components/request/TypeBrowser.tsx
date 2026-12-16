@@ -94,7 +94,7 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
 
           <div className="mt-9 flex flex-col justify-between gap-5 border-t border-white/8 pt-7 sm:flex-row sm:items-center">
             <span className="text-[15px] text-sub">{t('추가 옵션(썸네일 · 숏츠 · 자막)은 아래에서 확인하세요.', '追加オプション（サムネイル · ショート · 字幕）は下でご確認ください。')}</span>
-            <Link href={`/${locale}/apply?type=${applyType}&sub=${encodeURIComponent(ty.key)}`} className={`${btnPri} shrink-0`}>{t(`${withRo(ty.name)} 신청하기`, `${ty.name}で申し込む`)}<Icon name="arrow" stroke={2.2} /></Link>
+            <Link href={`/${locale}/apply?type=${applyType}&sub=${encodeURIComponent(ty.key)}`} className={`${btnPri} shrink-0`}>{t(`${withRo(ty.name)} 신청하기`, `${ty.name}で申し込む`)}</Link>
           </div>
         </div>
       </article>

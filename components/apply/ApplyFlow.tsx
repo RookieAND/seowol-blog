@@ -305,9 +305,9 @@ export default function ApplyFlow({ locale, kakaoUrl, discordUrl }: { locale: Lo
           <input ref={honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />
           {!confirming && alert}
           <div className="mt-10 flex gap-3 lg:mt-12">
-            {step > 1 && <button type="button" onClick={() => go((step - 1) as Step)} className="inline-flex h-15 flex-1 items-center justify-center gap-2.5 rounded-2xl border border-white/20 bg-white/3 text-[17px] font-extrabold text-soft transition-colors hover:border-lav hover:text-lav"><Icon name="back" size={18} stroke={2.2} />{t('이전', '戻る')}</button>}
+            {step > 1 && <button type="button" onClick={() => go((step - 1) as Step)} className="inline-flex h-15 flex-1 items-center justify-center gap-2.5 rounded-2xl border border-white/20 bg-white/3 text-[17px] font-extrabold text-soft transition-colors hover:border-lav hover:text-lav">{t('이전', '戻る')}</button>}
             <button type="submit" className="inline-flex h-15 flex-1 items-center justify-center gap-2.5 rounded-2xl bg-fill text-[17px] font-black text-white transition-colors hover:bg-lav hover:text-night">
-              {step < 3 ? t('다음', '次へ') : ui('submit', locale)}<Icon name="arrow" size={18} stroke={2.4} />
+              {step < 3 ? t('다음', '次へ') : ui('submit', locale)}
             </button>
           </div>
 

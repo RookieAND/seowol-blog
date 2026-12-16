@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { NoticeLabel } from './NoticeLabel';
-import { Icon } from '@/components/ui/Icon';
 import { Empty, pill } from '@/components/ui/ui';
 import { ymd } from '@/lib/format';
 import { type Locale, tx } from '@/lib/i18n';
@@ -27,10 +26,9 @@ export default function RecentNotices({ items, locale }: { items: Item[]; locale
       </div>
       <div key={cat} className="flex animate-fade-up flex-col gap-2.5">
         {shown.map((n) => (
-          <Link key={n.id} href={`/${locale}/notice/board#${n.id}`} className={`grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 rounded-[14px] border px-5 py-4.5 transition-colors hover:border-tint/60 sm:grid-cols-[1fr_auto_auto] ${n.pinned ? 'border-tint/45 bg-tint/12' : 'border-white/7 bg-white/3'}`}>
+          <Link key={n.id} href={`/${locale}/notice/board#${n.id}`} className={`grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 rounded-[14px] border px-5 py-4.5 transition-colors hover:border-tint/60 ${n.pinned ? 'border-tint/45 bg-tint/12' : 'border-white/7 bg-white/3'}`}>
             <NoticeLabel {...n} locale={locale} />
             <time className="row-start-2 text-sm font-semibold text-dim tabular-nums sm:row-start-auto">{ymd(n.date)}</time>
-            <Icon name="right" size={18} className="row-span-2 text-dim sm:row-span-1" />
           </Link>
         ))}
         {!shown.length && <Empty>{t('표시할 내용이 없습니다', '該当する項目がありません')}</Empty>}

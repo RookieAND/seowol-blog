@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import NoticeTabs, { prose } from '@/components/notice/NoticeTabs';
-import { Icon } from '@/components/ui/Icon';
 import RichText from '@/components/ui/RichText';
 import { band, btnPri, Empty } from '@/components/ui/ui';
 import { isLocale, tx } from '@/lib/i18n';
@@ -35,7 +34,7 @@ export default async function NoticePage({ params }: { params: Promise<{ locale:
         </div>
         <div className={`reveal ${band} mt-8`}>
           <b>{t('다 읽으셨다면 신청서를 작성해 주세요.', 'お読みいただけましたら、申込書をご記入ください。')}</b>
-          <Link href={`/${locale}/apply`} className={`${btnPri} shrink-0`}>{t('신청서 작성하기', '申込書を作成する')}<Icon name="arrow" stroke={2.2} /></Link>
+          <Link href={`/${locale}/apply`} className={`${btnPri} shrink-0`}>{t('신청서 작성하기', '申込書を作成する')}</Link>
         </div>
       </section>
     </>

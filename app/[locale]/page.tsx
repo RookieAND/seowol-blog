@@ -144,7 +144,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       : <span className="text-[26px] leading-[54px] font-extrabold text-sub">{t('별도 문의', '要問い合わせ')}</span>}
                   </div>
                 </div>
-                <Link href={p(`/request/${g}`)} className={`mt-6 flex h-12.5 items-center justify-center gap-2 rounded-xl border text-[15px] font-extrabold transition-colors ${main ? 'border-fill bg-fill text-white hover:border-lav hover:bg-lav hover:text-night' : 'border-white/20 hover:border-lav hover:text-lav'}`}>{t('가격표 보기', '料金表を見る')}<Icon name="arrow" stroke={2.2} /></Link>
+                <Link href={p(`/request/${g}`)} className={`mt-6 flex h-12.5 items-center justify-center gap-2 rounded-xl border text-[15px] font-extrabold transition-colors ${main ? 'border-fill bg-fill text-white hover:border-lav hover:bg-lav hover:text-night' : 'border-white/20 hover:border-lav hover:text-lav'}`}>{t('가격표 보기', '料金表を見る')}</Link>
               </article>
             );
           })}
@@ -169,7 +169,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               )}
               <span className="flex flex-col gap-1.5"><span className="text-xl font-extrabold">{t('포트폴리오 전체 보기', 'ポートフォリオをすべて見る')}</span><span className="text-sm text-dim">{t(`${since}년부터 작업한 모든 영상을 분류별로 볼 수 있어요.`, `${since}年から制作したすべての映像を分類ごとにご覧いただけます。`)}</span></span>
             </span>
-            <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-fill text-white transition-colors group-hover:bg-lav group-hover:text-night"><Icon name="arrow" size={22} stroke={2.2} /></span>
           </Link>
         </div>
       </section>

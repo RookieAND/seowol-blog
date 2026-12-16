@@ -78,7 +78,7 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
       <section className="wrap pt-10 pb-20 lg:pb-28">
         <div className="mb-5 flex min-h-9 items-center justify-between gap-4">
           <span aria-live="polite" className="text-sub"><b className="text-fg">{summary || t('전체', 'すべて')}</b> {t(`결과 ${shown.length}편`, `${shown.length}本`)}</span>
-          {summary && <button type="button" onClick={reset} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-white/12 px-3.5 text-sm font-bold text-mute transition-colors hover:border-white/30"><Icon name="reset" size={14} stroke={2.2} />{t('필터 초기화', 'リセット')}</button>}
+          {summary && <button type="button" onClick={reset} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-white/12 px-3.5 text-sm font-bold text-mute transition-colors hover:border-white/30">{t('필터 초기화', 'リセット')}</button>}
         </div>
         {shown.length
           ? <div key={[q, year, group, sub, tag].join()} className="grid animate-fade-up gap-5 sm:grid-cols-2 lg:grid-cols-4">{shown.slice(0, count).map((w) => <WorkCard key={w.id} work={w} locale={locale} size="sm" />)}</div>
@@ -86,7 +86,7 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
         {shown.length > count && (
           <div className="mt-12 flex justify-center">
             <button type="button" onClick={() => setCount(count + PAGE)} className="inline-flex h-14 items-center gap-2.5 rounded-[14px] border border-white/20 bg-white/3 px-8 font-extrabold transition-colors hover:border-lav hover:text-lav">
-              {t('더 보기', 'もっと見る')}<span className="text-sm font-bold text-dim tabular-nums">{count} / {shown.length}</span><Icon name="down" stroke={2.2} />
+              {t('더 보기', 'もっと見る')}<span className="text-sm font-bold text-dim tabular-nums">{count} / {shown.length}</span>
             </button>
           </div>
         )}

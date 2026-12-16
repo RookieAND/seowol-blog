@@ -103,7 +103,7 @@ export default async function RequestPage({ params }: { params: Params }) {
         <div className={`reveal ${band}`}>
           <span><b className="block text-xl font-extrabold">{t('어떤 타입이 맞을지 모르겠다면', 'どのタイプが合うか迷ったら')}</b><span className="mt-1.5 block text-[15px] text-mute">{t('원하는 분위기나 참고 영상을 보내주시면 맞는 타입과 견적을 안내드려요.', 'ご希望の雰囲気や参考映像をお送りいただければ、合うタイプとお見積りをご案内します。')}</span></span>
           <span className="flex shrink-0 flex-wrap gap-2.5">
-            <Link href={`${apply}?type=${g}`} className={btnPri}>{t('신청서 작성하기', '申込書を作成する')}<Icon name="arrow" stroke={2.2} /></Link>
+            <Link href={`${apply}?type=${g}`} className={btnPri}>{t('신청서 작성하기', '申込書を作成する')}</Link>
             <a href={site.kakaoUrl} target="_blank" rel="noopener noreferrer" className={btnLine}>{t('오픈카톡 문의', 'オープンカカオで相談')}</a>
           </span>
         </div>
