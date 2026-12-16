@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import DateInput from '@/components/DateInput';
 import type { Locale } from '@/lib/i18n';
-import { tr, ui } from '@/lib/apply-i18n';
+import { invalidKey, tr, ui } from '@/lib/apply-i18n';
 import { CREDIT_KEYS, FORMS, FORM_LABELS, FORM_TYPES, type Field, type FormType } from '@/lib/apply-forms';
 
 type Values = Record<string, unknown>;
@@ -49,7 +50,7 @@ export default function ApplyForm({ locale }: { locale: Locale }) {
       if (res.ok && data.ok) return setStatus('done');
       if (data.error === 'invalid') {
         setInvalid(data.fields ?? []);
-        setMessage(ui('invalid', locale));
+        setMessage(ui(invalidKey(data.fields ?? []), locale));
       } else if (data.error === 'too_many') setMessage(ui('tooMany', locale));
       else setMessage(ui('failed', locale));
       setStatus('error');
@@ -148,6 +149,11 @@ function Row({ f, values, set, bad, locale }: { f: Field; values: Values; set: (
       <span className="row-label">{tr(f.label, locale)}</span>
       {f.kind === 'textarea' ? (
         <textarea rows={5} value={(v as string) ?? ''} placeholder={f.placeholder ? tr(f.placeholder, locale) : undefined} maxLength={1500} onChange={(e) => set(f.key, e.target.value)} />
+      ) : f.kind === 'date' ? (
+        <div style={{ padding: '4px 0' }}>
+          <DateInput value={(v as string) ?? ''} onValue={(d) => set(f.key, d)} aria-label={tr(f.label, locale)} aria-invalid={bad || undefined} placeholder={f.placeholder && tr(f.placeholder, locale)} pickLabel={ui('openCalendar', locale)} />
+          {f.note && <small style={{ display: 'block', padding: '0 16px', fontSize: 12, color: '#b3b3c8' }}>{tr(f.note, locale)}</small>}
+        </div>
       ) : (
         <input value={(v as string) ?? ''} placeholder={f.placeholder ? tr(f.placeholder, locale) : undefined} maxLength={500} onChange={(e) => set(f.key, e.target.value)} />
       )}

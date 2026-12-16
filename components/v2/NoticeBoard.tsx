@@ -16,7 +16,7 @@ export default function NoticeBoard({ posts, locale }: { posts: Post[]; locale: 
   const [open, setOpen] = useState<string | null>(posts[0]?.id ?? null);
   const t = tx(locale);
 
-  // 메인에서 특정 글(#글ID)을 누르고 들어온 경우: 그 글이 있는 쪽을 열고 이동
+  // 영상 타입 화면에서 특정 글(#글ID)을 누르고 들어온 경우: 그 글이 있는 쪽을 열고 이동
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     const i = posts.findIndex((p) => p.id === id);
@@ -52,7 +52,7 @@ export default function NoticeBoard({ posts, locale }: { posts: Post[]; locale: 
         {list.slice(page * PAGE, (page + 1) * PAGE).map((p) => {
           const on = open === p.id;
           return (
-            <article key={p.id} id={p.id} className={`rounded-2xl border ${p.pinned ? 'border-pri/45 bg-pri/12' : 'border-white/8 bg-card'}`}>
+            <article key={p.id} id={p.id} className={`rounded-2xl border ${p.pinned ? 'border-tint/45 bg-tint/12' : 'border-white/8 bg-card'}`}>
               <button type="button" aria-expanded={on} aria-controls={`${p.id}-body`} onClick={() => setOpen(on ? null : p.id)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 px-5 py-5 text-left sm:grid-cols-[1fr_auto_auto] sm:px-6">
                 <NoticeLabel {...p} locale={locale} />
                 <time className="row-start-2 text-sm font-semibold text-dim tabular-nums sm:row-start-auto">{ymd(p.date)}</time>
@@ -67,7 +67,7 @@ export default function NoticeBoard({ posts, locale }: { posts: Post[]; locale: 
       {pages > 1 && (
         <nav aria-label={t('쪽 이동', 'ページ移動')} className="mt-10 flex flex-wrap justify-center gap-1.5">
           {Array.from({ length: pages }, (_, i) => (
-            <button key={i} type="button" aria-current={i === page ? 'page' : undefined} onClick={() => setPage(i)} className={`size-10 rounded-[10px] border text-sm font-bold transition-colors ${i === page ? 'border-pri bg-pri/16' : 'border-white/10 text-sub hover:border-white/30'}`}>{i + 1}</button>
+            <button key={i} type="button" aria-current={i === page ? 'page' : undefined} onClick={() => setPage(i)} className={`size-10 rounded-[10px] border text-sm font-bold transition-colors ${i === page ? 'border-pri bg-tint/16' : 'border-white/10 text-sub hover:border-white/30'}`}>{i + 1}</button>
           ))}
         </nav>
       )}

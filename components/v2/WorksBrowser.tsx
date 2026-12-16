@@ -48,7 +48,7 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
             <>
               <span className="text-sm font-extrabold text-acc">{t('세부 타입', '詳細タイプ')}</span>
               <div className="flex flex-wrap gap-2">
-                {subs.map((s) => <button key={s} type="button" aria-pressed={sub === s} onClick={change(() => setSub(sub === s ? null : s))} className={`h-9 rounded-[10px] border px-3.5 text-sm font-bold transition-colors ${sub === s ? 'border-pri bg-pri/16 text-fg' : 'border-white/10 bg-white/3 text-mute hover:border-white/30'}`}>{s}</button>)}
+                {subs.map((s) => <button key={s} type="button" aria-pressed={sub === s} onClick={change(() => setSub(sub === s ? null : s))} className={`h-9 rounded-[10px] border px-3.5 text-sm font-bold transition-colors ${sub === s ? 'border-pri bg-tint/16 text-fg' : 'border-white/10 bg-white/3 text-mute hover:border-white/30'}`}>{s}</button>)}
               </div>
             </>
           )}
@@ -56,7 +56,7 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
             <>
               <span className="text-sm font-extrabold text-acc">{t('태그', 'タグ')}</span>
               <div className="flex flex-wrap gap-2">
-                {tags.map((g) => <button key={g} type="button" aria-pressed={tag === g} onClick={change(() => setTag(tag === g ? null : g))} className={`h-8 rounded-full px-3 text-[13px] font-bold transition-colors ${tag === g ? 'bg-pri text-night' : 'bg-pri/14 text-soft hover:bg-pri/28'}`}>#{g.replace(/^#/, '')}</button>)}
+                {tags.map((g) => <button key={g} type="button" aria-pressed={tag === g} onClick={change(() => setTag(tag === g ? null : g))} className={`h-8 rounded-full px-3 text-[13px] font-bold transition-colors ${tag === g ? 'bg-pri text-night' : 'bg-tint/14 text-soft hover:bg-tint/28'}`}>#{g.replace(/^#/, '')}</button>)}
               </div>
             </>
           )}

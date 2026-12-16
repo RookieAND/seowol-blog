@@ -15,7 +15,7 @@ export default function NoticeTabs({ locale, active }: { locale: Locale; active:
       {tabs.map((x) => {
         const on = x.key === active;
         return (
-          <Link key={x.key} href={`/${locale}/v2/notice${x.href}`} scroll={false} aria-current={on ? 'page' : undefined} className={`flex items-center gap-4 rounded-[18px] border-[1.5px] px-6.5 py-5.5 transition-colors ${on ? 'border-pri bg-pri/16' : 'border-white/8 bg-card hover:border-white/25'}`}>
+          <Link key={x.key} href={`/${locale}/v2/notice${x.href}`} scroll={false} aria-current={on ? 'page' : undefined} className={`flex items-center gap-4 rounded-[18px] border-[1.5px] px-6.5 py-5.5 transition-colors ${on ? 'border-pri bg-tint/16' : 'border-white/8 bg-card hover:border-white/25'}`}>
             <span className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] ${on ? 'bg-pri text-night' : 'bg-white/6 text-sub'}`}><Icon name={x.icon} size={22} /></span>
             <span><span className={`block text-xl font-extrabold ${on ? '' : 'text-mute'}`}>{x.title}</span><span className={`mt-1 block text-sm ${on ? 'text-soft' : 'text-dim'}`}>{x.desc}</span></span>
           </Link>

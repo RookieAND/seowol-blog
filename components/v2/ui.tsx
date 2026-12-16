@@ -12,6 +12,7 @@ const ICONS = {
   right: <path d="M9 6l6 6-6 6" />,
   down: <path d="M6 9l6 6 6-6" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" /></>,
   reset: <><path d="M4 4v6h6M20 20v-6h-6" /><path d="M5.5 15a7 7 0 0 0 12.2 2M18.5 9A7 7 0 0 0 6.3 7" /></>,
   pin: <path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z" />,
@@ -54,6 +55,7 @@ export function Icon({ name, size = 16, stroke = 2, className = '' }: { name: Ic
 /* ---------- 버튼·칩 ---------- */
 const btnBase = 'inline-flex h-13 items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-extrabold transition-colors';
 export const btnPri = `${btnBase} bg-pri text-night hover:bg-lav`;
+export const btnFill = `${btnBase} bg-fill text-white hover:bg-lav hover:text-night`;
 export const btnLine = `${btnBase} border border-white/20 text-fg hover:border-lav hover:text-lav`;
 
 export const pill = (on: boolean) =>
@@ -69,9 +71,9 @@ export function SectionTitle({ no, label, title, children }: { no: string; label
   return (
     <div className="reveal mb-10 flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p className="mb-4.5 flex w-fit items-center gap-2.5 rounded-full border border-pri/30 bg-pri/12 py-1.25 pr-4 pl-1.25">
-          <span className="flex size-7.5 items-center justify-center rounded-full bg-pri text-sm font-black text-night tabular-nums">{no}</span>
-          <span className="text-[15px] font-extrabold tracking-widest text-[#e4e2f0]">{label}</span>
+        <p className="mb-4.5 flex w-fit items-center gap-2.5 rounded-full border border-tint/30 bg-tint/12 py-1.25 pr-4 pl-1.25">
+          <span className="flex size-7.5 items-center justify-center rounded-full bg-fill text-sm font-black text-white tabular-nums">{no}</span>
+          <span className="text-[15px] font-extrabold tracking-widest text-[#e3e9f4]">{label}</span>
         </p>
         <h2 className="text-[clamp(28px,5vw,44px)] leading-tight font-extrabold tracking-[-0.03em]">{title}</h2>
       </div>
@@ -80,7 +82,7 @@ export function SectionTitle({ no, label, title, children }: { no: string; label
   );
 }
 
-const HERO_POS = { crescent: 'object-[70%_28%]', nebula: 'object-[60%_40%]', moonrise: 'object-[85%_30%]', 'half-moon': 'object-[75%_30%]' };
+const HERO_POS = { crescent: 'object-[70%_28%]', nebula: 'object-[60%_40%]', moonrise: 'object-[85%_30%]', 'moon-sea': 'object-[70%_40%]' };
 
 /** 하위 페이지 상단 (배경 그림 + 현재 위치 + 제목) */
 export function PageHero({ locale, image, title, desc, children, aside }: { locale: Locale; image: keyof typeof HERO_POS; title: string; desc: string; children?: ReactNode; aside?: ReactNode }) {
@@ -116,7 +118,7 @@ const CARD = {
 
 export function Thumb({ id, src, className = '' }: { id: string; src: string | null; className?: string }) {
   return (
-    <HoverVideo id={id} className={`block aspect-video overflow-hidden bg-linear-135 from-[#3d3a78] to-[#8478dc] ${className}`}>
+    <HoverVideo id={id} className={`block aspect-video overflow-hidden bg-linear-135 from-[#2f3c63] to-[#6a86c2] ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
     </HoverVideo>
@@ -132,7 +134,7 @@ export const PlayBadge = ({ size = 'size-16' }: { size?: string }) => (
 export function WorkCard({ work: w, locale, size = 'md' }: { work: Work; locale: Locale; size?: keyof typeof CARD }) {
   const c = CARD[size];
   return (
-    <a href={`https://www.youtube.com/watch?v=${w.id}`} target="_blank" rel="noopener noreferrer" className={`reveal group flex min-w-0 flex-col overflow-hidden border border-white/8 bg-card lift hover:border-pri/60 ${c.box}`}>
+    <a href={`https://www.youtube.com/watch?v=${w.id}`} target="_blank" rel="noopener noreferrer" className={`reveal group flex min-w-0 flex-col overflow-hidden border border-white/8 bg-card lift hover:border-tint/60 ${c.box}`}>
       <span className="relative block">
         <Thumb id={w.id} src={w.thumb} />
         {w.group && (
@@ -150,7 +152,7 @@ export function WorkCard({ work: w, locale, size = 'md' }: { work: Work; locale:
           <span className="mt-auto flex items-end justify-between gap-3 pt-1.5 text-[13px] font-bold">
             <span className="flex min-w-0 flex-wrap gap-1.5 text-soft">
               {w.tags.slice(0, size === 'sm' ? 2 : 3).map((g) => (
-                <span key={g} className="max-w-full truncate rounded-full border border-pri/25 bg-pri/18 px-3 py-1.25">#{g.replace(/^#/, '')}</span>
+                <span key={g} className="max-w-full truncate rounded-full border border-tint/25 bg-tint/18 px-3 py-1.25">#{g.replace(/^#/, '')}</span>
               ))}
             </span>
             {w.client && (
@@ -177,8 +179,8 @@ export function GroupTabs({ locale, value, counts, onChange, className = 'h-13 t
           <button key={g ?? 'all'} type="button" aria-pressed={on} onClick={() => onChange(g)} className={`relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-colors ${className} ${on ? 'font-extrabold text-fg' : 'font-semibold text-dim hover:text-fg'}`}>
             {g && <Dot group={g} />}
             {g ? groupLabel(g, locale) : t('전체', 'すべて')}
-            <span className={`rounded-full px-2 py-0.5 text-[13px] font-extrabold ${on ? 'bg-pri/20 text-soft' : 'bg-white/6 text-sub'}`}>{won(counts[g ?? 'all'])}</span>
-            {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 animate-grow rounded-full bg-pri" />}
+            <span className={`rounded-full px-2 py-0.5 text-[13px] font-extrabold ${on ? 'bg-tint/20 text-soft' : 'bg-white/6 text-sub'}`}>{won(counts[g ?? 'all'])}</span>
+            {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 animate-grow rounded-full bg-fill" />}
           </button>
         );
       })}
@@ -193,7 +195,7 @@ export const countBy = (works: Work[]) => ({
 });
 
 /* ---------- 안내 띠 ---------- */
-export const band = 'flex flex-col items-start justify-between gap-5 rounded-[20px] border border-pri/35 bg-pri/12 p-6 sm:flex-row sm:items-center sm:px-8';
+export const band = 'flex flex-col items-start justify-between gap-5 rounded-[20px] border border-tint/35 bg-tint/12 p-6 sm:flex-row sm:items-center sm:px-8';
 export const Empty = ({ children }: { children: ReactNode }) => (
   <p className="rounded-[18px] border border-dashed border-white/12 px-6 py-14 text-center text-dim">{children}</p>
 );

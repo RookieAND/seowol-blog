@@ -10,16 +10,15 @@ export function Nav({ locale }: { locale: Locale }) {
   const path = usePathname();
   const t = tx(locale);
   const items = [
-    ['/request', t('의뢰 안내', '依頼案内')],
+    ['/request', t('영상 타입', '映像タイプ')],
     ['/portfolio', t('포트폴리오', 'ポートフォリオ')],
-    ['#process', t('진행 방식', '進め方')],
     ['/notice', t('공지', 'お知らせ')],
     ['/apply', t('문의', 'お問い合わせ')],
   ];
   return (
     <nav aria-label={t('주 메뉴', 'メインメニュー')} className="order-last -mx-5 flex w-screen gap-6 overflow-x-auto px-5 text-[15px] font-semibold whitespace-nowrap lg:order-none lg:mx-0 lg:w-auto lg:gap-8 lg:px-0">
       {items.map(([href, label]) => {
-        const on = href.startsWith('/') && path.startsWith(`/${locale}/v2${href}`);
+        const on = path.startsWith(`/${locale}/v2${href}`);
         return (
           <Link key={href} href={`/${locale}/v2${href}`} aria-current={on ? 'page' : undefined} className={`border-b-2 pt-1 pb-2.5 transition-colors lg:pt-1.5 lg:pb-1.5 ${on ? 'border-pri text-white' : 'border-transparent hover:text-lav'}`}>{label}</Link>
         );

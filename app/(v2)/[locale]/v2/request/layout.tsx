@@ -12,7 +12,7 @@ export default async function V2RequestLayout({ children, params }: { children: 
   const t = tx(locale);
   return (
     <>
-      <PageHero locale={locale} image="crescent" title={t('의뢰 안내', '依頼案内')} desc={t('영상 종류와 타입을 고르면 가격과 일정을 한눈에 볼 수 있어요.', '映像の種類とタイプを選ぶと、料金と日程がひと目でわかります。')}>
+      <PageHero locale={locale} image="crescent" title={t('영상 타입', '映像タイプ')} desc={t('영상 종류와 타입을 고르면 가격과 일정을 한눈에 볼 수 있어요.', '映像の種類とタイプを選ぶと、料金と日程がひと目でわかります。')}>
         <RequestApplyLink href={`/${locale}/v2/apply`}>{t('신청서 작성하기', '申込書を作成する')}</RequestApplyLink>
         <Link href={`/${locale}/v2/notice`} className={btnLine}>{t('필독사항 보기', '必読事項を見る')}</Link>
       </PageHero>

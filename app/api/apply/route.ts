@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CREDIT_KEYS, FORMS, FORM_LABELS, FORM_TYPES, MAX_LEN, type FormType } from '@/lib/apply-forms';
+import { isDeadline } from '@/lib/deadline';
 
 // 간단한 IP별 호출 제한 (서버리스에서는 인스턴스 단위로만 유효. 필요하면 외부 저장소로 교체)
 const hits = new Map<string, number[]>();
@@ -52,6 +53,7 @@ export async function POST(req: NextRequest) {
       text = v;
     } else {
       text = String(raw ?? '').trim().slice(0, MAX_LEN);
+      if (f.kind === 'date' && text && !isDeadline(text)) errors.push(f.key);
     }
     if (f.required && !text) errors.push(f.key);
     if (text) fields.push({ name: f.label, value: clip(text, 1000), inline: text.length < 40 && f.kind !== 'textarea' });

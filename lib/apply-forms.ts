@@ -1,5 +1,5 @@
 // 신청 폼 정의 (코드 고정). 화면 렌더링과 서버 검증이 같은 정의를 사용한다.
-export type Kind = 'text' | 'textarea' | 'choice' | 'multi' | 'credits';
+export type Kind = 'text' | 'textarea' | 'date' | 'choice' | 'multi' | 'credits';
 export type Field = {
   key: string;
   label: string;
@@ -39,7 +39,7 @@ const headcount = L('headcount', '인원수', 'text', { placeholder: '1명 ~ N�
 const LANG_HINT = '한국어 / 일본어 / 영어';
 const subLang = L('subLang', '자막언어', 'text', { placeholder: LANG_HINT });
 const videoLang = L('videoLang', '영상언어', 'text', { placeholder: LANG_HINT });
-const deadline = L('deadline', '희망 마감일', 'text', { placeholder: '00월 00일 / 추천 : 최소 업로드 1~2일전' });
+const deadline = L('deadline', '희망 마감일', 'date', { placeholder: 'YYYY-MM-DD', note: '추천 : 최소 업로드 1~2일전' });
 const etc = L('etc', '기타', 'text', { placeholder: '기타사항 & 원하시는 영상스타일' });
 
 const rigging = R('rigging', '리깅추가', ['선택안함', '파츠분리 필요', '파츠분리 완료'], '파츠분리가 되어있을 경우 파츠분리 완료를 선택해주세요');
@@ -104,5 +104,5 @@ export const FORMS: Record<FormType, { subtypes: string[]; fields: Field[] }> = 
   },
 };
 
-export const CREDIT_KEYS = ['보컬', '일러스트', '믹스', '디자인'] as const;
+export const CREDIT_KEYS = ['보컬', '일러스트', '믹스', '디자인', '기타'] as const;
 export const MAX_LEN = 1500;

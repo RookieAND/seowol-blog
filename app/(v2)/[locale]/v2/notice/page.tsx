@@ -21,7 +21,7 @@ export default async function V2Notice({ params }: { params: Promise<{ locale: s
         <div className="flex flex-col gap-3.5">
           {sections.map((s, i) => (
             <section key={i} className="reveal grid gap-x-6 gap-y-4 rounded-[20px] border border-white/8 bg-card p-6 sm:grid-cols-[64px_1fr] sm:p-8">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-pri text-[22px] font-black text-night tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-fill text-[22px] font-black text-white tabular-nums">{String(i + 1).padStart(2, '0')}</span>
               <div className="min-w-0">
                 <h3 className="mb-3 text-2xl font-extrabold tracking-[-0.02em]">{pick(s.title, locale)}</h3>
                 <div className={`text-[17px] ${prose}`}><RichText value={pickBody(s.body, locale)} /></div>

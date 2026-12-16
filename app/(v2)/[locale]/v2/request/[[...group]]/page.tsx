@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import NoticeSummary from '@/components/v2/NoticeSummary';
 import TypeBrowser from '@/components/v2/TypeBrowser';
 import { band, btnLine, btnPri, Dot, Empty, Icon, type IconName } from '@/components/v2/ui';
 import { isLocale } from '@/lib/i18n';
@@ -61,7 +62,7 @@ export default async function V2Request({ params }: { params: Params }) {
     <>
       <nav aria-label={t('영상 종류', '映像の種類')} className="wrap grid gap-3.5 pt-12 sm:grid-cols-3">
         {GROUPS.map((x) => (
-          <Link key={x} href={`/${locale}/v2/request/${x}`} scroll={false} aria-current={x === g ? 'page' : undefined} className={`flex flex-col gap-1.5 rounded-2xl border-[1.5px] px-6 py-5 transition-colors ${x === g ? 'border-pri bg-pri/14' : 'border-white/8 bg-card hover:border-white/25'}`}>
+          <Link key={x} href={`/${locale}/v2/request/${x}`} scroll={false} aria-current={x === g ? 'page' : undefined} className={`flex flex-col gap-1.5 rounded-2xl border-[1.5px] px-6 py-5 transition-colors ${x === g ? 'border-pri bg-tint/14' : 'border-white/8 bg-card hover:border-white/25'}`}>
             <span className="flex items-center gap-2 text-xl font-extrabold"><Dot group={x} />{groupLabel(x, locale)}</span>
             <span className={`text-sm ${x === g ? 'text-soft' : 'text-dim'}`}>{tabs[x]}</span>
           </Link>
@@ -75,18 +76,23 @@ export default async function V2Request({ params }: { params: Params }) {
           : <Empty>{t('가격표를 준비하고 있어요. 아래에서 편하게 문의해 주세요.', '料金表を準備中です。下からお気軽にお問い合わせください。')}</Empty>}
       </section>
 
-      <section className="wrap pt-18 pb-20 lg:pb-28">
+      <section className="wrap pt-18">
         <h2 className="text-2xl font-extrabold">{t('추가 옵션', '追加オプション')}</h2>
         <p className="mt-2 mb-4.5 text-[15px] text-dim">{t('신청서에서 함께 고를 수 있어요. 영상 종류에 따라 고를 수 있는 옵션이 달라요.', '申込書で一緒に選べます。映像の種類によって選べるオプションが異なります。')}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {options.map(([icon, label, price]) => (
-            <div key={label} className="reveal stagger flex gap-3.5 rounded-2xl border border-white/8 bg-card bg-linear-165 from-pri/12 to-pri/0 to-60% p-5.5 lg:flex-col">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-pri/30 bg-pri/16 text-lav"><Icon name={icon} size={24} stroke={1.9} /></span>
+            <div key={label} className="reveal stagger flex gap-3.5 rounded-2xl border border-white/8 bg-card bg-linear-165 from-tint/12 to-tint/0 to-60% p-5.5 lg:flex-col">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-tint/30 bg-tint/16 text-lav"><Icon name={icon} size={24} stroke={1.9} /></span>
               <span><span className="block text-[15px] font-bold text-mute">{label}</span><span className="mt-1 block text-lg leading-snug font-extrabold">{price}</span></span>
             </div>
           ))}
         </div>
-        <div className={`reveal ${band} mt-10`}>
+      </section>
+
+      <NoticeSummary locale={locale} />
+
+      <section className="wrap pt-18 pb-20 lg:pb-28">
+        <div className={`reveal ${band}`}>
           <span><b className="block text-xl font-extrabold">{t('어떤 타입이 맞을지 모르겠다면', 'どのタイプが合うか迷ったら')}</b><span className="mt-1.5 block text-[15px] text-mute">{t('원하는 분위기나 참고 영상을 보내주시면 맞는 타입과 견적을 안내드려요.', 'ご希望の雰囲気や参考映像をお送りいただければ、合うタイプとお見積りをご案内します。')}</span></span>
           <span className="flex shrink-0 flex-wrap gap-2.5">
             <Link href={`${apply}?type=${g}`} className={btnPri}>{t('신청서 작성하기', '申込書を作成する')}<Icon name="arrow" stroke={2.2} /></Link>

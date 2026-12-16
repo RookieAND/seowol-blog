@@ -10,7 +10,7 @@ export function Header({ locale }: { locale: Locale }) {
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 lg:h-18 lg:flex-nowrap">
         <Link href={`/${locale}/v2`} className="flex h-16 items-center gap-2.5 hover:text-lav">
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32">
-            <defs><linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#BEB9EA" /><stop offset="1" stopColor="#7B6BFF" /></linearGradient></defs>
+            <defs><linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#AFC0E6" /><stop offset="1" stopColor="#7B6BFF" /></linearGradient></defs>
             <path d="M21 3a13 13 0 1 0 8 23A11 11 0 0 1 21 3z" fill="url(#moon)" />
           </svg>
           <span className="text-xl font-extrabold whitespace-nowrap">{t('강서월', 'カンソウォル')}</span>
@@ -19,7 +19,7 @@ export function Header({ locale }: { locale: Locale }) {
         <Nav locale={locale} />
         <div className="flex items-center gap-3">
           <LangSwitch locale={locale} />
-          <Link href={`/${locale}/v2/apply`} className="hidden h-11 items-center rounded-[10px] bg-pri px-5 text-[15px] font-bold whitespace-nowrap text-night transition-colors hover:bg-lav sm:inline-flex">{t('의뢰하기', '依頼する')}</Link>
+          <Link href={`/${locale}/v2/apply`} className="hidden h-11 items-center rounded-[10px] bg-fill px-5 text-[15px] font-bold whitespace-nowrap text-white transition-colors hover:bg-lav hover:text-night sm:inline-flex">{t('의뢰하기', '依頼する')}</Link>
         </div>
       </div>
     </header>
