@@ -3,12 +3,12 @@
 export const siteConfig = {
   // 경력 시작일 (개월 단위 자동 계산)
   careerStart: '2019-10-01',
-  // 작업물 재생목록 (최신 먼저). 평소에는 채널에서 제목으로 찾고, 유튜브 API를 못 쓸 때만 이 값을 쓴다
-  workPlaylists: [
-    { id: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT', from: 2026, to: 2026 },
-    { id: 'PL7B0qVNsf59w95kRAojyzzKBGAiOYVlV8', from: 2019, to: 2025 },
+  // 관리 화면에 "연도별 재생목록"을 넣기 전까지 쓰는 값
+  playlists: [
+    { label: '~ 2025', url: 'PL7B0qVNsf59w95kRAojyzzKBGAiOYVlV8' },
+    { label: '2026', url: 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT' },
   ],
-  // 강서월 채널들 (첫 번째가 작업물 재생목록이 있는 채널). 여기 올라간 영상은 채널 사진이 클라이언트 얼굴이 아니므로 카드에 쓰지 않는다
+  // 강서월 채널들. 여기 올라간 영상은 채널 사진이 클라이언트 얼굴이 아니므로 카드에 쓰지 않는다
   ownChannelIds: ['UCqMr5uV6bfHAVR-Nbx3LzaA', 'UCjXEeTTQtBlaWkpd68SL0Ag'] as string[], // 강서월, 강서월 다시보기 채널
   // 외부 링크 (CMS 사이트 설정에 값이 있으면 그쪽이 우선)
   kakaoUrl: 'https://open.kakao.com/o/sVvsJ6uc',
@@ -34,6 +34,9 @@ export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=
 /** 유튜브 주소(watch·youtu.be·shorts·live·embed)에서 11자리 영상 ID */
 export const youtubeId = (url: string) =>
   url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/)?.[1];
+
+/** 재생목록 주소(list=...)나 ID에서 재생목록 ID */
+export const youtubePlaylistId = (v: string) => v.match(/[?&]list=([\w-]+)/)?.[1] ?? v.trim().match(/^PL[\w-]{10,}$/)?.[0];
 
 export function careerDuration(start: string, now = new Date()) {
   const s = new Date(start);

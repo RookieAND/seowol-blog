@@ -32,7 +32,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const career = careerDuration(site.careerStart);
   const since = site.careerStart.slice(0, 4);
-  const latestWorks = latest.map((v): Work => ({ id: v.id, title: v.title, thumb: v.thumbnail, tags: v.tags ?? [], date: v.publishedAt || undefined, year: counts.year }));
+  const latestWorks = latest.map((v): Work => ({ id: v.id, title: v.title, thumb: v.thumbnail, tags: v.tags ?? [], date: v.publishedAt || undefined, years: [] }));
   // 최신 2개는 크게, 나머지는 아래 "최근 작업"에
   const pool = works.length ? works : latestWorks;
   const newest = pool.slice(0, 2);

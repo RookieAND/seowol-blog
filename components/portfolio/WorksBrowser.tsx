@@ -12,7 +12,7 @@ import type { Work } from '@/lib/site-data';
 
 const PAGE = 8;
 
-export default function WorksBrowser({ works, years, locale }: { works: Work[]; years: { key: string; label: string }[]; locale: Locale }) {
+export default function WorksBrowser({ works, years, locale }: { works: Work[]; years: string[]; locale: Locale }) {
   const [year, setYear] = useState<string | null>(null);
   const [group, setGroup] = useState<Group | null>(null);
   const [sub, setSub] = useState<string | null>(null);
@@ -21,9 +21,8 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
   const [q, setQ] = useState('');
   const t = tx(locale);
 
-  const firstYear = Math.min(...years.map((y) => Number(y.key)).filter((n) => n > 0));
   const found = works.filter((w) => matches(q, [w.title, w.client, w.subType, w.group && groupLabel(w.group, locale), ...w.tags]));
-  const inYear = found.filter((w) => !year || (year === 'before' ? w.year < firstYear : w.year === Number(year)));
+  const inYear = found.filter((w) => !year || w.years.includes(year));
   const inGroup = inYear.filter((w) => !group || w.group === group);
   const shown = inGroup.filter((w) => (!sub || w.subType === sub) && (!tag || w.tags.includes(tag)));
 
@@ -38,14 +37,14 @@ export default function WorksBrowser({ works, years, locale }: { works: Work[]; 
 
   const change = (fn: () => void) => () => { fn(); setCount(PAGE); };
   const reset = change(() => { setYear(null); setGroup(null); setSub(null); setTag(null); setQ(''); });
-  const summary = [q.trim() && `“${q.trim()}”`, years.find((y) => y.key === year)?.label, group && groupLabel(group, locale), sub, tag].filter(Boolean).join(' · ');
+  const summary = [q.trim() && `“${q.trim()}”`, year, group && groupLabel(group, locale), sub, tag].filter(Boolean).join(' · ');
 
   return (
     <>
       <section className="wrap pt-10">
         <div className="flex flex-col-reverse gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div role="group" aria-label={t('연도', '年')} className="flex flex-wrap gap-2">
-            {years.map((y) => <button key={y.key} type="button" aria-pressed={year === y.key} onClick={change(() => setYear(year === y.key ? null : y.key))} className={`h-10 px-4 text-sm ${pill(year === y.key)}`}>{y.label}</button>)}
+            {years.map((y) => <button key={y} type="button" aria-pressed={year === y} onClick={change(() => setYear(year === y ? null : y))} className={`h-10 px-4 text-sm ${pill(year === y)}`}>{y}</button>)}
           </div>
           <label className="relative block w-full lg:w-[360px]">
             <span className="sr-only">{t('포트폴리오 검색', 'ポートフォリオ検索')}</span>

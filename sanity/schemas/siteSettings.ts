@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { youtubePlaylistId } from '../../lib/site-config';
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -12,7 +13,28 @@ export const siteSettings = defineType({
       description: '메인 화면의 "N년 N개월" 경력이 이 날짜 기준으로 매달 자동 갱신됩니다.',
       validation: (r) => r.required(),
     }),
-    // 영상 수, 최신 영상, 연도 버튼은 유튜브 재생목록 제목으로 자동 처리한다 (lib/youtube.ts getWorkPlaylists)
+    defineField({
+      name: 'playlists',
+      title: '연도별 재생목록',
+      type: 'array',
+      description: '포트폴리오의 연도 버튼입니다. 적은 순서대로 나오고, 누르면 그 재생목록의 영상이 보입니다. 영상 수와 메인의 최근 작업도 이 재생목록으로 계산하며, 라벨의 연도가 가장 큰 것을 올해로 봅니다. 새해에는 항목을 하나 추가하세요. 전부 비우면 기본값(~ 2025, 2026)이 쓰입니다.',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            defineField({ name: 'label', title: '라벨', type: 'string', description: '버튼에 보이는 글자. 예: 2027, ~ 2025', validation: (r) => r.required().regex(/\d{4}/, { name: '연도' }).error('2027처럼 네 자리 연도를 넣어 주세요') }),
+            defineField({
+              name: 'url',
+              title: '재생목록 주소',
+              type: 'string',
+              description: '유튜브 재생목록 주소를 그대로 붙여 넣으세요. 공개 또는 일부 공개여야 합니다.',
+              validation: (r) => r.required().custom((v) => !v || youtubePlaylistId(v) ? true : '유튜브 재생목록 주소를 입력해 주세요 (list=가 들어 있는 주소)'),
+            }),
+          ],
+          preview: { select: { title: 'label', subtitle: 'url' } },
+        },
+      ],
+    }),
     defineField({
       name: 'otherSites',
       title: '다른 사이트에서 신청하기',

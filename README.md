@@ -20,4 +20,4 @@ pnpm dev
 - 관리 화면(Sanity Studio): `/studio`
 - Sanity 프로젝트 ID `cygqea4y`, 데이터셋 `production` (CORS: 배포 도메인 + localhost:3333, 웹훅: 게시 시 `/api/revalidate` 호출)
 - Vercel 환경변수: `DISCORD_WEBHOOK_URL`(신청 알림), `YOUTUBE_API_KEY`, `REVALIDATE_SECRET`, `NEXT_PUBLIC_SANITY_*`
-- 영상 수·최신 영상·연도 버튼은 유튜브 재생목록 제목으로 자동 처리한다. 새해에는 `2027 Pv Seowol Work`처럼 같은 규칙으로 공개 재생목록을 만들면 된다
+- 연도 버튼은 관리 화면 "사이트 설정 → 연도별 재생목록"에 라벨과 재생목록 주소로 넣는다. 영상 수와 최근 작업도 이 재생목록으로 계산한다. 새해에는 항목을 하나 추가하고 게시한다

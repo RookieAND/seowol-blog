@@ -1,9 +1,10 @@
-// pnpm check — 가격 읽기, 조사(로/으로), 예전 본문 변환, 마감일, 재생목록 제목, 신청 알림 확인
+// pnpm check — 가격 읽기, 조사(로/으로), 예전 본문 변환, 마감일, 재생목록, 신청 알림 확인
 import assert from 'node:assert';
 import { applyEmbed, size } from '../lib/apply-embed.ts';
 import { formatDate, isDeadline } from '../lib/deadline.ts';
 import { upgradeBody } from '../lib/rich-text.ts';
-import { countWorks, money, parsePrice, parseWorkTitle, withRo } from '../lib/format.ts';
+import { countWorks, labelYear, money, parsePrice, withRo } from '../lib/format.ts';
+import { youtubePlaylistId } from '../lib/site-config.ts';
 
 assert.equal(parsePrice('350,000'), 350000);
 assert.equal(parsePrice('350,000원~'), 350000);
@@ -24,9 +25,9 @@ assert.equal(formatDate('2026-12-'), '2026-12'); // 지우기가 막히지 않�
 assert.equal(formatDate('２０２６１'), '2026-1');
 assert.ok(isDeadline('2026-12-16', '2026-12-16'));
 for (const bad of ['2026-12-15', '2027-02-30', '2027-13-01', '2027-1-1', '1월 3일']) assert.equal(isDeadline(bad, '2026-12-16'), false, bad);
-assert.deepEqual(parseWorkTitle('2026 Pv Seowol Work'), { from: 2026, to: 2026 });
-assert.deepEqual(parseWorkTitle('2019 ~ 2025 Pv Seowol Work'), { from: 2019, to: 2025 });
-assert.equal(parseWorkTitle('『Seowol cover』'), null);
+assert.deepEqual(['2026', '~ 2025', '2019 ~ 2025', '기타'].map(labelYear), [2026, 2025, 2025, 0]);
+assert.equal(youtubePlaylistId('https://www.youtube.com/playlist?list=PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT&si=x'), 'PL7B0qVNsf59whtYQ_yZyEi2qC57KWlmsT');
+assert.equal(youtubePlaylistId('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), undefined);
 assert.deepEqual(
   countWorks([{ to: 2026, ids: ['a', 'b'] }, { to: 2025, ids: ['b', 'c', 'c'] }], [{ videoId: 'a', completedAt: '2026-01-01' }, { videoId: 'x', completedAt: '2026-02-01' }, { videoId: 'y', completedAt: '2025-02-01' }]),
   { thisYear: 3, total: 5 }, // 겹치는 a·b·c는 한 번만

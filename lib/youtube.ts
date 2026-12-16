@@ -1,7 +1,6 @@
 import type { Locale } from './i18n';
 import { unstable_cache } from 'next/cache';
-import { parseWorkTitle } from './format';
-import { siteConfig, youtubeWatchUrl } from './site-config';
+import { youtubeWatchUrl } from './site-config';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Video = {
@@ -40,46 +39,6 @@ async function yt<T>(path: string, params: Record<string, string>, cache: Reques
   return res.json() as Promise<T>;
 }
 
-export type WorkPlaylist = { id: string; from: number; to: number; count: number | null };
-
-/** 채널에서 작업물 재생목록을 찾는다 (최신 연도 먼저). 새해 재생목록을 같은 제목 규칙으로 만들면 사이트가 알아서 따라간다 */
-export async function getWorkPlaylists(): Promise<WorkPlaylist[]> {
-  if (key()) {
-    try {
-      const data = await yt<{ items: { id: string; snippet: { title: string }; contentDetails: { itemCount: number } }[] }>('playlists', {
-        part: 'snippet,contentDetails', channelId: siteConfig.ownChannelIds[0], maxResults: '50',
-      });
-      const found = data.items.flatMap((p) => {
-        const years = parseWorkTitle(p.snippet.title);
-        return years && p.contentDetails.itemCount ? [{ id: p.id, ...years, count: p.contentDetails.itemCount }] : [];
-      });
-      if (found.length) return found.sort((a, b) => b.to - a.to);
-    } catch {
-      /* 아래 기본 목록으로 */
-    }
-  }
-  return Promise.all(siteConfig.workPlaylists.map(async (p) => ({ ...p, count: (await getPlaylistPage(p.id))?.count ?? null })));
-}
-
-/** 재생목록에 든 영상 ID 전부 (비공개 영상 포함, 50개씩 넘겨 읽음). 키가 없거나 중간에 실패하면 null */
-export async function getPlaylistIds(playlistId: string): Promise<string[] | null> {
-  if (!key()) return null;
-  const ids: string[] = [];
-  try {
-    let pageToken: string | undefined;
-    do {
-      const data = await yt<{ items: { contentDetails: { videoId: string } }[]; nextPageToken?: string }>('playlistItems', {
-        part: 'contentDetails', playlistId, maxResults: '50', ...(pageToken && { pageToken }),
-      }, { cache: 'no-store' }); // 센 결과만 저장한다 (site-data.ts countUnique)
-      ids.push(...data.items.map((i) => i.contentDetails.videoId));
-      pageToken = data.nextPageToken;
-    } while (pageToken);
-    return ids;
-  } catch {
-    return null;
-  }
-}
-
 type PlaylistItem = {
   snippet: {
     title: string;
@@ -91,26 +50,31 @@ type PlaylistItem = {
   contentDetails?: { videoPublishedAt?: string };
 };
 
-/** 재생목록 앞쪽 영상 N개 (50개씩 넘겨 읽음, Infinity면 전부). 비공개/삭제 영상은 제외. */
-export async function getLatestVideos(playlistId: string | undefined, limit = 20): Promise<Video[] | null> {
-  if (!playlistId) return null;
+/** ids: 비공개 포함 전부, videos: 공개 영상만, complete: 끝까지 읽었는지 (아니면 개수는 total을 쓴다) */
+export type Playlist = { ids: string[]; videos: Video[]; total: number; complete: boolean };
+
+/** 재생목록을 50개씩 넘겨 읽는다. 공개 영상이 limit개 모이면 멈춘다 */
+export async function getPlaylist(playlistId: string, limit = Infinity): Promise<Playlist | null> {
   if (!key()) {
     const page = await getPlaylistPage(playlistId);
-    if (page?.videos.length) return page.videos.slice(0, limit);
-    return getLatestVideosRss(playlistId, limit);
+    const videos = page?.videos.length ? page.videos : await getLatestVideosRss(playlistId);
+    return videos && { ids: videos.map((v) => v.id), videos, total: page?.count ?? videos.length, complete: false };
   }
-  const videos: Video[] = [];
+  const out: Playlist = { ids: [], videos: [], total: 0, complete: false };
   try {
     let pageToken: string | undefined;
     do {
-      const data = await yt<{ items: PlaylistItem[]; nextPageToken?: string }>('playlistItems', {
-        part: 'snippet,status,contentDetails', playlistId, maxResults: String(Math.min(50, limit * 2)), ...(pageToken && { pageToken }),
+      const data = await yt<{ items: PlaylistItem[]; nextPageToken?: string; pageInfo: { totalResults: number } }>('playlistItems', {
+        part: 'snippet,status,contentDetails', playlistId, maxResults: '50', ...(pageToken && { pageToken }),
       });
+      out.total = data.pageInfo.totalResults;
       for (const i of data.items) {
+        const id = i.snippet.resourceId.videoId;
+        out.ids.push(id);
         if (i.status?.privacyStatus !== 'public' || i.snippet.title === 'Private video') continue;
         const th = i.snippet.thumbnails;
-        videos.push(withTags({
-          id: i.snippet.resourceId.videoId,
+        out.videos.push(withTags({
+          id,
           title: i.snippet.title,
           thumbnail: th?.maxres?.url ?? th?.high?.url ?? th?.medium?.url ?? null,
           // snippet.publishedAt은 재생목록에 넣은 날이라 영상 공개일을 먼저 쓴다
@@ -118,11 +82,12 @@ export async function getLatestVideos(playlistId: string | undefined, limit = 20
         }));
       }
       pageToken = data.nextPageToken;
-    } while (pageToken && videos.length < limit);
+    } while (pageToken && out.videos.length < limit);
+    out.complete = !pageToken;
   } catch {
-    if (!videos.length) return null; // 중간에 실패하면 읽은 데까지 표시
+    if (!out.ids.length) return null; // 중간에 실패하면 읽은 데까지 표시
   }
-  return videos.slice(0, limit);
+  return out;
 }
 
 /** 일본어 제목: 업로더가 localizations.ja를 등록한 경우에만 존재. 없으면 원본 제목 사용. */
@@ -199,7 +164,7 @@ const decodeXml = (t: string) =>
   t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 
 /** 재생목록 공개 RSS (키 불필요, 유튜브 정책상 최근 15개까지만 제공) */
-async function getLatestVideosRss(playlistId: string, limit: number): Promise<Video[] | null> {
+async function getLatestVideosRss(playlistId: string): Promise<Video[] | null> {
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, {
       next: { revalidate: REVALIDATE },
@@ -214,7 +179,7 @@ async function getLatestVideosRss(playlistId: string, limit: number): Promise<Vi
       const publishedAt = entry.match(/<published>([^<]+)<\/published>/)?.[1] ?? '';
       videos.push(withTags({ id, title, thumbnail: thumbUrl(id), publishedAt }));
     }
-    return videos.slice(0, limit);
+    return videos;
   } catch {
     return null;
   }

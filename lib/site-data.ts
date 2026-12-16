@@ -1,9 +1,8 @@
-import { unstable_cache } from 'next/cache';
-import { countWorks } from './format';
+import { countWorks, labelYear } from './format';
 import type { Locale } from './i18n';
 import { getSiteSettings, getVideoMetas } from './sanity';
-import { GROUPS, siteConfig, type Group } from './site-config';
-import { fallbackVideos, getChannelAvatars, getLatestVideos, getLocalizedTitles, getPlaylistIds, getVideosByIds, getWorkPlaylists, mockCounts, thumbUrl } from './youtube';
+import { GROUPS, siteConfig, youtubePlaylistId, type Group } from './site-config';
+import { fallbackVideos, getChannelAvatars, getLocalizedTitles, getPlaylist, getVideosByIds, mockCounts, thumbUrl } from './youtube';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Work = {
@@ -18,8 +17,8 @@ export type Work = {
   tags: string[];
   /** 완료일·공개일. 유튜브 재생목록만으로는 알 수 없어 비어 있을 수 있다. */
   date?: string;
-  /** 0 = 여러 해를 묶은 재생목록에 있고 날짜도 모르는 영상 (연도 버튼의 "이전"에 해당) */
-  year: number;
+  /** 이 영상이 나오는 연도 버튼의 라벨 */
+  years: string[];
 };
 
 export const seoulYear = () => Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()));
@@ -35,38 +34,36 @@ export async function getSite() {
   };
 }
 
-/**
- * 재생목록 전체를 읽어(50개씩 약 22번 호출) 겹치는 영상을 빼고 센다. 결과만 저장해 두고,
- * 재생목록의 영상 개수가 바뀌었거나(인자가 달라짐) 하루가 지났을 때만 다시 센다.
- */
-const countUnique = unstable_cache(
-  async (lists: { id: string; to: number; count: number | null }[]) => {
-    const [ids, metas] = await Promise.all([Promise.all(lists.map((l) => getPlaylistIds(l.id))), Promise.all(GROUPS.map(getVideoMetas))]);
-    if (ids.some((l) => l == null) || !metas.flat().length) throw new Error('영상 목록을 읽지 못함'); // 실패한 값은 저장하지 않는다
-    return countWorks(lists.map((l, i) => ({ to: l.to, ids: ids[i]! })), metas.flat());
-  },
-  ['work-count'],
-  { revalidate: 86_400 },
-);
+/** 관리 화면에 적은 순서의 연도 버튼과 재생목록. 같은 라벨을 두 번 쓰면 한 버튼으로 합쳐진다 */
+async function getPlaylists() {
+  const parse = (l: readonly { label?: string; url?: string }[]) => l.flatMap(({ label, url }) => {
+    const id = youtubePlaylistId(url ?? '');
+    return id && label?.trim() ? [{ label: label.trim(), id, to: labelYear(label) }] : [];
+  });
+  const cms = parse((await getSiteSettings())?.playlists ?? []);
+  return cms.length ? cms : parse(siteConfig.playlists);
+}
+const newestFirst = <T extends { to: number }>(l: T[]) => [...l].sort((a, b) => b.to - a.to);
 
-/** 작업한 영상 수: 재생목록 + 재생목록에 없는 등록 영상. 새해 재생목록이 생기기 전까지는 지난해 숫자를 지난해로 표시한다 */
+/** 작업한 영상 수: 재생목록 + 재생목록에 없는 등록 영상, 겹치면 한 번만. 올해 숫자는 라벨의 연도가 가장 큰 재생목록 기준 */
 export async function getCounts() {
-  const lists = await getWorkPlaylists();
-  const year = lists[0].to;
-  if (!sanityConfigured && lists.some((l) => l.count == null)) return { year: seoulYear(), ...mockCounts };
-  // 영상 ID를 못 읽으면 재생목록에 적힌 개수만 더한다
-  const listed = { thisYear: lists[0].count ?? 0, total: lists.reduce((sum, l) => sum + (l.count ?? 0), 0) };
-  return { year, ...(sanityConfigured ? await countUnique(lists.map(({ id, to, count }) => ({ id, to, count }))).catch(() => listed) : listed) };
+  const [lists, metas] = await Promise.all([
+    getPlaylists().then((l) => Promise.all(newestFirst(l).map(async (p) => ({ to: p.to, data: await getPlaylist(p.id) })))),
+    Promise.all(GROUPS.map(getVideoMetas)).then((l) => l.flat()),
+  ]);
+  const year = lists[0].to || seoulYear();
+  if (!sanityConfigured && lists.every((l) => !l.data)) return { year, ...mockCounts };
+  if (lists.every((l) => l.data?.complete)) return { year, ...countWorks(lists.map((l) => ({ to: l.to, ids: l.data!.ids })), metas) };
+  // 끝까지 읽지 못했으면 재생목록에 적힌 개수만 더한다
+  const sum = (l: typeof lists) => l.reduce((n, x) => n + (x.data?.total ?? 0), 0);
+  return { year, thisYear: sum(lists.filter((l) => l.to === lists[0].to)), total: sum(lists) };
 }
 
-/** 포트폴리오 연도 버튼: 한 해짜리 재생목록마다 하나씩, 그 이전은 묶어서 */
-export async function getYears() {
-  const years = (await getWorkPlaylists()).filter((l) => l.from === l.to).map((l) => l.to).sort();
-  return years.length ? [{ key: 'before', label: `~ ${years[0] - 1}` }, ...years.map((y) => ({ key: String(y), label: String(y) }))] : [];
-}
+/** 포트폴리오 연도 버튼 */
+export const getYears = async () => [...new Set((await getPlaylists()).map((l) => l.label))];
 
 export async function getLatest(locale: Locale) {
-  const videos = (await getLatestVideos((await getWorkPlaylists())[0].id, 20)) ?? fallbackVideos;
+  const videos = (await getPlaylist(newestFirst(await getPlaylists())[0].id, 20))?.videos.slice(0, 20) ?? fallbackVideos;
   const ja = await getLocalizedTitles(videos.map((v) => v.id), locale);
   return videos.map((v) => ({ ...v, title: ja[v.id] ?? v.title }));
 }
@@ -78,8 +75,13 @@ export async function getLatest(locale: Locale) {
 export async function getWorks(locale: Locale): Promise<Work[]> {
   const [metas, lists] = await Promise.all([
     Promise.all(GROUPS.map(getVideoMetas)).then((l) => l.flat()),
-    getWorkPlaylists().then((l) => Promise.all(l.map(async (p) => ({ ...p, videos: (await getLatestVideos(p.id, Infinity)) ?? [] })))),
+    getPlaylists().then((l) => Promise.all(newestFirst(l).map(async (p) => ({ ...p, ...((await getPlaylist(p.id)) ?? { ids: [], videos: [] }) })))),
   ]);
+  const labels = new Map<string, Set<string>>();
+  for (const l of lists) for (const id of l.ids) labels.set(id, (labels.get(id) ?? new Set()).add(l.label));
+  // 어느 재생목록에도 없는 등록 영상은 제작 완료일이 들어가는 버튼에 ("~ 2025"는 2025년까지)
+  const byDate = (d?: string) => [...lists].reverse().find((l) => d && l.to >= Number(d.slice(0, 4)))?.label;
+  const yearsOf = (id: string, d?: string) => [...(labels.get(id) ?? [byDate(d)])].filter((l) => l != null);
   const yt = await getVideosByIds(metas.map((m) => m.videoId));
   const clientChannel = (m: (typeof metas)[number]) => {
     const ch = yt[m.videoId]?.channelId;
@@ -99,17 +101,17 @@ export async function getWorks(locale: Locale): Promise<Work[]> {
       avatar: avatars[clientChannel(m) ?? ''],
       tags: m.tags?.length ? m.tags : y?.tags ?? [],
       date: m.completedAt,
-      year: Number(m.completedAt?.slice(0, 4) ?? 0),
+      years: yearsOf(m.videoId, m.completedAt),
     });
   }
-  for (const { from, to, videos } of lists) {
+  for (const { videos } of lists) {
     const unregistered = videos.filter((v) => !out.has(v.id));
     const ja = await getLocalizedTitles(unregistered.map((v) => v.id), locale);
     for (const v of unregistered) {
       const date = v.publishedAt || undefined;
       out.set(v.id, {
         id: v.id, title: ja[v.id] ?? v.title, thumb: v.thumbnail, tags: v.tags ?? [], date,
-        year: date ? Number(date.slice(0, 4)) : from === to ? to : 0,
+        years: yearsOf(v.id),
       });
     }
   }

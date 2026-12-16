@@ -43,7 +43,7 @@ export function WorkCard({ work: w, locale, size = 'md' }: { work: Work; locale:
       </span>
       <span className={`flex flex-1 flex-col ${c.body}`}>
         {/* 날짜를 모르는 영상은 연도만이라도 보여 줘 카드 높이를 맞춘다 */}
-        <span className="text-sm font-semibold text-dim tabular-nums">{w.date ? ymd(w.date) : w.year || tx(locale)('이전 작업', '過去の作品')}</span>
+        <span className="text-sm font-semibold text-dim tabular-nums">{w.date ? ymd(w.date) : w.years[0] || tx(locale)('이전 작업', '過去の作品')}</span>
         <span className={`line-clamp-2 font-extrabold tracking-[-0.01em] ${c.title}`}>{w.title}</span>
         {(w.tags.length > 0 || w.client) && (
           <span className="mt-auto flex items-end justify-between gap-3 pt-1.5 text-[13px] font-bold">

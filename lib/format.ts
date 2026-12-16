@@ -21,16 +21,13 @@ export const withRo = (name: string) => {
   return name + (jong > 0 && jong !== 8 ? '으로' : '로');
 };
 
-/** 작업물 재생목록 제목: "2026 Pv Seowol Work", "2019 ~ 2025 Pv Seowol Work" */
-export function parseWorkTitle(title: string): { from: number; to: number } | null {
-  const m = title.match(/^\s*(\d{4})(?:\s*~\s*(\d{4}))?\s*pv\s+seowol\s+work/i);
-  return m ? { from: Number(m[1]), to: Number(m[2] ?? m[1]) } : null;
-}
+/** 연도 버튼 라벨의 마지막 연도: "2026" → 2026, "~ 2025" → 2025. 가장 큰 값이 올해 재생목록이 된다 */
+export const labelYear = (label: string) => Number(label.match(/\d{4}/g)?.at(-1) ?? 0);
 
 /** 영상 수: 재생목록과 관리 화면에 함께 있는 영상은 한 번만 센다. lists는 최신 연도 먼저 */
 export function countWorks(lists: { to: number; ids: string[] }[], registered: { videoId: string; completedAt?: string }[]) {
   const listed = new Set(lists.flatMap((l) => l.ids));
   const extra = new Map(registered.filter((m) => !listed.has(m.videoId)).map((m) => [m.videoId, m.completedAt]));
   const thisYear = [...extra.values()].filter((d) => d?.startsWith(String(lists[0].to))).length;
-  return { thisYear: new Set(lists[0].ids).size + thisYear, total: listed.size + extra.size };
+  return { thisYear: new Set(lists.filter((l) => l.to === lists[0].to).flatMap((l) => l.ids)).size + thisYear, total: listed.size + extra.size };
 }

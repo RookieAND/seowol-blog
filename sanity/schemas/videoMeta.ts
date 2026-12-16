@@ -18,7 +18,7 @@ export const videoMeta = defineType({
     defineField({ name: 'titleKo', title: '제목 (한국어 덮어쓰기)', type: 'string', description: '비워 두면 유튜브 제목을 사용합니다. 일본어 페이지는 항상 유튜브 일본어 제목을 사용합니다.' }),
     defineField({ name: 'descriptionKo', title: '제목 아래 설명 (한국어)', type: 'text', rows: 3 }),
     defineField({ name: 'clientName', title: '클라이언트 이름', type: 'string' }),
-    defineField({ name: 'completedAt', title: '제작 완료일', type: 'date', description: '포트폴리오 연도 버튼(~2025, 2026 등)의 기준입니다. 업로드일과 다를 수 있어 직접 입력합니다.', validation: (r) => r.required() }),
+    defineField({ name: 'completedAt', title: '제작 완료일', type: 'date', description: '카드에 표시되고 최신순 정렬에 쓰입니다. 연도 버튼은 사이트 설정의 재생목록을 따르며, 재생목록에 없는 영상만 이 날짜로 정합니다.', validation: (r) => r.required() }),
     defineField({
       name: 'category',
       title: '영상 타입',
