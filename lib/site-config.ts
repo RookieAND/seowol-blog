@@ -35,7 +35,10 @@ export const SUBTYPES = {
   etc: ['데뷔PV', '기타PV', '대기화면', '스팅어', '월페이퍼', '숏츠', '콘서트'],
 };
 export type Group = keyof typeof SUBTYPES;
+export const GROUPS = ['mvpv', 'longform', 'etc'] as const satisfies readonly Group[];
+export const isGroup = (v: string): v is Group => v in SUBTYPES;
 
+export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 /** 유튜브 주소(watch·youtu.be·shorts·live·embed)에서 11자리 영상 ID */
 export const youtubeId = (url: string) =>
   url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/)?.[1];

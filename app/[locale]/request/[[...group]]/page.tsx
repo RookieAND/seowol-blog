@@ -1,25 +1,34 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import NoticeSummary from '@/components/NoticeSummary';
-import TypeBrowser from '@/components/TypeBrowser';
-import { band, btnLine, btnPri, Dot, Empty, Icon, type IconName } from '@/components/ui';
-import { isLocale } from '@/lib/i18n';
-import { getCommissionTypes, getVideoMetas, pick, type CommissionType } from '@/lib/sanity';
-import { youtubeId, type Group } from '@/lib/site-config';
-import { groupLabel, GROUPS, parsePrice, tx, type TypeView } from '@/lib/site';
+import NoticeSummary from '@/components/notice/NoticeSummary';
+import TypeBrowser, { type TypeView } from '@/components/request/TypeBrowser';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { band, btnLine, btnPri, Dot, Empty } from '@/components/ui/ui';
+import { parsePrice } from '@/lib/format';
+import { groupLabel, isLocale, tx } from '@/lib/i18n';
+import { type CommissionType, getCommissionTypes, getVideoMetas, pick } from '@/lib/sanity';
+import { type Group, GROUPS, isGroup, youtubeId } from '@/lib/site-config';
 import { getSite } from '@/lib/site-data';
 import { getVideosByIds, thumbUrl } from '@/lib/youtube';
+import { pageMetadata } from '@/lib/seo';
 
+export const dynamicParams = false;
 type Params = Promise<{ locale: string; group?: string[] }>;
 
 export function generateStaticParams() {
   return [{ group: [] as string[] }, ...GROUPS.map((g) => ({ group: [g as string] }))];
 }
 
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { locale, group: [group = 'mvpv'] = [] } = await params; // /request는 /request/mvpv와 같은 내용이라 대표 주소를 하나로 모은다
+  return isLocale(locale) && isGroup(group) ? pageMetadata(locale, `/request/${group}`) : {};
+}
+
 export default async function RequestPage({ params }: { params: Params }) {
   const { locale, group: [group = 'mvpv', ...more] = [] } = await params;
-  if (!isLocale(locale) || more.length || !(GROUPS as readonly string[]).includes(group)) notFound();
-  const g = group as Group;
+  if (!isLocale(locale) || more.length || !isGroup(group)) notFound();
+  const g = group;
   const t = tx(locale);
   const [site, types, metas] = await Promise.all([getSite(), getCommissionTypes(g), getVideoMetas(g)]);
 

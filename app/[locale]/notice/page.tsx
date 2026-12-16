@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import RichText from '@/components/RichText';
-import NoticeTabs, { prose } from '@/components/NoticeTabs';
-import { band, btnPri, Empty, Icon } from '@/components/ui';
-import { isLocale } from '@/lib/i18n';
+import NoticeTabs, { prose } from '@/components/notice/NoticeTabs';
+import { Icon } from '@/components/ui/Icon';
+import RichText from '@/components/ui/RichText';
+import { band, btnPri, Empty } from '@/components/ui/ui';
+import { isLocale, tx } from '@/lib/i18n';
 import { getRequiredNotice, pick, pickBody } from '@/lib/sanity';
-import { tx } from '@/lib/site';
+import { metadataFor } from '@/lib/seo';
+
+export const generateMetadata = metadataFor('/notice');
 
 export default async function NoticePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

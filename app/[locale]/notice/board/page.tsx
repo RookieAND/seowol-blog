@@ -1,11 +1,14 @@
 import { notFound } from 'next/navigation';
 import { toPlainText } from 'next-sanity';
-import RichText from '@/components/RichText';
-import { sortNotices } from '@/components/notice';
-import NoticeBoard from '@/components/NoticeBoard';
-import NoticeTabs, { prose } from '@/components/NoticeTabs';
+import NoticeBoard from '@/components/notice/NoticeBoard';
+import { sortNotices } from '@/components/notice/NoticeLabel';
+import NoticeTabs, { prose } from '@/components/notice/NoticeTabs';
+import RichText from '@/components/ui/RichText';
 import { isLocale } from '@/lib/i18n';
 import { getNotices, pick, pickBody } from '@/lib/sanity';
+import { metadataFor } from '@/lib/seo';
+
+export const generateMetadata = metadataFor('/notice/board');
 
 export default async function NoticeBoardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

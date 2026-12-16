@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
-import { PageHero } from '@/components/ui';
-import { isLocale } from '@/lib/i18n';
-import { tx } from '@/lib/site';
+import { PageHero } from '@/components/ui/PageHero';
+import { isLocale, tx } from '@/lib/i18n';
 
 /** 상단을 layout에 두어 탭을 옮겨도 등장 애니메이션이 다시 돌지 않게 한다 */
 export default async function NoticeLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {

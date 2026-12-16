@@ -1,9 +1,24 @@
 import type { Locale } from './i18n';
 import { getSiteSettings, getVideoMetas } from './sanity';
-import { siteConfig } from './site-config';
-import { GROUPS, type Work } from './site';
+import { GROUPS, siteConfig, type Group } from './site-config';
 import { fallbackVideos, getChannelAvatars, getLatestVideos, getLocalizedTitles, getPlaylistCount, getVideosByIds, mockCounts, thumbUrl } from './youtube';
 import { sanityConfigured } from '@/sanity/env';
+
+export type Work = {
+  id: string;
+  title: string;
+  thumb: string | null;
+  group?: Group;
+  subType?: string;
+  client?: string;
+  /** 영상이 올라간 채널의 프로필 사진 */
+  avatar?: string;
+  tags: string[];
+  /** 완료일·공개일. 유튜브 재생목록만으로는 알 수 없어 비어 있을 수 있다. */
+  date?: string;
+  /** 0 = 올해 재생목록이 아니고 날짜도 모르는 영상 (연도 버튼의 "이전"에 해당) */
+  year: number;
+};
 
 const env = (k: string) => process.env[k]?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
 const firstFilled = (...lists: (readonly string[] | undefined)[]) => [...(lists.find((l) => l?.length) ?? [])];

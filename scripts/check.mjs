@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import { formatDate, isDeadline } from '../lib/deadline.ts';
 import { upgradeBody } from '../lib/rich-text.ts';
-import { parsePrice, withRo } from '../lib/site.ts';
+import { parsePrice, withRo } from '../lib/format.ts';
 
 assert.equal(parsePrice('350,000'), 350000);
 assert.equal(parsePrice('350,000원~'), 350000);

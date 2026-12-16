@@ -2,15 +2,11 @@
 @source './';
 @source '../components';
 
-@font-face {
-  font-family: 'SUITE Variable';
-  font-weight: 300 900;
-  font-display: swap;
-  src: url('/fonts/SUITE-Variable.woff2') format('woff2');
+@theme inline {
+  --font-sans: var(--font-core), 'Seowol Sans', var(--font-jp), 'Apple SD Gothic Neo', sans-serif;
 }
 
 @theme {
-  --font-sans: 'SUITE Variable', 'SUITE', 'Noto Sans JP', 'Apple SD Gothic Neo', sans-serif;
   --color-night: #16151f; /* 배경 */
   --color-card: #1f1e2a;
   --color-fg: #f4f2f7;

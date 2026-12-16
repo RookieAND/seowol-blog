@@ -1,9 +1,12 @@
 import { notFound } from 'next/navigation';
-import { PageHero } from '@/components/ui';
-import WorksBrowser from '@/components/WorksBrowser';
-import { isLocale } from '@/lib/i18n';
-import { tx, won } from '@/lib/site';
+import WorksBrowser from '@/components/portfolio/WorksBrowser';
+import { PageHero } from '@/components/ui/PageHero';
+import { won } from '@/lib/format';
+import { isLocale, tx } from '@/lib/i18n';
 import { getCounts, getSite, getWorks } from '@/lib/site-data';
+import { metadataFor } from '@/lib/seo';
+
+export const generateMetadata = metadataFor('/portfolio');
 
 export default async function PortfolioPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

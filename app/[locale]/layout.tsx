@@ -1,31 +1,29 @@
-import type { Metadata } from 'next';
+import type { Viewport } from 'next';
+import { Noto_Sans_JP } from 'next/font/google';
+import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
-import { Footer, Header } from '@/components/Shell';
-import { dictionaries, isLocale, locales } from '@/lib/i18n';
+import { Footer, Header } from '@/components/layout/Shell';
+import { isLocale, locales } from '@/lib/i18n';
+import '../fonts/fonts.css';
 import '../site.css';
 
+// 화면 고정 문구용 글자만 먼저 받고, 나머지 한글은 fonts.css의 조각에서 필요할 때 받는다
+const core = localFont({ src: '../fonts/core.woff2', weight: '300 900', variable: '--font-core', adjustFontFallback: false });
+// 한국어 화면에도 일본어 영상 제목이 나온다. 쓰인 글자의 조각만 내려받는다
+const jp = Noto_Sans_JP({ weight: 'variable', preload: false, variable: '--font-jp', adjustFontFallback: false });
+
+export const viewport: Viewport = { themeColor: '#16151f', colorScheme: 'dark' };
+
+export const dynamicParams = false; // 없는 주소는 함수를 실행하지 않고 바로 404
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  if (!isLocale(locale)) return {};
-  const d = dictionaries[locale];
-  return { title: `${d.siteName} ${d.siteSub}`, description: d.desc };
 }
 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale}>
-      <head>
-        <link rel="preload" href="/fonts/SUITE-Variable.woff2" as="font" type="font/woff2" crossOrigin="" />
-        {/* 한국어 화면에도 일본어 영상 제목이 나온다 */}
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300..900&display=swap" />
-      </head>
+    <html lang={locale} className={`${core.variable} ${jp.variable}`}>
       <body className="min-h-screen font-sans leading-[1.4] antialiased lg:leading-tight">
         <Header locale={locale} />
         <main className="overflow-x-clip">{children}</main>

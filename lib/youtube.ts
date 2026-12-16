@@ -1,5 +1,6 @@
 import type { Locale } from './i18n';
 import { unstable_cache } from 'next/cache';
+import { youtubeWatchUrl } from './site-config';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Video = {
@@ -27,15 +28,14 @@ const withTags = (v: Video): Video => {
 };
 
 const API = 'https://www.googleapis.com/youtube/v3';
-const REVALIDATE = 3600; // 초. CMS 웹훅의 on-demand revalidate로 즉시 갱신 가능
-export const YOUTUBE_TAG = 'youtube';
+const REVALIDATE = 3600; // 초
 
 const key = () => process.env.YOUTUBE_API_KEY;
 
 async function yt<T>(path: string, params: Record<string, string>): Promise<T> {
   const qs = new URLSearchParams({ ...params, key: key()! });
   const res = await fetch(`${API}/${path}?${qs}`, {
-    next: { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] },
+    next: { revalidate: REVALIDATE },
   });
   if (!res.ok) throw new Error(`YouTube API ${path} failed: ${res.status}`);
   return res.json() as Promise<T>;
@@ -122,8 +122,6 @@ export async function getLocalizedTitles(ids: string[], locale: Locale): Promise
   }
 }
 
-export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
-
 /* ---------- 키가 없을 때 쓰는 목 데이터 ---------- */
 export const mockVideos: Video[] = Array.from({ length: 12 }, (_, i) => ({
   id: `mock-${i}`,
@@ -183,7 +181,7 @@ const decodeXml = (t: string) =>
 async function getLatestVideosRss(playlistId: string, limit: number): Promise<Video[] | null> {
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, {
-      next: { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] },
+      next: { revalidate: REVALIDATE },
     });
     if (!res.ok) return null;
     const xml = await res.text();
@@ -207,7 +205,7 @@ async function getTitlesOembed(ids: string[]): Promise<Record<string, { title: s
   const one = async (id: string) => {
     try {
       const u = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(youtubeWatchUrl(id))}`;
-      const res = await fetch(u, { next: { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] } });
+      const res = await fetch(u, { next: { revalidate: REVALIDATE } });
       if (!res.ok) return;
       const j = (await res.json()) as { title?: string };
       if (j.title) out[id] = splitHashtags(j.title);
@@ -269,5 +267,5 @@ const getPlaylistPage = unstable_cache(
     }
   },
   ['yt-playlist-page-v3'],
-  { revalidate: REVALIDATE, tags: [YOUTUBE_TAG] },
+  { revalidate: REVALIDATE },
 );

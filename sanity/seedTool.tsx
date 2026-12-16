@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { definePlugin, useClient } from 'sanity';
 import { Box, Button, Card, Text } from '@sanity/ui';
 import { upgradeBody } from '@/lib/rich-text';
-import { mockNotices, mockSections, mockTypes } from '@/lib/sanity';
+import { mockNotices, mockSections, mockTypes } from '@/lib/mock';
 import { siteConfig, SUBTYPES } from '@/lib/site-config';
 
 const key = (i: number) => `k${i}${Math.random().toString(36).slice(2, 8)}`;

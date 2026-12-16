@@ -3,11 +3,11 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   // Tailwind는 사이트 CSS에만 적용 (관리 화면 /studio 제외)
   turbopack: { rules: { 'site.css': { loaders: ['@tailwindcss/turbopack'] } } },
-  images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'i.ytimg.com' }],
-  },
   // 폐기한 예전 화면과 검토용 /v2 주소를 지금 주소로 보낸다
   redirects: async () => [
+    // 언어가 없는 주소는 한국어로. proxy.ts로 하면 모든 요청마다 함수가 실행되어 여기서 처리한다
+    { source: '/', destination: '/ko', permanent: false },
+    { source: '/:path((?!(?:ko|ja|api|studio)(?:/|$)|_|.*\\..*).+)', destination: '/ko/:path', permanent: false },
     { source: '/:locale(ko|ja)/v2/:path*', destination: '/:locale/:path*', permanent: true },
     { source: '/:locale(ko|ja)/contact/:path*', destination: '/:locale/apply', permanent: true },
     { source: '/:locale(ko|ja)/portfolio/:group(mvpv|longform|etc)', destination: '/:locale/portfolio', permanent: true },

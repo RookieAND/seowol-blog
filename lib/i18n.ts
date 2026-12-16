@@ -1,12 +1,14 @@
+import type { Group } from './site-config';
+
 export const locales = ['ko', 'ja'] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = 'ko';
 
 export function isLocale(v: string): v is Locale {
   return (locales as readonly string[]).includes(v);
 }
 
-export const dictionaries: Record<Locale, { siteName: string; siteSub: string; desc: string }> = {
-  ko: { siteName: '강서월', siteSub: '작업 의뢰 통합 사이트', desc: '신속하고 정확하게 제작해드립니다' },
-  ja: { siteName: 'カンソウォル', siteSub: '制作依頼 統合サイト', desc: '迅速かつ正確に制作いたします' },
-};
+/** 한 화면 안의 고정 문구: tx(locale)('한국어', '日本語') */
+export const tx = (locale: Locale) => (ko: string, ja: string) => (locale === 'ja' ? ja : ko);
+
+export const groupLabel = (g: Group, locale: Locale) =>
+  ({ mvpv: 'MV & PV', longform: tx(locale)('롱폼', 'ロングフォーム'), etc: tx(locale)('기타', 'その他') })[g];
