@@ -1,8 +1,8 @@
-import { labelYear } from './format';
+import { countWorks, labelYear } from './format';
 import type { Locale } from './i18n';
 import { getSiteSettings, getVideoMetas } from './sanity';
 import { GROUPS, siteConfig, youtubePlaylistId, type Group } from './site-config';
-import { fallbackVideos, getChannelAvatars, getLocalizedTitles, getPlaylist, getVideosByIds, thumbUrl } from './youtube';
+import { fallbackVideos, getChannelAvatars, getLocalizedTitles, getPlaylist, getVideosByIds, mockCounts, thumbUrl } from './youtube';
 import { sanityConfigured } from '@/sanity/env';
 
 export type Work = {
@@ -45,10 +45,18 @@ async function getPlaylists() {
 }
 const newestFirst = <T extends { to: number }>(l: T[]) => [...l].sort((a, b) => b.to - a.to);
 
-/** 작업한 영상 수: 포트폴리오에 나오는 영상만 센다 (비공개·삭제 영상 제외). 라벨의 연도가 가장 큰 재생목록이 올해 */
-export async function getCounts(works: Work[]) {
-  const { label, to } = newestFirst(await getPlaylists())[0];
-  return { year: to || seoulYear(), thisYear: works.filter((w) => w.years.includes(label)).length, total: works.length };
+/** 메인의 작업한 영상 수: 재생목록 + 재생목록에 없는 등록 영상, 겹치면 한 번만. 의뢰자가 내린 영상도 작업한 것이므로 비공개·삭제도 센다. 올해 숫자는 라벨의 연도가 가장 큰 재생목록 기준 */
+export async function getCounts() {
+  const [lists, metas] = await Promise.all([
+    getPlaylists().then((l) => Promise.all(newestFirst(l).map(async (p) => ({ to: p.to, data: await getPlaylist(p.id) })))),
+    Promise.all(GROUPS.map(getVideoMetas)).then((l) => l.flat()),
+  ]);
+  const year = lists[0].to || seoulYear();
+  if (!sanityConfigured && lists.every((l) => !l.data)) return { year, ...mockCounts };
+  if (lists.every((l) => l.data?.complete)) return { year, ...countWorks(lists.map((l) => ({ to: l.to, ids: l.data!.ids })), metas) };
+  // 끝까지 읽지 못했으면 재생목록에 적힌 개수만 더한다
+  const sum = (l: typeof lists) => l.reduce((n, x) => n + (x.data?.total ?? 0), 0);
+  return { year, thisYear: sum(lists.filter((l) => l.to === lists[0].to)), total: sum(lists) };
 }
 
 /** 포트폴리오 연도 버튼 */

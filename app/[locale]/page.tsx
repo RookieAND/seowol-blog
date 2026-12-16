@@ -26,12 +26,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = tx(locale);
   const p = (path: string) => `/${locale}${path}`;
 
-  const [site, latest, works, types] = await Promise.all([
-    getSite(), getLatest(locale), getWorks(locale),
+  const [site, counts, latest, works, types] = await Promise.all([
+    getSite(), getCounts(), getLatest(locale), getWorks(locale),
     Promise.all(GROUPS.map(getCommissionTypes)),
   ]);
 
-  const counts = await getCounts(works);
   const career = careerDuration(site.careerStart);
   const since = site.careerStart.slice(0, 4);
   const latestWorks = latest.map((v): Work => ({ id: v.id, title: v.title, thumb: v.thumbnail, tags: v.tags ?? [], date: v.publishedAt || undefined, years: [] }));

@@ -50,23 +50,24 @@ type PlaylistItem = {
   contentDetails?: { videoPublishedAt?: string };
 };
 
-/** ids: 비공개 포함 전부, videos: 공개 영상만 */
-export type Playlist = { ids: string[]; videos: Video[] };
+/** ids: 비공개 포함 전부, videos: 공개 영상만, complete: 끝까지 읽었는지 (아니면 개수는 total을 쓴다) */
+export type Playlist = { ids: string[]; videos: Video[]; total: number; complete: boolean };
 
 /** 재생목록을 50개씩 넘겨 읽는다. 공개 영상이 limit개 모이면 멈춘다 */
 export async function getPlaylist(playlistId: string, limit = Infinity): Promise<Playlist | null> {
   if (!key()) {
     const page = await getPlaylistPage(playlistId);
     const videos = page?.videos.length ? page.videos : await getLatestVideosRss(playlistId);
-    return videos && { ids: videos.map((v) => v.id), videos };
+    return videos && { ids: videos.map((v) => v.id), videos, total: page?.count ?? videos.length, complete: false };
   }
-  const out: Playlist = { ids: [], videos: [] };
+  const out: Playlist = { ids: [], videos: [], total: 0, complete: false };
   try {
     let pageToken: string | undefined;
     do {
-      const data = await yt<{ items: PlaylistItem[]; nextPageToken?: string }>('playlistItems', {
+      const data = await yt<{ items: PlaylistItem[]; nextPageToken?: string; pageInfo: { totalResults: number } }>('playlistItems', {
         part: 'snippet,status,contentDetails', playlistId, maxResults: '50', ...(pageToken && { pageToken }),
       });
+      out.total = data.pageInfo.totalResults;
       for (const i of data.items) {
         const id = i.snippet.resourceId.videoId;
         out.ids.push(id);
@@ -82,6 +83,7 @@ export async function getPlaylist(playlistId: string, limit = Infinity): Promise
       }
       pageToken = data.nextPageToken;
     } while (pageToken && out.videos.length < limit);
+    out.complete = !pageToken;
   } catch {
     if (!out.ids.length) return null; // 중간에 실패하면 읽은 데까지 표시
   }
@@ -113,6 +115,7 @@ export const mockVideos: Video[] = Array.from({ length: 12 }, (_, i) => ({
   thumbnail: null,
   publishedAt: new Date(2026, 11 - Math.floor(i / 2), 28 - i).toISOString(),
 }));
+export const mockCounts = { thisYear: 183, total: 800 };
 
 /** 영상 ID 목록의 제목(ko 원본)과 일본어 localizations를 한 번에 조회 (50개씩 나눠 호출). */
 export async function getVideosByIds(ids: string[]): Promise<Record<string, { title: string; titleJa?: string; tags?: string[]; channelId?: string }>> {
