@@ -66,7 +66,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="intro wrap relative pt-24 pb-20 lg:pt-42.5 lg:pb-35">
           <p className="text-sm font-bold tracking-[0.16em] text-acc lg:text-base">VIDEO WORKS · SINCE {since}</p>
           <div className="relative inline-block">
-            <h1 className="mt-4 -ml-1 bg-linear-100 from-white from-15% via-[#dce3f1] to-[#9fb2da] to-85% bg-clip-text pr-2 text-[min(18.4vw,clamp(72px,16vw,240px))] leading-[0.9] font-extrabold tracking-[-0.05em] text-transparent lg:-ml-2">SEOWOL</h1>
+            <div className="relative mt-4 -ml-1 text-[min(18.4vw,clamp(72px,16vw,240px))] leading-[0.9] font-extrabold tracking-[-0.05em] lg:-ml-2">
+              <h1 className="bg-linear-100 from-white from-15% via-[#dce3f1] to-[#9fb2da] to-85% bg-clip-text pr-2 text-transparent">SEOWOL</h1>
+              {/* 글자를 가로질러 흐르는 푸른 빛: 창은 오른쪽으로, 안쪽 글자는 같은 만큼 왼쪽으로 움직여 글자는 제자리에 있다 */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 animate-sheen mask-[linear-gradient(100deg,transparent_10%,#000_50%,transparent_90%)] select-none motion-reduce:hidden">
+                <div className="animate-sheen-back text-[#6f8bea]">SEOWOL</div>
+              </div>
+            </div>
             <div aria-hidden="true">
               <Stars list={TITLE_STARS} />
             </div>

@@ -7,7 +7,7 @@
 
 | 주소 | 위에서부터의 구성 | 데이터 |
 |---|---|---|
-| `/` | 첫 화면(SEOWOL + 별) → 흐르는 최근 작업 → 작업 현황 숫자 → 01 영상 종류 카드 3장 → 02 포트폴리오(사이트 설정의 대표작 6개를 위에 크게 2개·아래 4개, 빈 칸은 최신 영상, `HomeWorks`, 전체 보기) → 문의 → 다른 사이트 | `getSite` `getCounts` `getLatest` `getWorks` `getCommissionTypes` |
+| `/` | 첫 화면(빛이 흐르는 SEOWOL + 별) → 흐르는 최근 작업 → 작업 현황 숫자 → 01 영상 종류 카드 3장 → 02 포트폴리오(사이트 설정의 대표작 6개를 위에 크게 2개·아래 4개, 빈 칸은 최신 영상, `HomeWorks`, 전체 보기) → 문의 → 다른 사이트 | `getSite` `getCounts` `getLatest` `getWorks` `getCommissionTypes` |
 | `/request/[group]` | `PageHero` → 종류 탭 3개 → `TypeBrowser`(왼쪽 타입 목록, 오른쪽 가격·일정·예시) → 추가 옵션 → `NoticeSummary` → 밤하늘 배경 신청 띠(`stars.webp`) | `getCommissionTypes` `getVideoMetas` `getVideosByIds` |
 | `/portfolio` | `PageHero`(총 편수) → `WorksBrowser`(연도·검색·분류·세부 타입·태그 → 카드 8개씩 더 보기) | `getCounts` `getWorks` `getYears` |
 | `/notice` | `PageHero` → `NoticeTabs` → 번호 붙은 안내 카드 → 밤하늘 배경 신청 띠 | `getRequiredNotice` |
