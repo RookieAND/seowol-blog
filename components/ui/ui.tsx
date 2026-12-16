@@ -16,7 +16,10 @@ export const Dot = ({ group, glow }: { group: Group; glow?: boolean }) => (
 );
 
 /* ---------- 안내 띠 ---------- */
-export const band = 'flex flex-col items-start justify-between gap-5 rounded-[20px] border border-tint/35 bg-tint/12 p-6 sm:flex-row sm:items-center sm:px-8';
+const bandBase = 'flex flex-col items-start justify-between gap-5 rounded-[20px] border p-6 sm:flex-row sm:items-center';
+export const band = `${bandBase} border-tint/35 bg-tint/12 sm:px-8`;
+/** 화면 맨 아래 신청 띠 (밤하늘 배경) */
+export const starBand = `${bandBase} border-pri/35 bg-[#15141e] bg-[linear-gradient(90deg,rgb(14_14_22/.72),rgb(14_14_22/.25)_55%,transparent),url(/images/stars.webp)] bg-cover bg-center sm:p-9`;
 export const Empty = ({ children }: { children: ReactNode }) => (
   <p className="rounded-[18px] border border-dashed border-white/12 px-6 py-14 text-center text-dim">{children}</p>
 );

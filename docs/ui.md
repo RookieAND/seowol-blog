@@ -10,7 +10,7 @@
 | `/` | 첫 화면(SEOWOL + 별) → 흐르는 최근 작업 → 작업 현황 숫자 → 01 영상 종류 카드 3장 → 02 포트폴리오(사이트 설정의 대표작 6개를 위에 크게 2개·아래 4개, 빈 칸은 최신 영상, `HomeWorks`, 전체 보기) → 문의 → 다른 사이트 | `getSite` `getCounts` `getLatest` `getWorks` `getCommissionTypes` |
 | `/request/[group]` | `PageHero` → 종류 탭 3개 → `TypeBrowser`(왼쪽 타입 목록, 오른쪽 가격·일정·예시) → 추가 옵션 → `NoticeSummary` → 밤하늘 배경 신청 띠(`stars.webp`) | `getCommissionTypes` `getVideoMetas` `getVideosByIds` |
 | `/portfolio` | `PageHero`(총 편수) → `WorksBrowser`(연도·검색·분류·세부 타입·태그 → 카드 8개씩 더 보기) | `getCounts` `getWorks` `getYears` |
-| `/notice` | `PageHero` → `NoticeTabs` → 번호 붙은 안내 카드 → 신청 띠 | `getRequiredNotice` |
+| `/notice` | `PageHero` → `NoticeTabs` → 번호 붙은 안내 카드 → 밤하늘 배경 신청 띠 | `getRequiredNotice` |
 | `/notice/board` | `PageHero` → `NoticeTabs` → `NoticeBoard`(분류·검색·펼침, `#글ID`로 바로 열기) | `getNotices` |
 | `/apply` | `ApplyFlow` 3단계(종류 → 내용 → 옵션·확인), 옆에 진행 현황, 보낸 뒤 완료 화면 | `getSite`, 전송은 `/api/apply` |
 
@@ -31,7 +31,7 @@
 | `Icon` | 선 아이콘. 이름은 `ICONS`에 있고, 없으면 24×24 path를 추가 |
 | `RichText` + `prose`(`NoticeTabs.tsx`) | Sanity 본문 |
 | `btnPri` `btnFill` `btnLine` | 버튼: 밝은 강조 / 흰 글자 강조 / 테두리 |
-| `pill(on)` `band` `Dot` `Empty` | 둥근 필터 버튼 / 안내 띠 / 분류 색 점 / 빈 목록 안내 |
+| `pill(on)` `band` `starBand` `Dot` `Empty` | 둥근 필터 버튼 / 안내 띠 / 밤하늘 배경 신청 띠 / 분류 색 점 / 빈 목록 안내 |
 
 메인 화면 전용: `SectionTitle`(01·02 번호 제목), `CountUp`(올라가는 숫자), `Stars`.
 
