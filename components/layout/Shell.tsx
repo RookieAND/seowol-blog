@@ -50,12 +50,13 @@ export async function Footer({ locale }: { locale: Locale }) {
           <ul className="flex flex-wrap gap-2">
             {links.map((l) => {
               const known = CONTACTS.find((c) => l.url.includes(c.host));
+              const name = known ? t(known.name[0], known.name[1]) : l.name;
               const mask = known && `url(/images/mark-${known.mark}) center / contain no-repeat`;
               return (
                 <li key={l.url}>
-                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/8 bg-white/3 px-3.5 font-semibold text-sub transition-colors hover:border-lav hover:text-lav">
-                    {mask && <span aria-hidden="true" className="size-4.5 bg-current" style={{ mask, WebkitMask: mask }} />}
-                    {known ? t(known.name[0], known.name[1]) : l.name}
+                  <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="flex h-11 min-w-11 items-center justify-center rounded-xl border border-white/8 bg-white/3 px-2.5 font-semibold text-sub transition-colors hover:border-lav hover:text-lav">
+                    {/* 아이콘이 없는 사이트를 추가하면 이름으로 */}
+                    {mask ? <span aria-hidden="true" className="size-5.5 bg-current" style={{ mask, WebkitMask: mask }} /> : name}
                   </a>
                 </li>
               );

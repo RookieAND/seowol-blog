@@ -3,7 +3,7 @@
 밤하늘과 달을 주제로 한 어두운 화면 하나만 있다(밝은 테마 없음). 기준 폭은 PC 1240px, 레이아웃이 크게 바뀌는 지점은 `lg`(1024px)다.
 
 ## 화면 지도
-모든 화면은 `Header → main → Footer`(`components/layout/Shell.tsx`) 안에 들어간다. `Footer`에는 연락처(오픈카톡·디스코드·다른 사이트)가 단색 아이콘(`public/images/mark-*`)과 함께 나온다.
+모든 화면은 `Header → main → Footer`(`components/layout/Shell.tsx`) 안에 들어간다. `Footer`에는 연락처(오픈카톡·디스코드·다른 사이트)가 단색 아이콘(`public/images/mark-*`)으로만 나온다.
 
 | 주소 | 위에서부터의 구성 | 데이터 |
 |---|---|---|
