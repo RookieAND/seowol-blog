@@ -12,7 +12,7 @@ export const videoMeta = defineType({
       name: 'videoId',
       title: '유튜브 영상 ID',
       type: 'string',
-      description: '유튜브 주소 watch?v= 뒤의 11자리입니다. 예: dQw4w9WgXcQ',
+      description: '유튜브 주소 watch?v= 뒤의 11자리입니다. 예: dQw4w9WgXcQ. 공개·일부 공개 영상 모두 등록할 수 있어요 (비공개 영상은 사이트에서 재생되지 않아요).',
       validation: (r) => r.required().regex(/^[\w-]{11}$/, { name: 'youtube id' }).error('11자리 영상 ID를 입력해 주세요'),
     }),
     defineField({ name: 'titleKo', title: '제목 (한국어 덮어쓰기)', type: 'string', description: '비워 두면 유튜브 제목을 사용합니다. 일본어 페이지는 항상 유튜브 일본어 제목을 사용합니다.' }),

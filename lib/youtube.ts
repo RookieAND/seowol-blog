@@ -53,7 +53,7 @@ type PlaylistItem = {
   contentDetails?: { videoPublishedAt?: string };
 };
 
-/** ids: 비공개 포함 전부, videos: 공개 영상만, complete: 끝까지 읽었는지 (아니면 개수는 total을 쓴다) */
+/** ids: 비공개 포함 전부, videos: 공개·일부 공개 영상, complete: 끝까지 읽었는지 (아니면 개수는 total을 쓴다) */
 export type Playlist = { ids: string[]; videos: Video[]; total: number; complete: boolean };
 
 /** 재생목록을 50개씩 넘겨 읽는다. 공개 영상이 limit개 모이면 멈춘다 */
@@ -74,7 +74,8 @@ export async function getPlaylist(playlistId: string, limit = Infinity): Promise
       for (const i of data.items) {
         const id = i.snippet.resourceId.videoId;
         out.ids.push(id);
-        if (i.status?.privacyStatus !== 'public' || i.snippet.title === 'Private video') continue;
+        // 공개와 일부 공개(링크가 있는 사람만)는 보여 주고, 비공개·삭제 영상은 뺀다
+        if (!['public', 'unlisted'].includes(i.status?.privacyStatus ?? '') || i.snippet.title === 'Private video' || i.snippet.title === 'Deleted video') continue;
         const th = i.snippet.thumbnails;
         out.videos.push(withTags({
           id,
