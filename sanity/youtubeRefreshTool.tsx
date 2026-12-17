@@ -31,7 +31,7 @@ function RefreshTool() {
     setStatus((s) => ({ ...s, [id]: { state: 'running', msg: '새로고치는 중…' } }));
     try {
       // 로그인한 편집자만 이 문서를 쓸 수 있다. 사이트 서버가 이 기록을 확인한 뒤 캐시를 비운다
-      await client.createOrReplace({ _id: 'youtubeRefresh', _type: 'youtubeRefresh', playlistId: id, requestedAt: new Date().toISOString() });
+      await client.createOrReplace({ _id: `youtubeRefresh-${id}`, _type: 'youtubeRefresh', playlistId: id, requestedAt: new Date().toISOString() });
       const res = await fetch('/api/refresh-youtube', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ playlistId: id }) });
       if (!res.ok) throw new Error(`사이트 응답 ${res.status}`);
       setStatus((s) => ({ ...s, [id]: { state: 'running', msg: '새 영상을 "영상 정보"에 등록하는 중…' } }));

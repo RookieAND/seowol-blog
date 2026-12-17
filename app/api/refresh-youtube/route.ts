@@ -15,14 +15,18 @@ export async function POST(req: NextRequest) {
   const { playlistId } = (await req.json().catch(() => ({}))) as { playlistId?: string };
   if (!playlistId) return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 });
 
-  const doc = await client.fetch<{ playlistId?: string; requestedAt?: string } | null>(
-    '*[_id == "youtubeRefresh"][0]{playlistId, requestedAt}', {}, { cache: 'no-store' },
-  );
-  const at = Date.parse(doc?.requestedAt ?? '');
-  const key = `${playlistId}@${doc?.requestedAt}`;
-  if (doc?.playlistId !== playlistId || !(Date.now() - at < 120_000) || done.has(key)) {
-    return NextResponse.json({ ok: false, error: 'not_requested' }, { status: 403 });
+  // 재생목록마다 문서를 따로 둔다. 방금 쓴 기록이 바로 안 읽힐 수 있어 잠깐씩 몇 번 다시 확인한다
+  // 시각은 브라우저 시계가 아니라 Sanity가 기록한 _updatedAt으로 판단한다
+  const fresh = (d: { at?: string } | null) => !!d && Date.now() - Date.parse(d.at ?? '') < 120_000 && !done.has(`${playlistId}@${d.at}`);
+  let doc: { at?: string } | null = null;
+  for (let i = 0; i < 6 && !fresh(doc); i++) {
+    if (i) await new Promise((r) => setTimeout(r, 500));
+    doc = await client.fetch<{ at?: string } | null>(
+      '*[_id == $id][0]{"at": _updatedAt}', { id: `youtubeRefresh-${playlistId}` }, { cache: 'no-store' },
+    );
   }
+  if (!fresh(doc)) return NextResponse.json({ ok: false, error: 'not_requested' }, { status: 403 });
+  const key = `${playlistId}@${doc!.at}`;
   if (!(await getPlaylists()).some((p) => p.id === playlistId)) {
     return NextResponse.json({ ok: false, error: 'unknown_playlist' }, { status: 404 });
   }
