@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 import { youtubePlaylistId } from '../../lib/site-config';
-import { PlaylistRefreshInput } from '../PlaylistRefreshInput';
+import { PlaylistItemInput } from '../PlaylistItemInput';
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -18,11 +18,11 @@ export const siteSettings = defineType({
       name: 'playlists',
       title: '연도별 재생목록',
       type: 'array',
-      components: { input: PlaylistRefreshInput },
       description: '포트폴리오의 연도 버튼입니다. 적은 순서대로 나오고, 누르면 그 재생목록의 영상이 보입니다. 영상 수와 메인의 최근 작업도 이 재생목록으로 계산하며, 라벨의 연도가 가장 큰 것을 올해로 봅니다. 새해에는 항목을 하나 추가하세요. 전부 비우면 기본값(~ 2025, 2026)이 쓰입니다.',
       of: [
         {
           type: 'object',
+          components: { input: PlaylistItemInput },
           fields: [
             defineField({ name: 'label', title: '라벨', type: 'string', description: '버튼에 보이는 글자. 예: 2027, ~ 2025', validation: (r) => r.required().regex(/\d{4}/, { name: '연도' }).error('2027처럼 네 자리 연도를 넣어 주세요') }),
             defineField({
