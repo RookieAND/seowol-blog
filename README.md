@@ -18,7 +18,7 @@ pnpm dev
 ## 배포 / 환경변수 (Vercel)
 - 사이트: https://seowol-site.vercel.app (main 푸시 시 자동 배포)
 - 관리 화면(Sanity Studio): `/studio`
-- Sanity 프로젝트 ID `cygqea4y`, 데이터셋 `production` (CORS: 배포 도메인 + localhost:3333, 웹훅: 게시 시 `/api/revalidate` 호출. 유튜브 재생목록은 3시간마다 갱신, 관리 화면 "유튜브 새로고침"에서 재생목록별로 즉시 갱신)
+- Sanity 프로젝트 ID `cygqea4y`, 데이터셋 `production` (CORS: 배포 도메인 + localhost:3333, 웹훅: 게시 시 `/api/revalidate` 호출. 유튜브 재생목록은 3시간마다 갱신, 관리 화면 "사이트 설정 → 연도별 재생목록"의 [새로고침]으로 즉시 갱신하고 새 영상을 "영상 정보"에 등록)
 - Vercel 환경변수: `DISCORD_WEBHOOK_URL`(신청 알림), `YOUTUBE_API_KEY`, `REVALIDATE_SECRET`, `NEXT_PUBLIC_SANITY_*`
 - 연도 버튼은 관리 화면 "사이트 설정 → 연도별 재생목록"에 라벨과 재생목록 주소로 넣는다. 영상 수와 최근 작업도 이 재생목록으로 계산한다. 새해에는 항목을 하나 추가하고 게시한다
 
