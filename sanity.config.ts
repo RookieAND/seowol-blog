@@ -6,6 +6,7 @@ import { structureTool } from 'sanity/structure';
 import { apiVersion, dataset, projectId } from './sanity/env';
 import { schemaTypes } from './sanity/schemas';
 import { seedTool } from './sanity/seedTool';
+import { youtubeRefreshTool } from './sanity/youtubeRefreshTool';
 
 // 단일 문서(사이트 설정, 의뢰 안내문)는 목록 없이 바로 열리도록 한다.
 const singletons = ['siteSettings', 'requiredNotice'];
@@ -33,6 +34,7 @@ export default defineConfig({
           ]),
     }),
     visionTool({ defaultApiVersion: apiVersion }),
+    youtubeRefreshTool(),
     seedTool(),
   ],
 });

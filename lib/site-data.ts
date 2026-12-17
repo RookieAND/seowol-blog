@@ -36,7 +36,7 @@ export async function getSite() {
 }
 
 /** 관리 화면에 적은 순서의 연도 버튼과 재생목록. 같은 라벨을 두 번 쓰면 한 버튼으로 합쳐진다 */
-async function getPlaylists() {
+export async function getPlaylists() {
   const parse = (l: readonly { label?: string; url?: string }[]) => l.flatMap(({ label, url }) => {
     const id = youtubePlaylistId(url ?? '');
     return id && label?.trim() ? [{ label: label.trim(), id, to: labelYear(label) }] : [];

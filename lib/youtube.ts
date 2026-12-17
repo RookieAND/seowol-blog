@@ -29,6 +29,10 @@ const withTags = (v: Video): Video => {
 
 const API = 'https://www.googleapis.com/youtube/v3';
 
+/** 재생목록별 캐시 태그. 관리 화면 "유튜브 새로고침"에서 이 태그만 비운다 */
+export const playlistTag = (playlistId: string) => `yt-playlist-${playlistId}`;
+const playlistCache = (playlistId: string): RequestInit => ({ next: { revalidate: REVALIDATE, tags: [playlistTag(playlistId)] } });
+
 const key = () => process.env.YOUTUBE_API_KEY;
 
 async function yt<T>(path: string, params: Record<string, string>, cache: RequestInit = { next: { revalidate: REVALIDATE } }): Promise<T> {
@@ -65,7 +69,7 @@ export async function getPlaylist(playlistId: string, limit = Infinity): Promise
     do {
       const data = await yt<{ items: PlaylistItem[]; nextPageToken?: string; pageInfo: { totalResults: number } }>('playlistItems', {
         part: 'snippet,status,contentDetails', playlistId, maxResults: '50', ...(pageToken && { pageToken }),
-      });
+      }, playlistCache(playlistId));
       out.total = data.pageInfo.totalResults;
       for (const i of data.items) {
         const id = i.snippet.resourceId.videoId;
@@ -181,9 +185,7 @@ const decodeXml = (t: string) =>
 /** 재생목록 공개 RSS (키 불필요, 유튜브 정책상 최근 15개까지만 제공) */
 async function getLatestVideosRss(playlistId: string): Promise<Video[] | null> {
   try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, {
-      next: { revalidate: REVALIDATE },
-    });
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, playlistCache(playlistId));
     if (!res.ok) return null;
     const xml = await res.text();
     const videos: Video[] = [];
@@ -226,8 +228,8 @@ export const fallbackVideos: Video[] = sanityConfigured ? [] : mockVideos;
  * 서버에서 유튜브 RSS가 막히는 경우가 있어 이 방식을 먼저 쓴다.
  * 페이지가 2MB를 넘어 fetch 캐시에 안 들어가므로, 추출한 결과만 캐시한다.
  */
-const getPlaylistPage = unstable_cache(
-  async (playlistId: string): Promise<{ videos: Video[]; count: number | null } | null> => {
+const getPlaylistPage = (playlistId: string) => unstable_cache(
+  async (): Promise<{ videos: Video[]; count: number | null } | null> => {
     try {
       const res = await fetch(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=ko`, {
         headers: { 'accept-language': 'ko-KR,ko;q=0.9' },
@@ -267,6 +269,6 @@ const getPlaylistPage = unstable_cache(
       return null;
     }
   },
-  ['yt-playlist-page-v3'],
-  { revalidate: REVALIDATE },
-);
+  ['yt-playlist-page-v3', playlistId],
+  { revalidate: REVALIDATE, tags: [playlistTag(playlistId)] },
+)();
