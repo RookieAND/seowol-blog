@@ -16,7 +16,7 @@ pnpm dev
 코드 위치와 규칙은 [AGENTS.md](AGENTS.md), 화면 구성은 [docs/ui.md](docs/ui.md)에 있다.
 
 ## 배포 / 환경변수 (Vercel)
-- 사이트: https://seowol-site.vercel.app (main 푸시 시 자동 배포)
+- 사이트: 의뢰인 Vercel 프로젝트. GitHub Actions(`.github/workflows/deploy.yml`)가 main 푸시 시 운영, PR 시 미리보기로 배포한다 (저장소 Secrets: `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID`)
 - 관리 화면(Sanity Studio): `/studio`
 - Sanity 프로젝트 ID `cygqea4y`, 데이터셋 `production` (CORS: 배포 도메인 + localhost:3333, 웹훅: 게시 시 `/api/revalidate` 호출. 유튜브 재생목록은 3시간마다 갱신, 관리 화면 "사이트 설정 → 연도별 재생목록"에서 항목을 열고 [새로고침]으로 즉시 갱신하고 새 영상을 "영상 정보"에 등록)
 - Vercel 환경변수: `DISCORD_WEBHOOK_URL`(신청 알림), `YOUTUBE_API_KEY`, `REVALIDATE_SECRET`, `NEXT_PUBLIC_SANITY_*`
