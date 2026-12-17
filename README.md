@@ -16,7 +16,7 @@ pnpm dev
 코드 위치와 규칙은 [AGENTS.md](AGENTS.md), 화면 구성은 [docs/ui.md](docs/ui.md)에 있다.
 
 ## 배포 / 환경변수 (Vercel)
-- 사이트: 의뢰인 Vercel 프로젝트. GitHub Actions(`.github/workflows/deploy.yml`)가 main 푸시 시 운영, PR 시 미리보기로 배포한다 (저장소 Secrets: `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID`)
+- 사이트: 의뢰인 Vercel 프로젝트(Hobby). Hobby는 계정 주인의 커밋만 Git 배포를 허용하므로 Git 연결 없이 CLI로 올린다: `.git`이 없는 소스 폴더(GitHub의 Download ZIP 또는 `git archive`)에서 `npx vercel deploy --prod` (의뢰인 토큰과 팀·프로젝트 ID 지정). 글·영상 변경은 관리 화면에서 하므로 재배포는 코드 수정 때만 필요하다
 - 관리 화면(Sanity Studio): `/studio`
 - Sanity 프로젝트 ID `cygqea4y`, 데이터셋 `production` (CORS: 배포 도메인 + localhost:3333, 웹훅: 게시 시 `/api/revalidate` 호출. 유튜브 재생목록은 3시간마다 갱신, 관리 화면 "사이트 설정 → 연도별 재생목록"에서 항목을 열고 [새로고침]으로 즉시 갱신하고 새 영상을 "영상 정보"에 등록)
 - Vercel 환경변수: `DISCORD_WEBHOOK_URL`(신청 알림), `YOUTUBE_API_KEY`, `REVALIDATE_SECRET`, `NEXT_PUBLIC_SANITY_*`
