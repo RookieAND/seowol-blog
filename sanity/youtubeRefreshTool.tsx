@@ -34,49 +34,40 @@ function RefreshTool() {
       await client.createOrReplace({ _id: 'youtubeRefresh', _type: 'youtubeRefresh', playlistId: id, requestedAt: new Date().toISOString() });
       const res = await fetch('/api/refresh-youtube', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ playlistId: id }) });
       if (!res.ok) throw new Error(`사이트 응답 ${res.status}`);
-      setStatus((s) => ({ ...s, [id]: { state: 'done', msg: `"${label}" 재생목록을 새로 읽도록 했어요. 사이트를 새로고침하면 반영돼요. (첫 접속은 조금 느릴 수 있어요)` } }));
+      setStatus((s) => ({ ...s, [id]: { state: 'running', msg: '새 영상을 "영상 정보" 초안으로 만드는 중…' } }));
+      const drafts = await importDrafts(id);
+      setStatus((s) => ({ ...s, [id]: { state: 'done', msg: `"${label}" 재생목록을 새로 읽었어요. 사이트를 새로고침하면 반영돼요. ${drafts}` } }));
     } catch (e) {
       setStatus((s) => ({ ...s, [id]: { state: 'error', msg: `실패했어요: ${e instanceof Error ? e.message : String(e)}` } }));
     }
   };
 
   // 재생목록 영상 중 "영상 정보"에 아직 없는 것을 초안으로 만든다. 초안은 게시하기 전까지 사이트에 영향이 없다
-  const importDrafts = async ({ id, label }: Item) => {
-    setStatus((s) => ({ ...s, [id]: { state: 'running', msg: '불러오는 중…' } }));
-    try {
-      const res = await fetch(`/api/playlist-videos?id=${encodeURIComponent(id)}`);
-      const data = (await res.json()) as { ok: boolean; videos?: { id: string; title: string; tags: string[]; date: string | null; group: string; subType: string }[] };
-      const videos = data.videos;
-      if (!res.ok || !videos) throw new Error(`사이트 응답 ${res.status}`);
-      const have = new Set(await client.fetch<string[]>('*[_type == "videoMeta"].videoId', {}, { perspective: 'raw' }));
-      const today = new Date().toISOString().slice(0, 10);
-      const fresh = videos.filter((v) => !have.has(v.id));
-      const tx = client.transaction();
-      for (const v of fresh) {
-        tx.createIfNotExists({
-          _id: `drafts.videoMeta-${v.id}`,
-          _type: 'videoMeta',
-          videoId: v.id,
-          titleKo: v.title,
-          completedAt: v.date ?? today,
-          category: v.group,
-          subType: v.subType,
-          ...(v.tags.length && { tags: v.tags.slice(0, 6) }),
-        });
-      }
-      if (fresh.length) await tx.commit();
-      setStatus((s) => ({
-        ...s,
-        [id]: {
-          state: 'done',
-          msg: fresh.length
-            ? `"${label}"에서 새 영상 ${fresh.length}개를 "영상 정보"에 초안으로 만들었어요. 타입·완료일·클라이언트를 확인하고 게시해 주세요. (이미 있던 ${videos.length - fresh.length}개는 건드리지 않았어요)`
-            : `"${label}"의 영상 ${videos.length}개가 모두 이미 "영상 정보"에 있어요.`,
-        },
-      }));
-    } catch (e) {
-      setStatus((s) => ({ ...s, [id]: { state: 'error', msg: `실패했어요: ${e instanceof Error ? e.message : String(e)}` } }));
+  const importDrafts = async (id: string) => {
+    const res = await fetch(`/api/playlist-videos?id=${encodeURIComponent(id)}`);
+    const data = (await res.json()) as { videos?: { id: string; title: string; tags: string[]; date: string | null; group: string; subType: string }[] };
+    const videos = data.videos;
+    if (!res.ok || !videos) throw new Error(`영상 목록을 못 불러왔어요 (사이트 응답 ${res.status})`);
+    const have = new Set(await client.fetch<string[]>('*[_type == "videoMeta"].videoId', {}, { perspective: 'raw' }));
+    const today = new Date().toISOString().slice(0, 10);
+    const fresh = videos.filter((v) => !have.has(v.id));
+    const tx = client.transaction();
+    for (const v of fresh) {
+      tx.createIfNotExists({
+        _id: `drafts.videoMeta-${v.id}`,
+        _type: 'videoMeta',
+        videoId: v.id,
+        titleKo: v.title,
+        completedAt: v.date ?? today,
+        category: v.group,
+        subType: v.subType,
+        ...(v.tags.length && { tags: v.tags.slice(0, 6) }),
+      });
     }
+    if (fresh.length) await tx.commit();
+    return fresh.length
+      ? `새 영상 ${fresh.length}개를 "영상 정보"에 초안으로 만들었어요. 타입·완료일·클라이언트를 확인하고 게시해 주세요.`
+      : '"영상 정보"에 새로 만들 영상은 없어요.';
   };
 
   return (
@@ -86,7 +77,7 @@ function RefreshTool() {
         <Text muted>
           재생목록에 영상을 넣거나 빼면 사이트에는 최대 몇 시간 뒤에 반영돼요. 바로 보이게 하려면 바꾼 재생목록의 버튼을 눌러 주세요.
           재생목록 목록은 "사이트 설정"에서 바꿀 수 있어요.
-          "영상 정보로 가져오기"는 재생목록 영상 중 "영상 정보"에 없는 것을 초안으로 만들어 줘요. 확인 후 게시하면 사이트에 그 내용이 쓰여요.
+          누르면 재생목록 영상 중 "영상 정보"에 없는 것도 초안으로 만들어져요. 확인 후 게시하면 사이트에 그 내용이 쓰여요.
         </Text>
         {items === null && <Text muted>재생목록을 불러오는 중…</Text>}
         {items?.length === 0 && <Text muted>"사이트 설정"에 등록된 재생목록이 없어요.</Text>}
@@ -97,13 +88,10 @@ function RefreshTool() {
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   <Text weight="semibold">{it.label}</Text>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <Button text="영상 정보로 가져오기" mode="ghost" disabled={st?.state === 'running'} onClick={() => importDrafts(it)} />
-                    <Button text={st?.state === 'running' ? '처리 중…' : '새로고침'} tone="primary" disabled={st?.state === 'running'} onClick={() => refresh(it)} />
-                  </div>
+                  <Button text={st?.state === 'running' ? '처리 중…' : '새로고침'} tone="primary" disabled={st?.state === 'running'} onClick={() => refresh(it)} />
                 </div>
-                {st && st.state !== 'running' && (
-                  <Card padding={2} radius={2} tone={st.state === 'error' ? 'critical' : 'positive'}>
+                {st && (
+                  <Card padding={2} radius={2} tone={st.state === 'error' ? 'critical' : st.state === 'running' ? 'default' : 'positive'}>
                     <Text size={1}>{st.msg}</Text>
                   </Card>
                 )}
