@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { isLocale, locales, type Locale } from './i18n';
 import { siteConfig } from './site-config';
 
-/** 대표 도메인. Vercel에 도메인을 연결하면 자동으로 따라간다 */
-export const SITE_URL = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'seowol-site.vercel.app'}`;
+/** 대표 도메인. VERCEL_PROJECT_PRODUCTION_URL은 가장 짧은 도메인(www 없는 쪽, www로 넘어감)을 주므로 직접 적는다 */
+export const SITE_URL = 'https://www.seowol.mov';
 export const SITE_NAME = { ko: '강서월', ja: 'カンソウォル' };
 
 /** 검색에 노출할 화면과 [제목, 설명]. 사이트맵도 이 목록으로 만든다 */

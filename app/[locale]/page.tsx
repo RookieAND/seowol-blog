@@ -67,7 +67,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className="text-sm font-bold tracking-[0.16em] text-acc lg:text-base">VIDEO WORKS · SINCE {since}</p>
           <div className="relative inline-block">
             <div className="relative mt-4 -ml-1 text-[min(18.4vw,clamp(72px,16vw,240px))] leading-[0.9] font-extrabold tracking-[-0.05em] lg:-ml-2">
-              <h1 className="bg-linear-100 from-white from-15% via-[#dce3f1] to-[#9fb2da] to-85% bg-clip-text pr-2 text-transparent">SEOWOL</h1>
+              <p className="bg-linear-100 from-white from-15% via-[#dce3f1] to-[#9fb2da] to-85% bg-clip-text pr-2 text-transparent">SEOWOL</p>
               {/* 글자를 가로질러 흐르는 푸른 빛: 창은 오른쪽으로, 안쪽 글자는 같은 만큼 왼쪽으로 움직여 글자는 제자리에 있다 */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 animate-sheen mask-[linear-gradient(100deg,transparent_10%,#000_50%,transparent_90%)] select-none motion-reduce:hidden">
                 <div className="animate-sheen-back text-[#6f8bea]">SEOWOL</div>
@@ -77,7 +77,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Stars list={TITLE_STARS} />
             </div>
           </div>
-          <p className="mt-8 text-[22px] font-extrabold tracking-[-0.02em] lg:text-[28px]">{t('강서월 작업 의뢰 통합 사이트', 'カンソウォル 制作依頼 統合サイト')}</p>
+          <h1 className="mt-8 text-[22px] font-extrabold tracking-[-0.02em] lg:text-[28px]">{t('강서월 작업 의뢰 통합 사이트', 'カンソウォル 制作依頼 統合サイト')}</h1>
           <p className="mt-2.5 max-w-130 text-lg leading-relaxed text-sub">{t('신속하고 정확하게 제작해드립니다.', '迅速かつ正確に制作いたします。')}</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <a href="#services" className="inline-flex h-14 items-center rounded-[14px] bg-fill px-7 font-extrabold text-white transition-colors hover:bg-lav hover:text-night">{t('의뢰 살펴보기', '依頼を見る')}</a>
