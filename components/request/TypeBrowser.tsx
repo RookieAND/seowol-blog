@@ -35,10 +35,10 @@ export default function TypeBrowser({ types, applyType, locale }: { types: TypeV
   const rush = [{ label: t('기본 일정', '基本日程'), fee: money(locale, 0, 0)! }, ...ty.rush];
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[260px_1fr]">
-      <div role="group" aria-label={t('세부 타입', '詳細タイプ')} className="rounded-[20px] border border-white/8 bg-card p-2.5 lg:sticky lg:top-24">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div role="group" aria-label={t('세부 타입', '詳細タイプ')} className="min-w-0 rounded-[20px] border border-white/8 bg-card p-2.5 lg:sticky lg:top-24">
         <div className="px-4 pt-2 pb-2.5 text-[13px] font-extrabold tracking-wider text-dim">{t(`타입 ${types.length}개`, `タイプ ${types.length}種`)}</div>
-        <div className="flex gap-0.5 overflow-x-auto lg:flex-col">
+        <div className="flex gap-0.5 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_82%,transparent)] lg:flex-col lg:[mask-image:none]">
           {types.map((x) => {
             const on = x.id === ty.id;
             return (
